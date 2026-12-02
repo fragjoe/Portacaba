@@ -17,22 +17,17 @@ import {TOY, toyMat} from '../airport-shared/style.js';
 import {buildToyCityBlock, buildToyFence, buildToyTrees, buildToyCargoTerminal} from '../airport-shared/airside.js';
 import {buildToyForklift, buildToyFollowMe} from '../airport-shared/gse.js';
 import {
-  BOX, CONTAINER_COLORS as CC, buildContainerField, buildToyContainer, buildToyTerminalTractor, buildToyTerminalChassis,
+  buildToyTerminalTractor, buildToyTerminalChassis,
   buildToyPrimeMover, buildToyRedCabTractor, buildToySkeletalTrailer, buildToyReachStacker, buildToyStraddleCarrier, buildToyEmptyHandler, buildToyRTG,
 } from './vehicles.js';
+import {BOX, CONTAINER_COLORS as CC, buildContainerField, buildToyContainer} from './props.js';
 import {QUAY_Z, WATER, PORT_COLORS, SHIP, buildToyQuay, buildToyQuayCrane, buildToyShip, buildToyGate, buildToyReeferRack, buildToyLightMast, buildToyOffice, buildToyMooringLine} from './infra.js';
 import {buildToyTugboat, buildToyPilotBoat, buildWaterline} from './ships.js';
 import {LOGOS} from './logos.js';
+import {ss, lerp, yawOf, makePath, towPose, MOVE, MOVE_LEN, craneMove, keyed} from './world/paths.js';
 
-const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const sm = (x) => {
-  const u = clamp(x);
-  return u * u * (3 - 2 * u);
-};
-const ss = (a, b, t) => sm((t - a) / (b - a));
-const lerp = (a, b, k) => a + (b - a) * k;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-export const yawOf = (t) => Math.atan2(-t.z, t.x);
+export {yawOf};
 
 export const DUR = 47.3;
 export const T = {
@@ -68,78 +63,6 @@ const GATE_X = 140;
 const OUT_Z = 48;
 const PERIM_Z = 58;
 
-function makePath(pts) {
-  const c = new THREE.CatmullRomCurve3(pts.map(([x, z]) => V(x, 0, z)), false, 'centripetal');
-  const L = c.getLength();
-  const at = (s) => {
-    if (s <= 0) return {p: c.getPointAt(0).addScaledVector(c.getTangentAt(0), s), t: c.getTangentAt(0)};
-    if (s >= L) return {p: c.getPointAt(1).addScaledVector(c.getTangentAt(1), s - L), t: c.getTangentAt(1)};
-    return {p: c.getPointAt(s / L), t: c.getTangentAt(s / L)};
-  };
-  // arc length of the point nearest (x, z), by sampling
-  const find = (x, z) => {
-    let best = 0;
-    let bd = 1e9;
-    for (let i = 0; i <= 4000; i++) {
-      const s = (L * i) / 4000;
-      const p = at(s).p;
-      const d = Math.hypot(p.x - x, p.z - z);
-      if (d < bd) [bd, best] = [d, s];
-    }
-    return best;
-  };
-  return {L, at, find, points: (s0, s1, n = 48) => Array.from({length: n + 1}, (_, i) => at(lerp(s0, s1, i / n)).p)};
-}
-
-/** a tractor on a path at s with its trailer following: the kingpin on the fifth wheel, the trailer's axle on the path */
-function towPose(path, s, lead, trailer, axleD) {
-  const {p, t} = path.at(s);
-  const yaw = yawOf(t);
-  lead.group.position.set(p.x, 0, p.z);
-  lead.group.rotation.y = yaw;
-  lead.roll(s);
-  const f = lead.fifth.x;
-  const K = V(p.x + t.x * f, 0, p.z + t.z * f);
-  const A = path.at(s + f - axleD).p;
-  const d = K.clone().sub(A).normalize();
-  const o = K.clone().addScaledVector(d, -trailer.kingpin);
-  trailer.group.position.set(o.x, 0, o.z);
-  trailer.group.rotation.y = yawOf(d);
-  trailer.roll(s);
-  return {o, d, yaw: yawOf(d)};
-}
-
-/** one crane move: travel to A at the hover height, lower, latch, hoist, travel to B, lower, release, hoist.
- *  A, B = {z, y} with y the box top (the spreader's underside when latched). Returns the spreader pose and the phase. */
-const MOVE = [2.0, 1.3, 0.35, 1.5, 2.4, 1.5, 0.35, 1.0];
-const MOVE_LEN = MOVE.reduce((a, b) => a + b, 0);
-function craneMove(u, prevZ, A, B, hover) {
-  const e = [0];
-  for (const d of MOVE) e.push(e[e.length - 1] + d);
-  const k = (i) => ss(e[i], e[i + 1], u);
-  let z = prevZ;
-  let y = hover;
-  if (u < e[1]) z = lerp(prevZ, A.z, k(0));
-  else if (u < e[2]) [z, y] = [A.z, lerp(hover, A.y, k(1))];
-  else if (u < e[3]) [z, y] = [A.z, A.y];
-  else if (u < e[4]) [z, y] = [A.z, lerp(A.y, hover, k(3))];
-  else if (u < e[5]) [z, y] = [lerp(A.z, B.z, k(4)), hover];
-  else if (u < e[6]) [z, y] = [B.z, lerp(hover, B.y, k(5))];
-  else if (u < e[7]) [z, y] = [B.z, B.y];
-  else [z, y] = [B.z, lerp(B.y, hover, k(7))];
-  return {z, y, carry: u >= e[2] + 0.2 && u < e[7] - 0.1, done: u >= e[7] - 0.1, picked: u >= e[2] + 0.2};
-}
-
-/** reach stacker keyframes: [t, x, y] of the spreader's underside in the machine's frame, eased between */
-function keyed(keys, t) {
-  let i = 0;
-  while (i < keys.length - 2 && t > keys[i + 1][0]) i++;
-  const a = keys[i];
-  const b = keys[i + 1];
-  const k = ss(a[0], b[0], t);
-  return a.slice(1).map((v, j) => lerp(v, b[j + 1], k));
-}
-
 export function buildWorld() {
   const root = new THREE.Group();
   const add = (o, x = 0, z = 0, ry = 0, y = 0) => {
@@ -157,9 +80,9 @@ export function buildWorld() {
   };
 
   // ---------------------------------------------------------------- ground, apron, roads, block pads
-  flat(2400, 1500, TOY.ground, 0, QUAY_Z + 750, 0);
-  flat(340, 40, TOY.road, 0, -20, 0.012); // the apron under and behind the cranes
-  const road = '#ccd6f4';
+  flat(2400, 1500, '#b0afa9', 0, QUAY_Z + 750, 0);
+  flat(340, 40, '#9e9c96', 0, -20, 0.012); // the apron under and behind the cranes
+  const road = '#44474d';
   flat(300, 10, road, 10, -6, 0.016); // apron road
   flat(130, 7, road, 46, LANE_B, 0.016); // lane B
   flat(64, 7, road, -62, LANE_B, 0.016); // the RTG lane in B2
@@ -178,13 +101,13 @@ export function buildWorld() {
     root.add(wall);
   }
   for (let x = -180; x < 180; x += 9) {
-    flat(4, 0.4, TOY.lane, x, -6, 0.03);
-    flat(4, 0.4, TOY.lane, x, PERIM_Z, 0.03);
+    flat(4, 0.4, '#e0ded5', x, -6, 0.03);
+    flat(4, 0.4, '#e0ded5', x, PERIM_Z, 0.03);
   }
-  flat(72, 12, TOY.groundDeep, 48, 23.4, 0.014); // B3 pad
-  flat(56, 18, TOY.groundDeep, -62, 42, 0.014); // B2 pad
-  flat(92, 16, TOY.groundDeep, 52.5, 74, 0.014); // reefer pad
-  flat(60, 10, TOY.groundDeep, -64, 68.3, 0.014); // empty depot pad
+  flat(72, 12, '#9a9892', 48, 23.4, 0.014); // B3 pad
+  flat(56, 18, '#9a9892', -62, 42, 0.014); // B2 pad
+  flat(92, 16, '#9a9892', 52.5, 74, 0.014); // reefer pad
+  flat(60, 10, '#9a9892', -64, 68.3, 0.014); // empty depot pad
   // yellow bay marks on lane B and the RS aisle box
   for (const x of BAYS_B3) {
     flat(0.3, 7, TOY.bay, x - 8.6, LANE_B, 0.035);

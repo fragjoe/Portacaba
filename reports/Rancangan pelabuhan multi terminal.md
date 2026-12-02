@@ -190,6 +190,133 @@ Kapal yang dilayani adalah tanker Portline 230 m (Sudah ada; secara ukuran kira-
 
 Jarak antar tangki versi asuradur adalah **≥1 diameter tangki terbesar dan minimum 15 m untuk non-crude, serta 5 diameter untuk crude** karena risiko boilover ([Marsh 2015](https://www.marsh.com/content/dam/marsh/Documents/PDF/UK-en/Risk%20Engineering%20Position%20Paper%2001%20Atmospheric%20Storage%20Tanks%202015.pdf)). NFPA 30 lebih longgar: **1/6 jumlah diameter dua tangki bersebelahan** untuk tangki floating-roof ≤45 m ([NFPA 30 workbook](https://www.slideshare.net/tamersafety/2011-0222nfpa30tankstorageworkbook)). Untuk simulator, aturan 1D cukup murah secara visual, sedangkan 5D untuk crude memakan terlalu banyak lahan. Jalan tengahnya, tangki crude diberi bund sendiri dan jarak ±1,5–2D (Default model). Jetty harus dijauhkan dari alur, karena gaya hidrodinamika pada kapal yang sedang tambat naik ketika kapal lain lewat dekat ([West of England P&I](https://www.westpandi.com/globalassets/loss-prevention/loss-prevention-safety-alerts/west-of-england---loss-prevention-safety-alert----interaction-damage-to-vessels-moored-alongside.pdf)). Salah satu contoh aturan lokal adalah **zona aman 30 m di darat dan air** di sekitar tanker yang sedang bongkar muat ([Kvarken Ports](https://kvarkenports.com/download/18.746961ab192b2b4051a5d97/1729851951668/Safety%20instructions%202024.pdf)).
 
+## Studi kasus TCK Batubara Kijing (SPMT): rantai crane–hopper–conveyor dan celah curah cair
+
+Bagian ini menambahkan satu referensi Indonesia yang konkret untuk dua terminal di atas (curah kering dan curah cair). Sumbernya adalah deck **"Progress Update — Pengembangan Ekosistem NPK Kijing: Terminal Curah Kering Batubara"** dari PT Pelindo Multi Terminal (SPMT), Juni 2026 (ada di `reports/pdf/`). Deck ini merancang **jetty bongkar batubara khusus** di Terminal Kijing untuk memasok PLTU Bukit Asam dan smelter alumina SGAR (throughput ultimate ±9 juta ton/tahun). Statusnya **kajian konsep**, bukan fasilitas terbangun — Pra-FEED belum dilaksanakan dan lokasi PLTU belum final, sehingga angkanya adalah **asumsi desain**, bukan ukuran terverifikasi. Nilai pakainya untuk Portline ada tiga: (1) ia memetakan rantai **alat → fungsi → kapal** curah kering secara penuh; (2) slide inventaris alat eksisting Kijing berguna sebagai katalog `infra/`, `vehicles/`, dan `props/`; (3) ia menegaskan bahwa sisi **curah cair** baru tergarap di level komoditas, sehingga masih butuh dokumen pelengkap. Dokumen pelengkap itu kini tersedia: lihat bagian **"Konsep final FS Tahap 2 Kijing"** di bawah, yang memecah port jadi 8 terminal dan merinci operasi curah cair.
+
+### Rantai operasi dan kapal
+
+Pola bongkar curah kering di deck ini **bukan** grab unloader di atas rel seperti di bagian curah kering sebelumnya, melainkan **portal level-luffing crane + conveyor + transfer tower**. Alurnya: tongkang batubara 300 ft (±8.000 ton) sandar di jetty → **level-luffing crane berhopper** mengeruk dengan grab → **excavator** melakukan *trimming* di dalam palka tongkang → curah jatuh ke hopper lalu ke **conveyor dermaga** (1.500 TPH) → **transfer tower** (dengan *diverter* untuk pindah jalur A↔B) → **conveyor trestle** (kemiringan maks 15°, standar CEMA, elevasi 15–30 m di menara) → transfer tower → **tripper** menumpuk ke *stockpile* non-PLTU, atau diteruskan ke conveyor milik PTBA menuju PLTU. Target produktivitas **6.000–7.000 ton/ship/day**, total **17.000–32.000 ton/hari** dengan 3–4 berth paralel. Frekuensi 60–80 tongkang/bulan.
+
+| Kapal | Dimensi | Jenis angka | Status |
+|---|---|---|---|
+| Tongkang batubara 300 ft | ±91 m, kapasitas ±8.000 ton; 60–80 call/bulan | Bersumber (deck SPMT) | Perlu dibuat (bisa pakai ulang tongkang transshipment, item 21 denah v3) |
+| Bulk carrier impor | Ship DWT s.d ±50.000 | Bersumber | Sudah ada (bulk carrier Portline, kelas Handymax lebih kecil) |
+| Liquid bulk carrier (caustic soda) | DWT s.d ±50.000 | Bersumber | Sudah ada (tanker Portline) |
+
+### Alat dan kendaraan
+
+| Item | Spesifikasi dari deck | Jenis angka | Status |
+|---|---|---|---|
+| Level-luffing portal crane + buffer hopper (GJC) | SWL 50 t under hook, A8 grade, potensi 10.000 TSD, ~333 t/jam, target 7.000 ton/ship/day; grab rekomendasi 16 CBM / 18 t (coal 1,5 t/cbm), bobot under hook 35 t; 4–5 unit; ±Rp59,4 M/unit | Bersumber | Perlu dibuat |
+| Excavator PC200 (trimming di palka tongkang) | bucket 0,9 CBM; 3–5 unit | Bersumber | Sudah ada (excavator) |
+| Wheel loader 2,5 CBM (stockpile) | 2 unit | Bersumber | Sudah ada |
+| Conveyor line | belt width 1,2 m, 1.500 TPH, kemiringan maks 15° (CEMA), mekanisme take-up pulley | Bersumber | Perlu dibuat (pakai ulang galeri conveyor curah kering) |
+| Telescopic conveyor | 100 m, melintang maju-mundur untuk akses alat ke/dari dermaga | Bersumber | Perlu dibuat |
+| Transfer tower (+ *diverter* "divers") | elevasi 6–30 m di titik belok/crossing trestle | Bersumber | Perlu dibuat (pakai ulang menara transfer) |
+| Tripper | penumpuk curah ke stockpile | Bersumber | Perlu dibuat |
+| Belt scale + jembatan timbang | weighbridge 100 t | Bersumber | Sebagian ada (jembatan timbang) |
+
+**Inventaris alat eksisting Kijing (slide 48)** — katalog siap pakai untuk model: harbour mobile crane 100 t; mobile crane 80–100 t; hopper 32–50 m³; grab 6,5–20 CBM; excavator 1 m³ + mini 0,1 m³; wheel loader 3,4 m³; spreader bar 2/4/7 m (40 t); jembatan timbang 100 t; **filling station** (1 caustic soda, 2 CPO); bak curah 6 m³; pompa CPO 150/250 m³; **booster blower alumina** (10 unit) + flexible hose (35 unit) untuk bongkar alumina pneumatik.
+
+### Bangunan dan properti
+
+| Item | Dimensi dari deck | Jenis angka | Status |
+|---|---|---|---|
+| Jetty curah kering batubara | 550 × 40 m (atau 15.000 m² pada opsi optimalisasi) | Bersumber | Perlu dibuat (pakai ulang modul dermaga) |
+| Stockpile batubara | 2 Ha (non-PLTU) + 5 Ha (PLTU); bedding coal 50 cm, perkerasan 50 cm, timbunan 1,5 m | Bersumber | Perlu dibuat |
+| Trestle conveyor (galeri di atas tiang) | 3.000–3.500 m; elevasi menara 25–30 m di titik crossing | Bersumber | Perlu dibuat |
+| Workshop, kantor, fasilitas penyimpanan limbah | — | Bersumber (keberadaan) | Perlu dibuat |
+
+### Celah curah cair dan dokumen pelengkap yang dibutuhkan
+
+Deck ini **tidak** merinci operasi curah cair. Yang ada hanya level komoditas dan zonasi: CPO dan turunan, **caustic soda liquid**, FAME; dermaga curah cair 500 m, draft −10 s.d −14 mLWS; jetty curah cair baru ditargetkan beroperasi 2027. Alat curah cair hanya terbaca dari inventaris eksisting (filling station, pompa CPO, flexible hose, piperack, booster blower alumina). **Tidak ada** *marine loading arm*, manifold, tata letak *tank farm*, atau alur pompa→tangki. Karena itu, untuk membangun berth curah cair yang meyakinkan, deck ini **belum cukup** dan perlu dokumen pelengkap:
+- **Grand Masterplan / RIP Pelabuhan Kijing** (dirujuk di deck) untuk layout & dimensi berdimensi;
+- **GA drawing / spec sheet** level-luffing crane, conveyor, dan *tank farm* curah cair;
+- **ship particulars** (LOA, lebar, draft) per komoditas: tongkang batubara, liquid bulk carrier caustic soda, bulk carrier alumina — deck hanya memberi DWT;
+- bila ada, **kajian terminal curah cair Kijing** yang terpisah (untuk jetty 2027).
+
+Untuk sisi curah cair, bagian **"Terminal curah cair"** di atas (dolphin dari LOA, loading arm, tank farm, bund) tetap jadi acuan utama sampai dokumen di atas diperoleh.
+
+### Pemetaan ke taxonomy Portline
+
+Mengikuti taksonomi di `AGENTS.md`, isi deck memetakan rapi ke empat domain:
+- **`infra/`** (tetap/stasioner): level-luffing crane, buffer hopper, conveyor line + galeri, transfer tower (+ diverter), telescopic conveyor, tripper, stockpile batubara, jembatan timbang, belt scale, filling station, piperack.
+- **`vehicles/`** (bergerak di darat): excavator PC200 (trimming), wheel loader, dump truck hauling.
+- **`ships/`** (di air): tongkang batubara 300 ft, bulk carrier s.d ±50.000 DWT, liquid bulk carrier caustic soda.
+- **`props/`** (muatan/portabel): tumpukan batubara, jumbo bag alumina, ISO tank / drum caustic soda, flexible hose, grab.
+
+Dengan kata lain: untuk **jalur batubara**, modul simulator bisa mulai dibangun sekarang dari deck ini saja; untuk **curah cair** dan **skala kapal presisi**, lengkapi dulu dengan dokumen di atas.
+
+## Konsep final FS Tahap 2 Kijing (Altha): 8 terminal dan rencana implementasi simulator
+
+Deck SPMT di atas adalah konsep **satu rantai batubara**. Dokumen **"Kajian Tahap 2 — FS Terminal Kijing"** (Altha Consulting, 30 Nov 2026, ada di `reports/pdf/`) adalah **konsep final yang lebih rinci dan memperluasnya**: ia mencakup seluruh port multi-terminal, menutup celah curah cair, serta memberi angka alat/tambatan/yard dan jadwal 5 tahap hingga 2087. Bagian ini adalah **rencana referensi** untuk membangun area Kijing di simulator — termasuk area yang belum dimodelkan — supaya implementasi nanti mengikuti rencana. Dokumen FS bersifat internal/confidential; angkanya dipakai sebagai acuan desain, bukan fasilitas terverifikasi.
+
+### Taksonomi 8 terminal
+
+Port dipisah jadi 8 terminal atas dasar sifat fisik komoditas, jenis alat bongkar-muat, risiko kontaminasi, dan keselamatan (FS hal. 18). Ini **menggantikan** pembagian kasar "curah kering vs curah cair" di bagian-bagian sebelumnya untuk kasus Kijing.
+
+| Terminal | Kapal / muatan | Rantai alat (operasi) | Produktivitas | Berthing | Tambatan 2087 (panjang) |
+|---|---|---|---|---|---|
+| Curah Cair **Umum** | Tanker 15.000 t | pompa kapal → **flexible hose** → pipa & tangki **tenant** (muat: gravitasi) | 268 t/jam | 3 hari | 5 × 180 m = 900 m |
+| Curah Cair **Finger** | Tongkang CPO 4.500 t | pompa kecil + **keruk manual TKBM** → flexible hose → pipa/tangki tenant | 80 t/jam | 4 hari | **11** × 120 m = 1.320 m |
+| Curah Kering **PLTU** | Tongkang 8.000 t | 2 crane+grab → hopper & feeder → **conveyor ±2,2 km** → stockpile PTBA (stok 21 hari, tanpa yard Pelindo) | 400 t/jam | 1 hari | 4 × 120 m = 480 m |
+| Curah Kering **Dirty** | 8.100 t (batubara non-PLTU, batu kapur SGAR, limbah sawit PKE/PKM) | crane+grab → hopper & feeder → conveyor → **stockpile Pelindo** (tinggi 6 m) + **stacker/reclaimer** | 400 t/jam; yard reclaimer 1.000 t/jam | 1 hari | 1 × 120 m = 120 m |
+| Curah Kering **Alumina** | 17.979 t | **hopper tertutup → pompa pneumatik + kompresor → silo tertutup** (tanpa stockpile, agar bebas kontaminasi) | 500 t/jam | 3 hari | 1 × 120 m = 120 m |
+| Curah Kering **Umum** | 6.700 t (pupuk, bahan konstruksi, kaolin, kuarsa) | 2 **material handler**+grab → hopper → **langsung truk pemilik**; excavator + wheel loader keruk sisa palka | 120 t/jam | 3 hari | 4 × 120 m = 480 m |
+| **General Cargo** | 5.000 t | **HMC** (65 t/crane/jam) → truk → yard | 65 t/crane/jam | 3 hari | 2 × 120 m = 240 m |
+| **Petikemas** | 1.000 TEU/call | **QCC** → transfer truck → **RTG / reach stacker**, **ECH** untuk kosong | 17,4 TEU/jam (QCC) | 1 hari | 4 × 150 m = 600 m; 8 QCC; 23 ha yard |
+
+Catatan kunci yang mengoreksi asumsi sebelumnya: **tangki curah cair milik tenant, bukan Pelindo** — jadi tank farm tidak dimodelkan sebagai infra Pelindo; "alat" curah cair pada dasarnya hanya **flexible hose** + forklift. Alumina adalah **sistem tertutup pneumatik** (cocok dengan booster blower + flexible hose di inventaris eksisting). Curah Kering Umum **tanpa stockpile** — langsung ke truk.
+
+### Kebutuhan fasilitas (proyeksi 2087)
+
+Total ultimate: **32 tambatan, ±4,26 km dermaga, alat 25 → 152 unit, yard ±24 ha** (FS hal. 61–63). Kebutuhan alat per terminal di 2087:
+
+| Terminal | Alat (jumlah 2087) |
+|---|---|
+| Curah Cair Umum | 5 flexible hose |
+| Curah Cair Finger | 11 flexible hose |
+| General Cargo | 2 HMC |
+| Petikemas | 8 QCC · 16 RTG · 14 reach stacker · 7 ECH · 69 transfer truck |
+| Curah Kering Umum | 4 unloader (crane+grab) · 4 hopper |
+| Curah Kering PLTU | 4 unloader (crane+grab) · 4 hopper & feeder · 1 conveyor (±2,2 km) |
+| Curah Kering Dirty | 1 unloader · 1 hopper & feeder · 1 conveyor · stacker/reclaimer |
+| Curah Kering Alumina | 1 hopper tertutup · pompa pneumatik · kompresor · silo tertutup |
+
+Yard: stockpile Curah Kering Dirty ±0,57 ha; yard petikemas ±23 ha (16 ha isi + 7 ha kosong).
+
+### Fase pembangunan (5 tahap 2026–2049, desain ultimate RIP s.d 2087)
+
+| Fase | Terminal dibangun | Bangun → Operasi |
+|---|---|---|
+| I | Terminal Curah Cair Finger | 2026 → 2027 |
+| II | Terminal Curah Cair Finger (lanjut) | 2027 → 2028 |
+| III | Terminal Curah Kering PLTU & Dirty | 2028 → 2029 |
+| IV | Terminal Curah Cair Umum & Curah Kering Umum | 2029 → 2030 |
+| V | Desain ultimate kebutuhan s.d 2087 | 2050–2089 |
+
+Layout FS menyusun port dalam area: 1a/1b curah cair, 2a/2b curah kering, 3 petikemas, 4 general cargo, plus Port Management, dengan deret **finger piers** untuk tambatan tongkang.
+
+### Rencana implementasi di simulator (acuan untuk area yang belum dibuat)
+
+Pemetaan ke taxonomy `AGENTS.md` dan status builder Portline. Yang **sudah ada** cukup dipakai ulang; yang **perlu dibuat** adalah daftar kerja saat area itu digarap.
+
+| Terminal | Builder yang dipakai | Domain | Status |
+|---|---|---|---|
+| CK PLTU & Dirty | level-luffing crane, buffer hopper & feeder, conveyor + galeri, transfer tower, tripper, stockpile, stacker/reclaimer, tongkang batubara | infra / ships | **Perlu dibuat** (Fase 1 yang sudah direncanakan + stacker/reclaimer baru) |
+| CK Alumina | hopper tertutup + pompa pneumatik + kompresor + silo tertutup | infra | **Perlu dibuat** (sistem tertutup, baru) |
+| CK Umum | material handler + grab, hopper, truk curah | infra / vehicles | **Perlu dibuat** (material handler baru) |
+| Curah Cair Finger & Umum | flexible hose, manifold/pipa tenant, tangki tenant, forklift, tanker, tongkang CPO | infra / ships | **Perlu dibuat** (hose+manifold+tangki baru; forklift sudah ada) |
+| General Cargo | HMC (mobile harbour crane), gudang transit, truk, yard | infra / vehicles | HMC & gudang **Perlu dibuat** |
+| Petikemas | QCC/STS crane, RTG, reach stacker, ECH, terminal tractor, kontainer | infra / vehicles / props | **Sudah ada** (tinggal ditempatkan) |
+
+**Penempatan di map:** zona curah kering (pier A) **dibagi sub-zona** PLTU · Dirty · Alumina · Umum; tambahkan **zona finger curah cair** (deret tambatan tongkang, s.d 11) dan **curah cair umum** (tanker); general cargo & petikemas di zona masing-masing. Kode penempatan tetap di `portmap.js`/`world.js`, terpisah dari geometri builder (`AGENTS.md` #2).
+
+**Perluasan area diperbolehkan.** Karena 32 tambatan / ±4,26 km jauh lebih besar dari slot pier A sekarang, zona curah boleh diperlebar atau finger piers ditambah di map v3 — selama kompresi skala tetap ikut aturan laporan (aset 1:1, lahan belakang 0,4–0,6, jarak panjang seperti conveyor 2,2 km dipadatkan). Jumlah objek boleh dikurangi untuk keterbacaan toy-scale (mis. wakili 11 tambatan finger dengan 4–6 yang representatif), selama rantai alat → fungsi → kapal tiap terminal tetap benar.
+
+**Urutan build mengikuti fase FS:** Fase 1 = rantai batubara PLTU/Dirty (sudah disepakati) → curah cair finger → alumina + CK umum → general cargo + petikemas.
+
 ## Terminal gas LNG/LPG: pola jetty minyak, tangki 86 m, lokasi paling luar
 
 ### Bentuk dermaga, kedalaman, dan panjang
@@ -665,4 +792,6 @@ Implikasi praktisnya ada dua. Kompresi skala sebaiknya diterapkan per lapisan: a
 - Ro-Ro, Ro-Pax, cruise: [Wärtsilä ramps](https://www.wartsila.com/encyclopedia/term/ramps); [Knud Hansen 8600 CEU](https://www.knudehansen.com/wp-content/uploads/2025/11/8600-CEU-DF-PCTC-22014.pdf); [Knud Hansen 12200 CEU](https://www.knudehansen.com/wp-content/uploads/2025/11/12200-CEU-PCTC-22014.27-Vers.-D-with-sleipner-logo.pdf); [JICA 11744265](https://openjicareport.jica.go.jp/pdf/11744265_02.pdf); [JICA 12068599_05](https://openjicareport.jica.go.jp/pdf/12068599_05.pdf); [JICA 12068599_04](https://openjicareport.jica.go.jp/pdf/12068599_04.pdf); [BLG Bremerhaven](https://blg-logistics.com/en/autoterminal-bremerhaven); [IPCC 2018](https://www.transportevents.com/presentations/johor2018/IPC_CarTerminal.pdf); [HK TD manual](https://www.td.gov.hk/filemanager/en/content_5055/V7_11_2025.pdf); [Wikipedia Linkspan](https://en.wikipedia.org/wiki/Linkspan); [Maritime Journal Portsmouth](https://www.maritimejournal.com/?p=213177); [Dover Ferry Photos](https://www.doverferryphotosforums.co.uk/project-42-number-1-berth-eastern-docks/); [P&O Ferries](https://blog.poferries.com/2019/03/08/what-to-expect-when-you-check-in-at-dover); [HSE linkspans](https://www.hse.gov.uk/ports/linkspans-walkways.htm); [ADELTE Kiel](https://www.adelte.com/project/kiel-schwedenkai-terminal); [ADELTE ARGOS](https://pdf.nauticexpo.com/pdf/adelte/argos-gangway/61418-81389.html); [Seatrade Tenerife](https://www.seatrade-cruise.com/ports-destinations/santa-cruz-de-tenerife-presents-europe-s-newest-cruise-terminal); [Dezeen PortMiami](https://www.dezeen.com/2026/09/16/arquitectonica-msc-cruise-terminal-port-miami/amp/); [US Access Board](https://www.access-board.gov/advisory-committee-reports/passenger-vessels/pvaac-report-ch02/); [National Academies ferry](https://nap.nationalacademies.org/read/26748/chapter/12)
 - Tata letak air dan navigasi: [Kubla channel widths](https://www.kublasoftware.com/support/documentation/kubla-ports/2018/5.1/technical-manual/channel-widths/overview.html); [Transport Canada TP743](https://bac-lac.wayback.archive-it.org/web/20061209225310/http://www.tc.gc.ca/marinesafety/tp/tp743/Appendix2.htm); [Wikipedia Turning basin](https://en.wikipedia.org/wiki/Turning_basin); [FORCE Technology](https://forcetechnology.com/en/articles/turning-basin); [Alaska DOT](https://dot.alaska.gov/stwdmno/ports/assets/pdf/coastalengman/ch15.pdf); [ICCE](https://icce-ojs-tamu.tdl.org/icce/article/download/3015/2680/12922); [Shipowners' Club](https://www.shipownersclub.com/latest-updates/publications/guidance-anchoring/); [UFC 4-150-06](https://ufgscriteria.tpub.com/4_150_06/4_150_060095.htm); [IALA R1001](https://iala.int/content/uploads/2022/05/C75-10.3.7-Revised-Recommendation-R1001-Ed2.0-The-IALA-Maritime-Buoyage-System-June-2022.pdf); [Wikipedia Lateral mark](https://en.wikipedia.org/wiki/Lateral_mark); [Permenhub PM 3/2024](https://peraturan.go.id/files/permenhub-no-pm-3-tahun-2024.pdf); [ITB Kalibaru](https://journals.itb.ac.id/index.php/jts/article/view/18831/6181)
 - Keamanan dan zonasi: [TT Club](https://ttclub.com/news-and-resources/news/article/tt-talk-port-and-terminal-security); [Foynes ISPS fencing](https://www.pleanala.ie/publicaccess/EIAR-NIS/320250/Lo-Lo%20Container%20Terminal%20(Area%20N)/2.%20Civil%20Engineering/CP1901-3FM-RPS-S45-06-DR-C-0620%20Lo-Lo%20Container%20Terminal%20(Area%20N%20)%20Security%20Fencing%20Details.pdf); [33 CFR 105.260](https://www.law.cornell.edu/cfr/text/33/105.260); [POLA Amendment 28](https://kentico.portoflosangeles.org/getmedia/2f2b99a8-f0c3-4e01-9bfe-ba34de05293d/amendment-28); [Townsville master plan](https://www.tmr.qld.gov.au/-/media/busind/Transport-sectors/Ports/drafts/Final-Townsville-Master-Plan-f.pdf?la=en)
+- Studi kasus TCK Kijing: deck internal PT Pelindo Multi Terminal (SPMT), "Progress Update — Pengembangan Ekosistem NPK Kijing: Terminal Curah Kering Batubara", Medan 22 Juni 2026 (`reports/pdf/SPMT_PPOS_Pengembangan Ekosistem NPK Kijing_Bahas HO.pptx`) — kajian konsep, bukan fasilitas terverifikasi
+- Konsep final FS Tahap 2 Kijing: Altha Consulting, "Kajian Tahap 2 — FS Terminal Kijing (Dwikora)", 30 Nov 2026 (`reports/pdf/2026.11.30 Kajian Tahap 2 - FS Terminal Kijing - Dwikora.pdf`) — internal/confidential; angka dipakai sebagai acuan desain, bukan fasilitas terverifikasi
 - Studi kasus pelabuhan: [Wikipedia Tanjung Priok](https://en.wikipedia.org/wiki/Port_of_Tanjung_Priok); [Wikipedia distrik Tanjung Priok](https://en.wikipedia.org/wiki/Tanjung_Priok); [Mitsui NPCT1](https://www.mitsui.com/jp/en/innovation/business/npct1/index.html?ad=id); [Wikipedia Rotterdam](https://en.wikipedia.org/wiki/Port_of_Rotterdam); [Port of Rotterdam Maasvlakte 2](https://portofrotterdam.com/en/new-port-area-at-sea); [MPA Tuas](https://mpa.gov.sg/maritime-singapore/port-of-the-future); [CLC Port and the City](https://knowledgehub.clc.gov.sg/liveability-in-action/box-story--port-and-the-city-balancing-growth-and-liveability/); [Wikipedia Jurong Island](https://en.wikipedia.org/wiki/Jurong_Island); [Busan City](https://www.busan.go.kr/eng/container-processing); [Wikipedia Jebel Ali](https://en.wikipedia.org/wiki/Port_of_Jebel_Ali); [Wikipedia Port of Koper](https://en.wikipedia.org/wiki/Port_of_Koper); [Wikipedia Container port design process](https://en.wikipedia.org/wiki/Container_port_design_process)

@@ -28,7 +28,7 @@ One 40 ft box, `AURU 482113 9`, from the ship's deck to the city road in 47.3 s.
 | `sims/port-shared/capture/*.json` | Saved camera configs for stills (`--config`); `truck-*.json` frame the red cab on `port-bench` |
 | `sims/port-film/` | The film's entry |
 | `sims/port-look/` | The world without UI, free camera |
-| `sims/port-lookv2/` + `sims/port-shared/map2.js` | The new v3 port map in 3D (headland, three finger piers, city bay, breakwater, water areas, zones, central rail depot) laid out from `reports/img/denah_v3.svg` (1 plan px = 6 m, `P(px, py)`), with ships at their berths; free camera, a list of areas, L for labels |
+| `sims/port-map/` + `sims/port-shared/portmap.js` | Portline's own port map in 3D (headland, three finger piers, city bay, breakwater, water areas, zones, central rail depot), kept apart from `world.js`/`port-look`'s default scenario; laid out from `reports/img/denah_v3.svg` (1 plan px = 6 m, `P(px, py)`), with ships at their berths; free camera, a list of areas, L for labels |
 | `sims/port-collide/` | Collision sweep (movers vs movers and vs every static box) |
 | `sims/port-bench/` | Every model side by side, with a free camera and a list that jumps from model to model |
 | `sims/run-collide.mjs` | Runs a `*-collide` page headless and prints the hits |
@@ -69,7 +69,7 @@ tanker 10-14%). The top sits 0.2 T under the design waterline, so a ship in ball
 Revise on `port-bench`, check in place on `port-look`; leave `port-film` alone while the story is on hold.
 
 1. Change a model in `sims/port-shared/` (`ships.js`, `vehicles.js`, `infra.js`).
-2. `npm run props` builds `port-bench`, `port-look` and `port-lookv2` together.
+2. `npm run props` builds `port-bench`, `port-look` and `port-map` together.
 3. `port-bench.html`: every model on its own, close up (the list on the right, W for the waterline). The Tweakpane
    panel on the left: jump to a model, lift or float the ships; **Hull** picks a vessel and reshapes its hull form with
    sliders (bow, stern, rake, bulb, bulbB, bulbZ, flare, entry, sheer, sheerLen, bilge, transom, rise; rebuilt when a slider is let go),

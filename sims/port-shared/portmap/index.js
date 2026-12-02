@@ -1,159 +1,37 @@
-// Portline v3 map: the bay with the natural headland, the three finger piers, the city bay, the breakwater and the
-// water areas, laid out from the plan drawings in reports/img (denah_v3.svg, denah_darat_rel.svg; 1 plan px = 6 m).
+// Portline's own port map: the bay with the natural headland, the three finger piers, the city bay, the breakwater
+// and the water areas, laid out from the plan drawings in reports/img (denah_v3.svg, denah_darat_rel.svg; 1 plan px
+// = 6 m) — a custom layout, kept apart from world.js's default scenario so the two can be checked side by side.
 // A blockout for checking the layout in 3D: land and quays, zone pads with labels, roads and the rail depot, the
 // navigation marks and the existing props (ships at their berths, STS cranes, stacks, tugs).
 //
 // World frame: x east, z south, north = -z (the water). The south quay line of the finger piers is z = 0 and the middle
 // of pier B is x = 0. P(px, py) turns plan pixels into world (x, z).
 //
+// buildPortMap() is one ~1800-line builder: the AGENTS.md "complex single object" carve-out, not a file split by line
+// count. Its many sections (water/land, breakwater, nav marks, zone pads, the road network, piers A/B/C, rail depot,
+// ships at berths, labels, route graph) share one tightly threaded set of local state (root, labels/outlines/pads/roads
+// groups, the road/route registries, PB's yard layout) built up incrementally, so they stay one function rather than
+// being forced apart into files that would each need most of that state passed through explicitly.
+//
 //   buildPortMap() -> {root, tick(t), spots, labels, outlines, pads, roads, landMat, ships}
 import * as THREE from 'three';
-import {TOY, toyMat} from '../airport-shared/style.js';
-import {tpl, rb, canvasTex, buildToyForklift} from '../airport-shared/gse.js';
-import {buildToyCityBlock, buildToyCargoTerminal, buildToyFence, buildToyTrees} from '../airport-shared/airside.js';
-import {WATER, PORT_COLORS, buildToyWater, buildToyQuayCrane, buildToyGate, buildToyOffice, buildToyLightMast, buildToyReeferRack, buildToyMooringLine} from './infra.js';
-import {BOX, CONTAINER_COLORS as CC, buildContainerField, buildToyStraddleCarrier, buildToyRTG, buildToyTerminalTractor, buildToyTerminalChassis, buildToyEmptyHandler, buildToyReachStacker, buildToyPrimeMover, buildToyRedCabTractor, buildToySkeletalTrailer} from './vehicles.js';
-import {LOGOS} from './logos.js';
-import * as S from './ships.js';
+import {TOY, toyMat} from '../../airport-shared/style.js';
+import {tpl, rb, canvasTex, buildToyForklift} from '../../airport-shared/gse.js';
+import {buildToyCargoTerminal} from '../../airport-shared/airside.js';
+import {WATER, PORT_COLORS, buildToyWater, buildToyQuayCrane, buildToyGate, buildToyOffice, buildToyLightMast, buildToyReeferRack, buildToyMooringLine, buildToyQuayWrap, buildToyBittWrap, buildToyGangway, buildToyPortTrees, buildToyIndustrialFence} from '../infra.js';
+import {buildToyStraddleCarrier, buildToyRTG, buildToyTerminalTractor, buildToyTerminalChassis, buildToyEmptyHandler, buildToyReachStacker, buildToyPrimeMover, buildToyRedCabTractor, buildToySkeletalTrailer, buildToyCar} from '../vehicles.js';
+import {BOX, CONTAINER_COLORS as CC, buildContainerField} from '../props.js';
+import {LOGOS} from '../logos.js';
+import * as S from '../ships.js';
+import {PX, P, landShape, labelSprite, dashed, rectPts, circlePts} from './geometry.js';
+import {PB, pbBays} from './pb-layout.js';
 
 const PI = Math.PI;
-export const PX = 6;
-/** plan pixels (reports/img drawings) -> world x, z */
-export const P = (px, py) => [(px - 332) * PX, (py - 385) * PX];
 const paint = (c, r = 0.55) => toyMat(c, {paint: true, rough: r});
-// asphalt: the port roads and the toll road
-const ROAD = '#959fc2';
-const HIGHWAY = '#7f8ab0';
-
-// ---------------------------------------------------------------- pier B's layout, shared by its roads and its yard
-// Six RTG blocks every 34 m (centres x), 5 rows of 40 ft boxes each (offsets from the centre), the RTGs spanning +-12.5
-// so the truck lane at +9.35 is 5.1 m wide (the chassis is 3.6), one-way north in blocks 0, 2, 4 and south in 1, 3, 5.
-// Three yard sections along the pier between the root aisle (z -45) and the head lane of the apron loop (z -540), with
-// 32 m between them (an RTG is 27 m wide over its sills: it can turn in the gap to change blocks) for the two-way cross
-// aisles. Sections 0 and 1 take the outside trucks; section 2, by the berths, is the vessel stack: yard tractors only.
-// The berths: ships at x -+167 centred z -414 and -150; three cranes over each,
-// on hatches (ship-local bay x) clear of the deckhouse.
-export const PB = {
-  blocks: [-85, -51, -17, 17, 51, 85],
-  rows: [-8.5, -5.1, -1.7, 1.7, 5.1],
-  rtgSpan: 12.5,
-  lane: 9.35,
-  laneW: 4.6,
-  north: (bi) => bi % 2 === 0,
-  sections: [[-62, -181], [-213, -366], [-398, -517]],
-  outside: [0, 1], // the sections the outside trucks may use
-  reefer: (bi, si) => si === 0 && (bi === 2 || bi === 3),
-  empty: (bi, si) => si === 0 && bi === 5,
-  root: -45,
-  aisles: [-197, -382],
-  // the empty depot (block 5's place in section 0): two pairs of rows of 20 ft empties either side of a 21.6 m working
-  // aisle centred on x 84, the outside trucks' lane down its middle
-  emptyX: 84,
-  emptyRows: [-15.9, -12.5, 12.5, 15.9],
-  // the straddle carriers' three blocks: section 2 of blocks 0-2 (the west half by the berth; blocks 3-5 there stay RTG
-  // blocks for the tractors). Each: 4 single rows of 40 ft boxes every 6.5 m about the block's centre (the carrier's
-  // legs run in the gaps), 2 high (a carrier lifts 1 over 2), worked from both ends: the aisle at z -382 and the apron
-  // loop's head lane; 8 m between the blocks. The carriers shuttle between them and the cranes of the north berth
-  // (z -414); the south berth keeps the tractors.
-  sc: {section: 2, blocks: [0, 1, 2], offsets: [-9.75, -3.25, 3.25, 9.75], berth: -414},
-  // gate B's forecourt, between the ring's north side and the pier, all inside the fence. Gate B is two gates facing
-  // east on a lane at z 132 alongside the ring: in at x -100 (2 lanes, the queue ±180 m back to where it leaves the ring
-  // at x -330, room for ±14 trucks), out at x 110 (±3 trucks of queue before it, then onto the ring at x 210). Behind the
-  // in gate the in road turns north at x -30 and runs straight to pier B's root aisle; the out road comes back south at
-  // x 30 and turns east to the out gate. A one-way turn-back at z 10 links them just short of the pier. The truck buffer
-  // lot is paved against the in road's west side (in at z 102, out at z 34), the CFS yard against the out road's east
-  // side (in at z 42, out at z 72), so a truck turning in or out has the whole width to swing through.
-  laneZ: 136, // (the gate lanes run flush against the ring's north side: 129..143)
-  gateIn: -100,
-  gateOut: 110,
-  inX: -30,
-  outX: 30,
-  backZ: 10,
-  lot: {x0: -165, x1: -37, z0: 25, z1: 110},
-  cfsYard: {x0: 37, x1: 258, z0: 30, z1: 120},
-  head: -540,
-  apronX: 112,
-  qcX: 136,
-  qcLane: 132,
-  shipX: 167,
-  berths: [-414, -150],
-  craneBays: [68.5, 32.5, -3.5],
-};
-PB.isSC = (bi, si) => si === PB.sc.section && PB.sc.blocks.includes(bi);
-PB.sc.rows = PB.sc.blocks.flatMap((bi) => PB.sc.offsets.map((u) => PB.blocks[bi] + u));
-/** the bay centres (z) of a yard section */
-export const pbBays = ([z0, z1]) => {
-  const out = [];
-  for (let z = z0 - 8.5; z - 8.5 >= z1; z -= 17) out.push(z);
-  return out;
-};
-
-// ---------------------------------------------------------------- the coastline, as plan pixels
-// the headland and the city bay are splines; the finger piers and the south quay are straight
-const COAST = [
-  ['line', [[-400, 900], [-400, 445], [40, 440]]],
-  ['spline', [[110, 420], [140, 360], [150, 290], [170, 220], [200, 165], [235, 135], [258, 145], [240, 190], [225, 250], [215, 320], [210, 375], [215, 385]]],
-  ['line', [[245, 385], [245, 290], [275, 290], [275, 385], [307, 385], [307, 290], [357, 290], [357, 385], [389, 385], [389, 290], [427, 290], [427, 385], [500, 385], [500, 305]]],
-  ['spline', [[535, 290], [580, 300], [605, 278], [640, 272], [700, 268]]],
-  ['line', [[1000, 268], [1000, 900]]],
-];
-
-function landShape() {
-  const s = new THREE.Shape();
-  const v = (p) => {
-    const [x, z] = P(...p);
-    return new THREE.Vector2(x, -z);
-  };
-  let first = true;
-  for (const [kind, pts] of COAST) {
-    if (kind === 'line') {
-      for (const p of pts) {
-        const q = v(p);
-        if (first) s.moveTo(q.x, q.y), (first = false);
-        else s.lineTo(q.x, q.y);
-      }
-    } else s.splineThru(pts.map(v));
-  }
-  s.closePath();
-  return s;
-}
-
-/** a label floating over the map: a white pill with dark text, facing the camera at a constant size on screen */
-function labelSprite(text, {size = 1, color = '#1f2433', bg = 'rgba(255,255,255,0.94)'} = {}) {
-  const probe = document.createElement('canvas').getContext('2d');
-  probe.font = '700 60px Inter, system-ui, sans-serif';
-  const W = Math.ceil(probe.measureText(text).width + 76);
-  const H = 104;
-  const tex = canvasTex(`map-label|${text}|${color}|${bg}`, W, H, (g, w, h) => {
-    g.font = '700 60px Inter, system-ui, sans-serif';
-    g.fillStyle = bg;
-    g.beginPath();
-    g.roundRect(4, 4, w - 8, h - 8, (h - 8) / 2);
-    g.fill();
-    g.fillStyle = color;
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.fillText(text, w / 2, h / 2 + 3);
-  });
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: tex, depthTest: false, transparent: true, sizeAttenuation: false, toneMapped: false, fog: false}));
-  const k = 0.022 * size;
-  sp.scale.set((k * W) / H, k, 1);
-  sp.userData.base = sp.scale.clone(); // the page scales labels down from this as the camera pulls out
-  sp.renderOrder = 20;
-  // GTAO would draw the sprite's box as a solid surface and darken it (it leaves points and lines out)
-  sp.isLine2 = true;
-  return sp;
-}
-
-/** a dashed outline on the water: a closed loop of plan points, or a circle */
-function dashed(points, color = '#3c4a7a', y = WATER + 0.4) {
-  const g = new THREE.BufferGeometry().setFromPoints(points.map(([x, z]) => new THREE.Vector3(x, y, z)));
-  const line = new THREE.LineLoop(g, new THREE.LineDashedMaterial({color, dashSize: 24, gapSize: 16, transparent: true, opacity: 0.85}));
-  line.computeLineDistances();
-  return line;
-}
-const rectPts = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
-const circlePts = (cx, cz, r, n = 72) => Array.from({length: n}, (_, i) => [cx + r * Math.cos((i / n) * PI * 2), cz + r * Math.sin((i / n) * PI * 2)]);
+// industrial maritime concrete & charcoal asphalt palette (neutral-warm, non-bluish)
+const GROUND = '#b0afa9';
+const ROAD = '#44474d';
+const HIGHWAY = '#3c3f45';
 
 export function buildPortMap() {
   const root = new THREE.Group();
@@ -178,6 +56,63 @@ export function buildPortMap() {
     return sp;
   };
 
+  // procedural concrete slabs (10 m expansion joint grid + subtle grime) and coarse charcoal asphalt textures
+  const makePrng = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const concreteTex = canvasTex('port-concrete-industrial', 512, 512, (g, cw, ch) => {
+    const rnd = makePrng(4201);
+    g.fillStyle = '#f5f4f0';
+    g.fillRect(0, 0, cw, ch);
+    for (let i = 0; i < 48; i++) {
+      const x = rnd() * cw, y = rnd() * ch, r = 24 + rnd() * 54;
+      const shade = rnd() > 0.45 ? 'rgba(58,56,50,0.032)' : 'rgba(255,254,248,0.024)';
+      for (const ox of [-cw, 0, cw]) for (const oy of [-ch, 0, ch]) {
+        const gr = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r);
+        gr.addColorStop(0, shade);
+        gr.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = gr;
+        g.fillRect(x + ox - r, y + oy - r, r * 2, r * 2);
+      }
+    }
+    // subtle 4x4 concrete expansion joint lines (= 10 m slabs at 40 m tile)
+    const step = cw / 4;
+    for (let k = 0; k < 4; k++) {
+      const p = k * step;
+      g.fillStyle = 'rgba(65,63,58,0.085)';
+      g.fillRect(p, 0, 2, ch);
+      g.fillRect(0, p, cw, 2);
+      g.fillStyle = 'rgba(255,253,248,0.045)';
+      g.fillRect(p + 2, 0, 1, ch);
+      g.fillRect(0, p + 2, cw, 1);
+    }
+    for (let i = 0; i < 3600; i++) {
+      g.fillStyle = rnd() > 0.45 ? 'rgba(55,53,48,0.045)' : 'rgba(255,253,248,0.03)';
+      g.fillRect(Math.floor(rnd() * cw), Math.floor(rnd() * ch), 1, 1);
+    }
+  }, {repeat: true});
+  concreteTex.repeat.set(1 / 40, 1 / 40);
+  const asphaltTex = canvasTex('port-asphalt-industrial', 256, 256, (g, cw, ch) => {
+    const rnd = makePrng(9107);
+    g.fillStyle = '#f2f2f0';
+    g.fillRect(0, 0, cw, ch);
+    for (let i = 0; i < 36; i++) {
+      const x = rnd() * cw, y = rnd() * ch, r = 14 + rnd() * 28;
+      const shade = rnd() > 0.5 ? 'rgba(18,18,20,0.045)' : 'rgba(235,233,228,0.025)';
+      for (const ox of [-cw, 0, cw]) for (const oy of [-ch, 0, ch]) {
+        const gr = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r);
+        gr.addColorStop(0, shade);
+        gr.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = gr;
+        g.fillRect(x + ox - r, y + oy - r, r * 2, r * 2);
+      }
+    }
+    for (let i = 0; i < 3400; i++) {
+      g.fillStyle = rnd() > 0.4 ? 'rgba(16,17,20,0.08)' : 'rgba(230,228,220,0.045)';
+      g.fillRect(Math.floor(rnd() * cw), Math.floor(rnd() * ch), 1, 1);
+    }
+  }, {repeat: true});
+  const roadMat = new THREE.MeshStandardMaterial({color: ROAD, map: asphaltTex, roughness: 0.92, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1});
+  const hwyMat = new THREE.MeshStandardMaterial({color: HIGHWAY, map: asphaltTex, roughness: 0.92, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1});
+
   // ---------------------------------------------------------------- water and land
   const water = buildToyWater({w: 10000, d: 8000, cx: 0, cz: -800});
   root.add(water.group);
@@ -187,15 +122,15 @@ export function buildPortMap() {
   landGeo.rotateX(-PI / 2);
   landGeo.translate(0, -depth, 0);
   // its own top material (not the shared cached one) so the page can recolour the ground
-  const landMat = new THREE.MeshStandardMaterial({color: TOY.ground, roughness: 0.95});
-  const land = new THREE.Mesh(landGeo, [landMat, toyMat(PORT_COLORS.concrete, {rough: 0.9})]);
+  const landMat = new THREE.MeshStandardMaterial({color: GROUND, map: concreteTex, roughness: 0.92});
+  const land = new THREE.Mesh(landGeo, [landMat, toyMat(PORT_COLORS.concrete, {rough: 0.92})]);
   land.receiveShadow = true;
   root.add(land);
   // the Ro-Pax finger piers off the east quay
   for (const py of [318, 348]) {
     const [x0, z0] = P(476, py);
     const [x1, z1] = P(500, py + 5);
-    const m = new THREE.Mesh(rb(x1 - x0, depth, z1 - z0, 0.6), toyMat(PORT_COLORS.concrete, {rough: 0.9}));
+    const m = new THREE.Mesh(rb(x1 - x0, depth, z1 - z0, 0.6), toyMat(PORT_COLORS.concrete, {rough: 0.92}));
     m.position.set((x0 + x1) / 2, -depth / 2 + 0.01, (z0 + z1) / 2);
     m.receiveShadow = true;
     root.add(m);
@@ -204,8 +139,8 @@ export function buildPortMap() {
   // ---------------------------------------------------------------- the breakwater and the lights
   const bw = [[660, 268], [640, 245], [420, 205], [310, 170]].map((p) => P(...p));
   tpl('map-breakwater', (Pp) => {
-    const rock = toyMat('#9aa0b8', {rough: 0.95});
-    const crest = toyMat('#c9cfe2', {rough: 0.9});
+    const rock = toyMat('#85847e', {rough: 0.95});
+    const crest = toyMat('#b3b1aa', {rough: 0.9});
     for (let i = 0; i < bw.length - 1; i++) {
       const [ax, az] = bw[i];
       const [bx, bz] = bw[i + 1];
@@ -273,10 +208,13 @@ export function buildPortMap() {
   }
 
   // ---------------------------------------------------------------- zone pads on the land
-  const pad = (px0, py0, px1, py1, color, y = 0.15, into = pads) => {
+  const pad = (px0, py0, px1, py1, color, y = 0.015, into = pads) => {
     const [x0, z0] = P(px0, py0);
     const [x1, z1] = P(px1, py1);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-PI / 2), toyMat(color, {rough: 0.95}));
+    const mat = into === pads
+      ? new THREE.MeshStandardMaterial({color, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1})
+      : toyMat(color, {rough: 0.95});
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-PI / 2), mat);
     m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2);
     m.receiveShadow = true;
     into.add(m);
@@ -288,9 +226,9 @@ export function buildPortMap() {
   pad(307, 290, 357, 385, '#d6ece4');
   pad(389, 290, 427, 385, '#d6ece4');
   pad(215, 385, 500, 465, '#e1e3ea');
-  pad(215, 385, 240, 425, '#f1efe8', 0.35);
-  pad(433, 385, 500, 465, '#bfe7d8', 0.35);
-  pad(218, 462, 310, 498, '#d3d1c7', 0.35);
+  pad(215, 385, 240, 425, '#f1efe8', 0.025);
+  pad(433, 385, 500, 465, '#bfe7d8', 0.025);
+  pad(218, 462, 310, 498, '#d3d1c7', 0.025);
   pad(500, 305, 540, 375, '#dcdaf6');
   pad(535, 292, 580, 322, '#dcdaf6');
   pad(600, 282, 640, 310, '#f6e2b8');
@@ -308,7 +246,12 @@ export function buildPortMap() {
   // road's edge line is broken across it; a give-way line marks where traffic merges; zebra crossings where people walk.
   const TOLL_N = P(0, 503)[1];
   const TOLL_S = P(0, 508)[1];
-  pad(-400, 503, 1000, 508, HIGHWAY, 0.55, roads);
+  const tollM = pad(-400, 503, 1000, 508, HIGHWAY, 0.04, roads);
+  {
+    const uv = tollM.geometry.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 400, uv.getY(i) * 3);
+  }
+  tollM.material = hwyMat;
   const marks = []; // straight white strips {x, z, l, w, ry}: length l along x when ry = 0
   const marksY = []; // the same in yellow (tractor-only paint, keep-clear boxes)
   const arrowsW = []; // painted lane arrows {x, z, ry}: pointing along +x when ry = 0
@@ -527,7 +470,7 @@ export function buildPortMap() {
   const gates = {};
   const gate = (lanes, name, x, z, ry, len = 26, half = 20) => {
     const g = buildToyGate({lanes, name});
-    add(g.group, x, z, ry, 0.56);
+    add(g.group, x, z, ry, 0.04);
     quiet.push(ry ? [x - half, z - len, x + half, z + len] : [x - len, z - half, x + len, z + half]);
     gates[name] = {...g, x, z, ry};
     return g;
@@ -771,29 +714,43 @@ export function buildPortMap() {
     const flat = (arr, y, mat) => {
       const pos = new Float32Array((arr.length / 2) * 3);
       const nor = new Float32Array(pos.length);
+      const uv = new Float32Array(arr.length);
       for (let i = 0; i < arr.length / 2; i++) {
         pos[i * 3] = arr[i * 2];
         pos[i * 3 + 1] = y;
         pos[i * 3 + 2] = arr[i * 2 + 1];
         nor[i * 3 + 1] = 1;
+        uv[i * 2] = arr[i * 2] * 0.08;
+        uv[i * 2 + 1] = arr[i * 2 + 1] * 0.08;
       }
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
       g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+      g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
       const m = new THREE.Mesh(g, mat);
       m.receiveShadow = true;
       return m;
     };
-    // the paint is worn: half see-through, so the asphalt shows through and the lines guide without shouting
-    const worn = (color, opacity) => new THREE.MeshStandardMaterial({color, roughness: 0.95, transparent: true, opacity, depthWrite: false});
-    const paintMat = worn('#f4f6fc', 0.5);
-    const yellowMat = worn('#e9c55a', 0.55);
-    roads.add(flat(asp, 0.55, toyMat(ROAD, {rough: 0.95})), flat(pntW, 0.6, paintMat), flat(pntY, 0.6, yellowMat));
+    const worn = (color, opacity, tex = null) => new THREE.MeshStandardMaterial({
+      color, map: tex, roughness: 0.94, transparent: true, opacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+    });
+    const wornTex = canvasTex('road-paint-worn', 128, 128, (g, cw, ch) => {
+      const rnd = makePrng(7313);
+      g.fillStyle = '#ffffff';
+      g.fillRect(0, 0, cw, ch);
+      for (let i = 0; i < 650; i++) {
+        g.fillStyle = `rgba(0,0,0,${(0.08 + rnd() * 0.22).toFixed(2)})`;
+        g.fillRect(Math.floor(rnd() * cw), Math.floor(rnd() * ch), 1 + Math.floor(rnd() * 3), 1 + Math.floor(rnd() * 2));
+      }
+    }, {repeat: true});
+    const paintMat = worn('#e0ded5', 0.78, wornTex);
+    const yellowMat = worn('#d49b27', 0.80, wornTex);
+    roads.add(flat(asp, 0.04, roadMat), flat(pntW, 0.055, paintMat), flat(pntY, 0.055, yellowMat));
     const m4 = new THREE.Matrix4();
     const q = new THREE.Quaternion();
     const Y = new THREE.Vector3(0, 1, 0);
     const strip = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), paintMat, marks.length);
-    marks.forEach((k, i) => strip.setMatrixAt(i, m4.compose(new THREE.Vector3(k.x, 0.61, k.z), q.setFromAxisAngle(Y, k.ry), new THREE.Vector3(k.l, 1, k.w))));
+    marks.forEach((k, i) => strip.setMatrixAt(i, m4.compose(new THREE.Vector3(k.x, 0.06, k.z), q.setFromAxisAngle(Y, k.ry), new THREE.Vector3(k.l, 1, k.w))));
     const sh = new THREE.Shape();
     sh.moveTo(-2.6, -0.35);
     sh.lineTo(0.4, -0.35);
@@ -806,13 +763,63 @@ export function buildPortMap() {
     const arrowGeo = new THREE.ShapeGeometry(sh).rotateX(-PI / 2);
     for (const [list, mat] of [[arrowsW, paintMat], [arrowsY, yellowMat]]) {
       const arrow = new THREE.InstancedMesh(arrowGeo, mat, list.length);
-      list.forEach((k, i) => arrow.setMatrixAt(i, m4.compose(new THREE.Vector3(k.x, 0.62, k.z), q.setFromAxisAngle(Y, k.ry), new THREE.Vector3(1, 1, 1))));
+      list.forEach((k, i) => arrow.setMatrixAt(i, m4.compose(new THREE.Vector3(k.x, 0.065, k.z), q.setFromAxisAngle(Y, k.ry), new THREE.Vector3(1, 1, 1))));
       roads.add(arrow);
     }
     roads.add(strip);
     const stripY = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), yellowMat, marksY.length);
-    marksY.forEach((k, i) => stripY.setMatrixAt(i, m4.compose(new THREE.Vector3(k.x, 0.61, k.z), q.setFromAxisAngle(Y, k.ry), new THREE.Vector3(k.l, 1, k.w))));
+    marksY.forEach((k, i) => stripY.setMatrixAt(i, m4.compose(new THREE.Vector3(k.x, 0.06, k.z), q.setFromAxisAngle(Y, k.ry), new THREE.Vector3(k.l, 1, k.w))));
     roads.add(stripY);
+
+    // weathered STOP road markings & gate lane numbers (1, 2)
+    const roadDecal = (key, txt, x, z, w, h, ry, fg = '#e0ded5') => {
+      const tex = canvasTex(`rd-decal|${key}|${txt}|${fg}`, 256, 128, (g, cw, ch) => {
+        const rnd = makePrng(key.length * 97 + txt.charCodeAt(0));
+        g.fillStyle = fg;
+        g.font = '900 84px Inter, system-ui, sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText(txt, cw / 2, ch / 2);
+        g.globalCompositeOperation = 'destination-out';
+        for (let i = 0; i < 420; i++) {
+          g.fillStyle = `rgba(0,0,0,${(0.12 + rnd() * 0.25).toFixed(2)})`;
+          g.fillRect(Math.floor(rnd() * cw), Math.floor(rnd() * ch), 2, 2);
+        }
+      });
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h).rotateX(-PI / 2), new THREE.MeshStandardMaterial({
+        map: tex, roughness: 0.95, transparent: true, opacity: 0.80, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+      }));
+      m.position.set(x, 0.068, z);
+      m.rotation.y = ry;
+      roads.add(m);
+    };
+    const stopMark = (x, z, ry, w = 5.4) => {
+      const bar = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.65).rotateX(-PI / 2), paintMat);
+      bar.position.set(x, 0.065, z);
+      bar.rotation.y = ry;
+      roads.add(bar);
+      roadDecal('stop', 'STOP', x + Math.sin(ry) * 2.3, z + Math.cos(ry) * 2.3, 4.4, 2.2, ry);
+    };
+    // STOP markings ahead of gates & key approaches
+    stopMark(-100, 622, 0, 10);        // Gerbang Masuk (2 lanes)
+    stopMark(300, 578, PI, 10);        // Gerbang Keluar (2 lanes)
+    stopMark(-469, 108, 0, 5.2);       // Gate A in
+    stopMark(447, 108, 0, 5.2);        // Gate C in
+    stopMark(PB.gateIn - 25, PB.laneZ, -PI / 2, 11);   // Gate B Masuk (before OCR gantry)
+    stopMark(PB.gateOut - 25, PB.laneZ, -PI / 2, 11);  // Gate B Keluar (before OCR gantry)
+    stopMark(624, 215, -PI / 2, 10);                   // Gate Ro-Ro
+    stopMark(-883, 268, 0, 5.2);                       // Gerbang Energi
+    // gate lane numbers (1, 2) painted on approach asphalt
+    for (const [gx, gz] of [[PB.gateIn - 32, PB.laneZ], [PB.gateOut - 32, PB.laneZ]]) {
+      roadDecal('ln', '1', gx, gz - 3, 2.2, 2.2, -PI / 2, '#d49b27');
+      roadDecal('ln', '2', gx, gz + 3, 2.2, 2.2, -PI / 2, '#d49b27');
+    }
+    for (const gx of [-100, 300]) {
+      const z = gx < 0 ? 627 : 573;
+      const ry = gx < 0 ? 0 : PI;
+      roadDecal('ln', '1', gx - 3, z, 2.2, 2.2, ry);
+      roadDecal('ln', '2', gx + 3, z, 2.2, 2.2, ry);
+    }
   }
   // the X-ray portal across the out ramp, its control cabin beside it
   tpl('map-xray', (Pp) => {
@@ -1031,16 +1038,33 @@ export function buildPortMap() {
       ehs.push({eh: eh3, x: ex + PB.emptyRows[2] - 5.1, z: -150, ry: 0});
     }
     pierB.emptyHandlers = ehs;
-    // the equipment park: a spare empty handler (the reach stacker works at the CFS)
+    // the equipment park: spare empty handler, reach stacker, terminal tractor + chassis & forklift in yellow stalls
     {
       const eh = buildToyEmptyHandler({number: '05'});
       eh.setLift(1);
       add(eh.group, 54, -18, PI / 2);
+      const rs = buildToyReachStacker({number: '07'});
+      rs.reach(7.5, 3.2);
+      add(rs.group, 70, -18, PI / 2);
+      truck(86, -27, PI / 2);
+      add(buildToyForklift().group, 98, -22, PI / 2);
     }
     // the tractor pocket: tractors and chassis backed in, noses to the root aisle
     for (const x of [-97.5, -92.5, -82.5, -72.5, -67.5, -52.5]) truck(x, -27, PI / 2);
     // the pre-gate lot: outside trucks waiting their slot, noses to the drive aisles
     [[-145, 47.5, 0], [-145, 62.5, 0], [-145, 82.5, 0], [-117, 52.5, PI], [-117, 72.5, PI], [-117, 92.5, PI]].forEach(([x, z, ry], i) => truck(x, z, ry, i % 2 ? pick() : null, 'road'));
+    // gate B in/out traffic: trucks at the OCR portals and passing through the open lane-1 barriers
+    gates['GATE B MASUK'].setBarrier(0, 1);
+    gates['GATE B KELUAR'].setBarrier(0, 1);
+    [
+      [-96, PB.laneZ - 3, 0, pick()],
+      [-128, PB.laneZ - 3, 0, pick()],
+      [-118, PB.laneZ + 3, 0, pick()],
+      [-150, PB.laneZ + 3, 0, null],
+      [114, PB.laneZ - 3, 0, pick()],
+      [82, PB.laneZ - 3, 0, pick()],
+      [92, PB.laneZ + 3, 0, null],
+    ].forEach(([x, z, ry, c]) => truck(x, z, ry, c, 'road'));
     // three cranes per ship, each over a hatch (PB.craneBays, ship-local), lifted 12 m so the spreaders clear the
     // six-high deck stacks. Trolleys and spreaders at different points of a cycle; a yard tractor in the lane under each
     // crane, heading the apron loop's way (north on the west side), its box under the spreader on the cranes landing one
@@ -1169,7 +1193,7 @@ export function buildPortMap() {
         for (let k = 0; k < n; k++) {
           const a = k / n;
           const b = (k + 1) / n;
-          add(buildToyFence({length: len / n}), x0 + (x1 - x0) * (a + b) / 2, z0 + (z1 - z0) * (a + b) / 2, Math.atan2(-(z1 - z0), x1 - x0));
+          add(buildToyIndustrialFence({length: len / n}).group, x0 + (x1 - x0) * (a + b) / 2, z0 + (z1 - z0) * (a + b) / 2, Math.atan2(-(z1 - z0), x1 - x0));
         }
       }
     };
@@ -1195,35 +1219,50 @@ export function buildPortMap() {
       tree(x, RN + 20);
       tree(x, RS - 20);
     }
-    root.add(buildToyTrees(trees));
+    root.add(buildToyPortTrees(trees));
   }
   // the terminal office inside the ring; the workshop on gate B's forecourt
   // the terminal office in the strip between gate B's in and out roads, its staff car park behind it
   add(buildToyOffice().group, 0, 58);
   {
     // (its own plane: the road meshes are built by now) with white car stalls along its north side
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(32, 22).rotateX(-PI / 2), toyMat(ROAD, {rough: 0.95}));
-    m.position.set(0, 0.55, 87);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(32, 22).rotateX(-PI / 2), roadMat);
+    m.position.set(0, 0.04, 87);
     m.receiveShadow = true;
     roads.add(m);
-    const stall = toyMat('#f4f6fc', {rough: 0.9});
+    const stall = new THREE.MeshStandardMaterial({color: '#e2e6f0', roughness: 0.92, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2});
     for (let x = -14; x <= 14.1; x += 3.5) {
       const l = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 7).rotateX(-PI / 2), stall);
-      l.position.set(x, 0.6, 80.5);
+      l.position.set(x, 0.055, 80.5);
       roads.add(l);
     }
+    // staff cars parked in the office lot stalls
+    const carCols = [TOY.blue, TOY.white, TOY.teal, '#2c3b6e', TOY.orange, '#8fb0f7'];
+    [-12.25, -8.75, -1.75, 1.75, 8.75, 12.25].forEach((cx, idx) => {
+      add(buildToyCar({color: carCols[idx % carCols.length]}).group, cx, 80.5, idx % 2 ? PI / 2 : -PI / 2, 0.04);
+    });
   }
   tpl('map-workshop', (Pp) => {
-    // the maintenance workshop for the yard equipment: a white shed, blue roof, two tall doors facing the road
+    // the maintenance workshop for the yard equipment: a white shed, blue roof & fascia, sign, side windows & vents
     const wall = paint(TOY.white, 0.5);
     const roof = paint(TOY.blue, 0.46);
     const door = toyMat('#3a4466', {rough: 0.7});
     // east of the CFS loop, its doors facing west onto the loop's east leg
     Pp.ext(wall, 262, 298, 0, 14, 40, 84, 0.6);
-    Pp.ext(roof, 261, 299, 14, 15.4, 39, 85, 0.4);
+    Pp.ext(roof, 261, 299, 14, 15.6, 39, 85, 0.4);
     for (const z of [51, 73]) Pp.ext(door, 261.8, 262.2, 0, 11, z - 6, z + 6, 0.1);
-    Pp.ext(toyMat('#e9edf8', {rough: 0.9}), 255, 262, 0.2, 0.5, 40, 84, 0.1);
+    for (const z of [48, 62, 76]) {
+      Pp.ext(toyMat(TOY.glass, {rough: 0.15}), 297.8, 298.2, 7.5, 10.5, z - 3.5, z + 3.5, 0.08);
+      Pp.cyl(toyMat('#cad2e6', {rough: 0.6}), 1.1, 1.3, 1.4, 280, 16.2, z, 'y', 14);
+    }
+    for (const x of [271, 287]) {
+      for (const sz of [40, 84]) Pp.ext(toyMat(TOY.glass, {rough: 0.15}), x - 4, x + 4, 7.5, 10.5, sz - 0.2, sz + 0.2, 0.08);
+    }
+    Pp.text('WORKSHOP', {fg: '#ffffff', px: 120}, 1.15, 260.86, 14.8, 62, -PI / 2);
+    Pp.ext(toyMat('#e9edf8', {rough: 0.9}), 255, 262, 0, 0.06, 40, 84, 0.02);
   }, root);
+  add(buildToyTerminalTractor({number: '24'}).group, 258.0, 51, PI, 0.06);
+  add(buildToyForklift().group, 258.5, 62, 0.25, 0.06);
   add(buildToyOffice({label: 'NORTHBAY RO-RO TERMINAL'}).group, 900, 560);
   // light masts: a row each side between the yard and the crane rails (about every 135 m), in the cross aisles (in the
   // gaps between the RTG blocks), along the gate road
@@ -1235,74 +1274,277 @@ export function buildPortMap() {
   for (const z of [-40, -200, -390]) masts.push([-392, z]);
   for (const z of [-40, -200, -390, -560]) masts.push([373, z], [540, z]);
   for (const [x, z] of masts) add(buildToyLightMast().group, x, z);
-  // the quay edges of piers A and C: the yellow cope line, bollards every 15 m, fenders on the face between them, the
-  // safety line 6 m in. Each edge: its x and the side the water is on (s = +1: water to the east)
+  // the quay edges of piers A and C: weathered yellow-black hazard edge, bollards every 15 m, fenders, safety line
   tpl('map-pierAC-quay', (Pp) => {
-    const cope = toyMat(PORT_COLORS.cope, {rough: 0.7});
-    const ink = toyMat('#2b3248', {rough: 0.6});
-    const rubber = toyMat(PORT_COLORS.rubber, {rough: 0.85});
-    const red = toyMat('#e5484d', {rough: 0.6});
+    const cope = toyMat('#c8922b', {rough: 0.85});
+    const ink = toyMat('#25272b', {rough: 0.65});
+    const rubber = toyMat(PORT_COLORS.rubber, {rough: 0.88});
+    const red = toyMat('#9c3b35', {rough: 0.7});
     const Z0 = -568;
     const Z1 = -2;
     for (const [xe, s] of [[-522, -1], [-342, 1], [342, -1], [570, 1]]) {
       const at = (d) => xe - s * d; // d metres in from the edge
-      Pp.ext(cope, at(1.4) - 0.35, at(1.4) + 0.35, 0.16, 0.24, Z0, Z1, 0.02);
-      Pp.ext(cope, at(6) - 0.15, at(6) + 0.15, 0.16, 0.22, Z0, Z1, 0.01);
+      Pp.ext(cope, at(6) - 0.15, at(6) + 0.15, 0, 0.02, Z0, Z1, 0.01);
       for (let z = Z0 + 6; z < Z1; z += 15) {
-        Pp.cyl(ink, 0.45, 0.55, 1.0, at(0.8), 0.65, z, 'y', 14);
-        Pp.cyl(ink, 0.65, 0.65, 0.2, at(0.8), 1.2, z, 'y', 14);
+        Pp.cyl(ink, 0.45, 0.55, 1.0, at(0.8), 0.5, z, 'y', 14);
+        Pp.cyl(ink, 0.65, 0.65, 0.2, at(0.8), 1.05, z, 'y', 14);
         Pp.ext(rubber, at(-0.35) - 0.35, at(-0.35) + 0.35, WATER - 0.6, -0.6, z + 5, z + 10, 0.2);
         Pp.ext(red, at(-0.35) - 0.4, at(-0.35) + 0.4, -0.85, -0.6, z + 5.2, z + 9.8, 0.02);
       }
     }
   }, root);
-  // the quay edges of pier B: the crane rails (x +-126 and +-146 under the cranes at +-136), the yellow cope line, bollards
-  // every 15 m with fenders on the face between them, the lane lines under the cranes and the travel lane's edge lines
+  // the quay edges of pier B: dark steel crane rails, flush weathered safety/lane paint, bollards & fenders
   tpl('map-pierB-quay', (Pp) => {
-    const beam = toyMat('#b4bfe2', {rough: 0.9});
-    const rail = toyMat(PORT_COLORS.rail, {rough: 0.4, metal: 0.3});
-    const cope = toyMat(PORT_COLORS.cope, {rough: 0.7});
-    const ink = toyMat('#2b3248', {rough: 0.6});
-    const rubber = toyMat(PORT_COLORS.rubber, {rough: 0.85});
-    const red = toyMat('#e5484d', {rough: 0.6});
-    const white = toyMat(TOY.lane, {rough: 0.9});
+    const beam = toyMat('#908e88', {rough: 0.92});
+    const rail = toyMat(PORT_COLORS.rail, {rough: 0.38, metal: 0.45});
+    const cope = toyMat('#c8922b', {rough: 0.84});
+    const ink = toyMat('#25272b', {rough: 0.65});
+    const rubber = toyMat(PORT_COLORS.rubber, {rough: 0.88});
+    const red = toyMat('#9c3b35', {rough: 0.7});
+    const white = toyMat('#d8d5cc', {rough: 0.92});
     const Z0 = -568;
     const Z1 = -2;
     for (const sx of [-1, 1]) {
       for (const x of [126, 146]) {
-        Pp.ext(beam, sx * x - 0.9, sx * x + 0.9, 0.16, 0.24, Z0, Z1, 0.02);
-        Pp.ext(rail, sx * x - 0.15, sx * x + 0.15, 0.24, 0.42, Z0, Z1, 0.03);
+        Pp.ext(beam, sx * x - 0.9, sx * x + 0.9, 0, 0.14, Z0, Z1, 0.02);
+        Pp.ext(rail, sx * x - 0.15, sx * x + 0.15, 0.14, 0.32, Z0, Z1, 0.03);
       }
-      // the cope line at the edge, the safety lines just inside the rails
-      Pp.ext(cope, sx * 148.6 - 0.35, sx * 148.6 + 0.35, 0.16, 0.24, Z0, Z1, 0.02);
-      for (const x of [124, 148]) Pp.ext(cope, sx * x - 0.15, sx * x + 0.15, 0.16, 0.22, Z0, Z1, 0.01);
-      // three truck lanes under the cranes (dashes), the travel lane's solid edges
-      for (const x of [129.5, 134.5, 139.5]) for (let z = Z0 + 2; z < Z1 - 6; z += 12) Pp.ext(white, sx * x - 0.15, sx * x + 0.15, 0.16, 0.22, z, z + 6, 0.01);
+      // inner weathered crane/safety boundary lines
+      for (const x of [124, 148]) Pp.ext(cope, sx * x - 0.15, sx * x + 0.15, 0, 0.02, Z0, Z1, 0.01);
+      // flush truck lane dashes under the cranes
+      for (const x of [129.5, 134.5, 139.5]) for (let z = Z0 + 2; z < Z1 - 6; z += 12) Pp.ext(white, sx * x - 0.15, sx * x + 0.15, 0, 0.022, z, z + 6, 0.01);
       for (let z = Z0 + 6; z < Z1; z += 15) {
-        Pp.cyl(ink, 0.45, 0.55, 1.0, sx * 149.2, 0.65, z, 'y', 14);
-        Pp.cyl(ink, 0.65, 0.65, 0.2, sx * 149.2, 1.2, z, 'y', 14);
-        // the fender panel on the face, halfway to the next bollard
+        Pp.cyl(ink, 0.45, 0.55, 1.0, sx * 149.2, 0.5, z, 'y', 14);
+        Pp.cyl(ink, 0.65, 0.65, 0.2, sx * 149.2, 1.05, z, 'y', 14);
         Pp.ext(rubber, sx * 150.35 - 0.35, sx * 150.35 + 0.35, WATER - 0.6, -0.6, z + 5, z + 10, 0.2);
         Pp.ext(red, sx * 150.35 - 0.4, sx * 150.35 + 0.4, -0.85, -0.6, z + 5.2, z + 9.8, 0.02);
       }
     }
+    // north head quay edge (z = -570): inner safety line, bollards & fenders
+    Pp.ext(cope, -148.0, 148.0, 0, 0.02, -564.15, -563.85, 0.01);
+    for (let x = -125; x <= 125; x += 25) {
+      Pp.cyl(ink, 0.45, 0.55, 1.0, x, 0.5, -569.2, 'y', 14);
+      Pp.cyl(ink, 0.65, 0.65, 0.2, x, 1.05, -569.2, 'y', 14);
+      if (x < 120) {
+        Pp.ext(rubber, x + 9, x + 16, WATER - 0.6, -0.6, -570.7, -570.0, 0.2);
+        Pp.ext(red, x + 9.2, x + 15.8, -0.85, -0.6, -570.75, -569.95, 0.02);
+      }
+    }
   }, root);
+  // weathered yellow-black quay edge hazard stripes (shared tiled canvas texture, instanced across Piers A/B/C)
+  {
+    const hazTex = canvasTex('quay-hazard-stripe', 128, 64, (g, cw, ch) => {
+      const rnd = makePrng(5119);
+      g.fillStyle = '#d49b27';
+      g.fillRect(0, 0, cw, ch);
+      g.fillStyle = '#25272b';
+      for (let x = -ch; x < cw + ch; x += 32) {
+        g.beginPath();
+        g.moveTo(x, 0);
+        g.lineTo(x + 16, 0);
+        g.lineTo(x + 16 + ch, ch);
+        g.lineTo(x + ch, ch);
+        g.closePath();
+        g.fill();
+      }
+      for (let i = 0; i < 400; i++) {
+        g.fillStyle = `rgba(90,88,82,${(0.10 + rnd() * 0.16).toFixed(2)})`;
+        g.fillRect(Math.floor(rnd() * cw), Math.floor(rnd() * ch), 2, 2);
+      }
+    }, {repeat: true});
+    const mkHazMat = (repX) => {
+      const t = hazTex.clone();
+      t.needsUpdate = true;
+      t.repeat.set(repX, 1);
+      return new THREE.MeshStandardMaterial({
+        map: t, roughness: 0.9, transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+      });
+    };
+    const matNS = mkHazMat(110);
+    const matEW = mkHazMat(60);
+    for (const [x, z, ry, len, mat] of [
+      [-148.6, -285, PI / 2, 566, matNS],
+      [148.6, -285, PI / 2, 566, matNS],
+      [0, -568.6, 0, 297.2, matEW],
+      [-520.6, -285, PI / 2, 566, matNS],
+      [-343.4, -285, PI / 2, 566, matNS],
+      [343.4, -285, PI / 2, 566, matNS],
+      [568.6, -285, PI / 2, 566, matNS],
+    ]) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.85).rotateX(-PI / 2), mat);
+      m.position.set(x, 0.045, z);
+      m.rotation.y = ry;
+      root.add(m);
+    }
+  }
+  // soft feathered quay-edge shading along pier B (neutral warm grime shadow)
+  {
+    const mkFade = (key, draw) => new THREE.MeshBasicMaterial({
+      map: canvasTex(key, 128, 128, draw), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1,
+    });
+    const sideTex = (fromLeft) => mkFade(`pierB-fade-x-ind-${fromLeft}`, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, w, 0);
+      gr.addColorStop(fromLeft ? 0 : 1, 'rgba(38,37,34,0.16)');
+      gr.addColorStop(0.5, 'rgba(38,37,34,0.06)');
+      gr.addColorStop(fromLeft ? 1 : 0, 'rgba(38,37,34,0)');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, w, h);
+      g.globalCompositeOperation = 'destination-in';
+      const gz = g.createLinearGradient(0, h * 0.92, 0, h);
+      gz.addColorStop(0, 'rgba(0,0,0,1)');
+      gz.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gz;
+      g.fillRect(0, 0, w, h);
+    });
+    for (const sx of [-1, 1]) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(34, 572).rotateX(-PI / 2), sideTex(sx < 0));
+      m.position.set(sx * 133, 0.03, -284);
+      root.add(m);
+    }
+    const northTex = mkFade('pierB-fade-z-ind', (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, 'rgba(38,37,34,0.15)');
+      gr.addColorStop(0.55, 'rgba(38,37,34,0.06)');
+      gr.addColorStop(1, 'rgba(38,37,34,0)');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, w, h);
+    });
+    const nm = new THREE.Mesh(new THREE.PlaneGeometry(240, 28).rotateX(-PI / 2), northTex);
+    nm.position.set(0, 0.03, -556);
+    root.add(nm);
+  }
+  // Pier B industrial yard decals: RTG runways with tire wear, container slot grid, block codes & berth/bollard numbers
+  {
+    const m4 = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    const Y = new THREE.Vector3(0, 1, 0);
+
+    // 1) RTG wheel runways along every RTG block (darker slab + dual tyre-wear streaks + faded yellow safety edges)
+    const rtgTex = canvasTex('rtg-runway-tex', 128, 256, (g, cw, ch) => {
+      const rnd = makePrng(3109);
+      g.fillStyle = '#7c7b75';
+      g.fillRect(0, 0, cw, ch);
+      for (const tx of [cw * 0.34, cw * 0.66]) {
+        g.fillStyle = 'rgba(32,33,35,0.36)';
+        g.fillRect(tx - 10, 0, 20, ch);
+        g.fillStyle = 'rgba(20,21,23,0.28)';
+        g.fillRect(tx - 5, 0, 10, ch);
+      }
+      g.fillStyle = 'rgba(212,155,39,0.78)';
+      g.fillRect(2, 0, 7, ch);
+      g.fillRect(cw - 9, 0, 7, ch);
+      for (let i = 0; i < 900; i++) {
+        g.fillStyle = rnd() > 0.5 ? 'rgba(35,34,32,0.12)' : 'rgba(210,208,200,0.08)';
+        g.fillRect(Math.floor(rnd() * cw), Math.floor(rnd() * ch), 1, 2 + Math.floor(rnd() * 6));
+      }
+    }, {repeat: true});
+    const rtgMat = new THREE.MeshStandardMaterial({
+      map: rtgTex, roughness: 0.94, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+    });
+    const runways = [];
+    PB.blocks.forEach((bx, bi) => PB.sections.forEach(([z0, z1], si) => {
+      if (PB.empty(bi, si) || PB.isSC(bi, si)) return;
+      for (const s of [-1, 1]) runways.push({x: bx + s * PB.rtgSpan, z: (z0 + z1) / 2, l: z0 - z1 + 4});
+    }));
+    if (runways.length) {
+      const imRtg = new THREE.InstancedMesh(new THREE.PlaneGeometry(3.2, 1).rotateX(-PI / 2), rtgMat, runways.length);
+      runways.forEach((r, i) => imRtg.setMatrixAt(i, m4.compose(new THREE.Vector3(r.x, 0.045, r.z), q, new THREE.Vector3(1, 1, r.l))));
+      imRtg.receiveShadow = true;
+      roads.add(imRtg);
+    }
+
+    // 2) Container slot corner & bay grid decals (5 rows x 17 m per bay, instanced in 1 draw call)
+    const slotTex = canvasTex('yard-slot-grid-5r', 256, 256, (g, cw, ch) => {
+      g.clearRect(0, 0, cw, ch);
+      const rw = cw / 5;
+      g.fillStyle = 'rgba(222,218,206,0.52)';
+      for (let r = 0; r < 5; r++) {
+        const x0 = r * rw;
+        const x1 = x0 + rw;
+        // corner T/L slot guides at bay ends
+        g.fillRect(x0 + 2, 3, 9, 3);
+        g.fillRect(x0 + 2, 3, 3, 14);
+        g.fillRect(x1 - 11, 3, 9, 3);
+        g.fillRect(x1 - 5, 3, 3, 14);
+        g.fillRect(x0 + 2, ch - 6, 9, 3);
+        g.fillRect(x0 + 2, ch - 17, 3, 14);
+        g.fillRect(x1 - 11, ch - 6, 9, 3);
+        g.fillRect(x1 - 5, ch - 17, 3, 14);
+      }
+      g.fillStyle = 'rgba(212,155,39,0.58)';
+      g.fillRect(0, 0, cw, 2);
+      g.fillRect(0, ch - 2, cw, 2);
+    });
+    const slotMat = new THREE.MeshStandardMaterial({
+      map: slotTex, roughness: 0.94, transparent: true, opacity: 0.78, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+    });
+    const slotBays = [];
+    PB.blocks.forEach((bx, bi) => PB.sections.forEach((sec, si) => {
+      if (PB.empty(bi, si) || PB.isSC(bi, si)) return;
+      for (const z of pbBays(sec)) slotBays.push({x: bx - 1.7, z});
+    }));
+    if (slotBays.length) {
+      const imSlot = new THREE.InstancedMesh(new THREE.PlaneGeometry(17, 17).rotateX(-PI / 2), slotMat, slotBays.length);
+      slotBays.forEach((b, i) => imSlot.setMatrixAt(i, m4.compose(new THREE.Vector3(b.x, 0.042, b.z), q, new THREE.Vector3(1, 1, 1))));
+      roads.add(imSlot);
+    }
+
+    // 3) Large weathered block & bay stencils (A01..A06, B01..B06, C04..C06, SC1..SC3) + Pier B bollard/berth numbers
+    const deckStencil = (key, txt, x, z, w, h, ry = 0, fg = 'rgba(224,220,208,0.82)', bg = null) => {
+      const tex = canvasTex(`st|${key}|${txt}|${fg}|${bg}`, 256, 128, (g, cw, ch) => {
+        const rnd = makePrng(txt.length * 131 + txt.charCodeAt(0));
+        if (bg) {
+          g.fillStyle = bg;
+          g.fillRect(4, 8, cw - 8, ch - 16);
+        }
+        g.fillStyle = fg;
+        g.font = '800 72px Inter, system-ui, sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText(txt, cw / 2, ch / 2);
+        g.globalCompositeOperation = 'destination-out';
+        for (let i = 0; i < 280; i++) {
+          g.fillStyle = `rgba(0,0,0,${(0.10 + rnd() * 0.22).toFixed(2)})`;
+          g.fillRect(Math.floor(rnd() * cw), Math.floor(rnd() * ch), 2, 2);
+        }
+      });
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h).rotateX(-PI / 2), new THREE.MeshStandardMaterial({
+        map: tex, roughness: 0.94, transparent: true, opacity: 0.82, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+      }));
+      m.position.set(x, 0.068, z);
+      m.rotation.y = ry;
+      roads.add(m);
+    };
+    PB.blocks.forEach((bx, bi) => {
+      const num = String(bi + 1).padStart(2, '0');
+      deckStencil('blk', `A${num}`, bx - 2, -57, 7.5, 3.6);
+      deckStencil('blk', `B${num}`, bx - 2, -208.5, 7.5, 3.6);
+      deckStencil('blk', bi < 3 ? `SC${bi + 1}` : `C${num}`, bx - 2, -393.5, 7.5, 3.6);
+    });
+    // bollard / berth station numbers along west and east quay aprons on Pier B
+    let bn = 1;
+    for (const sx of [-1, 1]) {
+      for (let z = -534; z <= -24; z += 45) {
+        deckStencil('brt', `B-${String(bn++).padStart(2, '0')}`, sx * 147.1, z, 3.2, 1.5, sx < 0 ? PI / 2 : -PI / 2, '#d49b27', 'rgba(34,36,40,0.68)');
+      }
+    }
+  }
 
   // ---------------------------------------------------------------- pier C: warehouses and open storage
   tpl('map-pierC', (Pp) => {
-    const wall = paint(TOY.white, 0.5);
-    const roof = paint(TOY.blue, 0.46);
+    const wall = paint('#dcdad2', 0.58);
+    const roof = paint('#2f486d', 0.54);
     for (const [z0, z1] of [[-530, -410], [-370, -250]]) {
       Pp.ext(wall, 380, 530, 0, 12, z0, z1, 0.8);
       Pp.ext(roof, 378, 532, 12, 14, z0 - 2, z1 + 2, 0.6);
     }
-    const steel = toyMat('#8a93ad', {rough: 0.5, metal: 0.2});
+    const steel = toyMat('#7a8086', {rough: 0.62, metal: 0.25});
     for (let z = -200; z < -40; z += 24) Pp.ext(steel, 400, 510, 0, 2, z, z + 12, 0.3);
   }, root);
 
   // ---------------------------------------------------------------- the rail depot (one central depot, no rails on the piers)
   tpl('map-rail', (Pp) => {
-    const rail = toyMat('#4b5168', {rough: 0.5, metal: 0.3});
+    const rail = toyMat('#3d4149', {rough: 0.45, metal: 0.35});
     const [x0, z0] = P(222, 466);
     const [x1] = P(306, 466);
     for (let k = 0; k < 6; k++) Pp.ext(rail, x0, x1, 0.4, 0.8, z0 + 18 + k * 14, z0 + 20 + k * 14, 0.05);
@@ -1331,26 +1573,6 @@ export function buildPortMap() {
     for (const s of [-1, 1]) Pp.ext(rmg, (x0 + x1) / 2 + s * 4 - 1.5, (x0 + x1) / 2 + s * 4 + 1.5, 0, 22, z0 + 14, z0 + 60, 0.4);
     Pp.ext(rmg, (x0 + x1) / 2 - 6, (x0 + x1) / 2 + 6, 20, 24, z0 + 12, z0 + 62, 0.5);
   }, root);
-
-  // ---------------------------------------------------------------- the city
-  {
-    let s = 3;
-    const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-    // a block is left out where it would stand on a road or on the rail line (x -552, south of the depot)
-    const blocked = (x, z, w, d) => Math.abs(x - P(240, 0)[0]) < w / 2 + 8 || roadRects.some(([a, b, c, e]) => x + w / 2 + 4 > a && x - w / 2 - 4 < c && z + d / 2 + 4 > b && z - d / 2 - 4 < e) || (z + d / 2 > P(0, 503)[1] - 6 && z - d / 2 < P(0, 508)[1] + 6);
-    const [cx0, cz0] = P(548, 336);
-    const [cx1, cz1] = P(640, 490);
-    for (let x = cx0; x < cx1 + 600; x += 78) for (let z = cz0; z < cz1 + 300; z += 66) {
-      if (rnd() < 0.12 || blocked(x, z, 40, 30)) continue;
-      add(buildToyCityBlock({w: 40, d: 30, floors: 3 + Math.floor(rnd() * 9), seed: Math.floor(rnd() * 100)}), x, z);
-    }
-    for (let x = -1500; x < 1240; x += 92) {
-      const z = 820 + rnd() * 30;
-      const f = 3 + Math.floor(rnd() * 5);
-      const sd = Math.floor(rnd() * 100);
-      if (!blocked(x, z, 44, 32)) add(buildToyCityBlock({w: 44, d: 32, floors: f, seed: sd}), x, z);
-    }
-  }
 
   // ---------------------------------------------------------------- ships at their berths and at anchor
   const ships = [];
@@ -1382,13 +1604,39 @@ export function buildPortMap() {
     pierB.ships.push(entry);
     for (const c of pierB.cranes) if (c.side === entry.side && c.berth === zc) c.ship = entry;
     o.group.updateMatrixWorld(true);
-    for (const b of o.bitts) {
-      // the bitts are on +z (ship-local); the quay is +z for the west ship (local z -> world x), -z for the east one
-      const w = o.group.localToWorld(new THREE.Vector3(b.x, b.y, -side * b.z));
-      const zt = w.z + (b.x > 0 ? -28 : 28);
+    // route mooring lines: winch (if present) -> existing twin bitt (wrapped) -> existing fairlead -> quay bollard (wrapped)
+    const clampBollard = (zt) => {
       const zb = -562 + 15 * Math.round((zt + 562) / 15);
-      root.add(buildToyMooringLine(w, new THREE.Vector3(side * 149.2, 1.2, zb)));
+      return Math.max(-562, Math.min(-7, zb));
+    };
+    const lineGroups = [[-8, -18], [18], [-12], [10, 25]];
+    const stations = o.mooring ?? [];
+    for (let i = 0; i < Math.min(4, stations.length); i++) {
+      const s = stations[i];
+      const zChock = -side * (o.hull.w(s.chockX, s.chockY) + (i === 1 || i === 2 ? 0.24 : 0.14));
+      const wBitt = o.group.localToWorld(new THREE.Vector3(s.bitt.x, s.bitt.y, -side * s.bitt.z));
+      const wBittBase = o.group.localToWorld(new THREE.Vector3(s.bitt.x, s.baseY, -side * s.bitt.z));
+      const wChock = o.group.localToWorld(new THREE.Vector3(s.chockX, s.chockY, zChock));
+      if (s.winch) {
+        const wWinch = o.group.localToWorld(new THREE.Vector3(s.winch.x, s.winch.y, -side * s.winch.z));
+        root.add(buildToyMooringLine(wWinch, wBitt, {sag: 0}));
+      }
+      root.add(buildToyBittWrap(wBittBase, {turns: s.turnsBitt, dx: s.dx, rp: s.rp, tube: s.tube, ry: Math.PI / 2}));
+      root.add(buildToyMooringLine(wBitt, wChock, {sag: 0}));
+      for (const dz of lineGroups[i]) {
+        const zb = clampBollard(wChock.z + dz);
+        root.add(buildToyMooringLine(wChock, new THREE.Vector3(side * (149.2 + 0.45), 0.54 + (s.turnsQuay - 1) * 0.1, zb), {sag: i === 1 || i === 2 ? 0.35 : 1}));
+        root.add(buildToyQuayWrap(new THREE.Vector3(side * 149.2, 0.54, zb), {turns: s.turnsQuay}));
+      }
     }
+    // ship-to-quay accommodation gangway through the stern rail gate (z = zc+79.1..zc+86.5), outboard of hull & clear of rail/cope/bollards
+    const gx = -79.1;
+    const hullEdge = PB.shipX - o.hull.w(gx, o.deckY);
+    root.add(buildToyGangway(
+      new THREE.Vector3(side * (hullEdge - 0.72), WATER + 1.6 + o.deckY + 0.08, zc - gx),
+      new THREE.Vector3(side * 147.57, 0.05, zc + 86.5),
+      {width: 0.95, bridgeSide: -side},
+    ));
   }
   for (const z of [-480, -300, -120]) moor(S.buildToyCargoShip(), 330, z, PI / 2, 1);
   for (const z of [-420, -220]) moor(S.buildToyCargoShip(), 582, z, -PI / 2, 1);
@@ -1405,6 +1653,7 @@ export function buildPortMap() {
   moor(S.buildToyCargoShip({name: 'NORTHBAY SPIRIT'}), 1450, -1900, 0.3, 1);
   moor(S.buildToyBulkCarrier({name: 'AURORA BULKER'}), 1250, -1480, 0.5, 4);
   moor(S.buildToyOilTanker({name: 'KESTREL TIDE'}), -1400, -1850, 0.2, 0.4);
+  moor(S.buildToyGearedContainerShip(), 550, -1950, 0.4, 1.3, load);
 
   // ---------------------------------------------------------------- labels
   const L = (t, px, py, y, s) => label(t, ...P(px, py), y, s);

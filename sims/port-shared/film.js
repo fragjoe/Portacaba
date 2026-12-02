@@ -15,7 +15,8 @@ import {createToyUI} from '../airport-shared/ui.js';
 import {createSelection} from '../airport-shared/select.js';
 import {thumb} from '../airport-shared/thumbs.js';
 import {OPERATOR_AVATAR} from '../airport-shared/avatar.js';
-import {BOX, buildToyContainer, buildToyTerminalTractor, buildToyTerminalChassis, buildToyReachStacker, buildToyRedCabTractor, buildToySkeletalTrailer} from './vehicles.js';
+import {buildToyTerminalTractor, buildToyTerminalChassis, buildToyReachStacker, buildToyRedCabTractor, buildToySkeletalTrailer} from './vehicles.js';
+import {BOX, buildToyContainer} from './props.js';
 import {buildToyQuayCrane, buildToyGate} from './infra.js';
 import {DUR, T, HERO_ID, buildWorld} from './world.js';
 

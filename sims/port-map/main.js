@@ -1,11 +1,12 @@
-// port-lookv2: the v3 port map (the bay with the headland, three finger piers, the city bay, the water areas) built in
-// 3D from the plan drawings, with a free camera. --config {"cam": {...}, "at": t}; captures use the configured camera.
+// port-map: Portline's own port map (the bay with the headland, three finger piers, the city bay, the water areas)
+// built in 3D from the plan drawings, with a free camera. --config {"cam": {...}, "at": t}; captures use the
+// configured camera. Kept apart from world.js and port-look (the default scenario) — this is a custom layout.
 // Live: drag = orbit, right-drag or shift-drag = pan, wheel = zoom; [ and ] (or the list) jump between areas,
 // 0 = overview, C = back to the configured camera, L = labels on/off, space = pause.
 // The Tweakpane panel: labels, the dashed lines on the water, the zone colours.
 import {runSim} from '../kit/runtime.js';
 import {createToyStage} from '../airport-shared/style.js';
-import {buildPortMap} from '../port-shared/map2.js';
+import {buildPortMap} from '../port-shared/portmap.js';
 import {Pane} from 'tweakpane';
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -33,16 +34,30 @@ runSim({duration: 60, fps: 60, theme: 'light', hud: {enabled: false, title: 'l2'
     const font = 'Inter,system-ui,sans-serif';
     const hint = document.createElement('div');
     hint.style.cssText = `position:absolute;left:16px;top:16px;padding:7px 12px;border-radius:10px;background:rgba(15,23,48,.82);color:#fff;font:600 12.5px ${font};pointer-events:none;white-space:nowrap;z-index:5`;
-    hint.textContent = 'Drag orbit · right-drag pan · scroll zoom · [ ] next area · 0 overview · C reset · L labels · space pause';
+    hint.textContent = 'Drag orbit · right-drag pan · scroll zoom · [ ] next area · M menu · 0 overview · C reset · L labels · space pause';
     app.appendChild(hint);
+    let menuOpen = false;
+    const toggle = document.createElement('button');
+    toggle.style.cssText = `all:unset;position:absolute;right:16px;top:16px;cursor:pointer;padding:7px 13px;border-radius:10px;background:rgba(255,255,255,.92);color:#1b2550;box-shadow:0 4px 18px rgba(30,40,90,.16);font:600 12.5px ${font};z-index:6;user-select:none`;
+    app.appendChild(toggle);
     const list = document.createElement('div');
-    list.style.cssText = `position:absolute;right:16px;top:16px;display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:12px;background:rgba(255,255,255,.9);box-shadow:0 4px 18px rgba(30,40,90,.14);font:600 12.5px ${font};z-index:5`;
+    list.style.cssText = `position:absolute;right:16px;top:54px;display:none;flex-direction:column;gap:2px;max-height:calc(100vh - 70px);overflow-y:auto;padding:6px;border-radius:12px;background:rgba(255,255,255,.94);box-shadow:0 6px 24px rgba(30,40,90,.18);font:600 12.5px ${font};z-index:5`;
     app.appendChild(list);
+    const syncMenu = () => {
+      list.style.display = menuOpen ? 'flex' : 'none';
+      toggle.textContent = menuOpen ? 'Area ✕' : 'Area ☰';
+    };
+    const setMenu = (v) => {
+      menuOpen = v;
+      syncMenu();
+    };
+    toggle.addEventListener('click', () => setMenu(!menuOpen));
+    syncMenu();
     let sel = -1;
     const items = MAP.spots.map((s, i) => {
       const b = document.createElement('button');
       b.textContent = s.name;
-      b.style.cssText = 'all:unset;cursor:pointer;padding:5px 10px;border-radius:8px;color:#1b2550';
+      b.style.cssText = 'all:unset;cursor:pointer;padding:5px 10px;border-radius:8px;color:#1b2550;white-space:nowrap';
       b.addEventListener('click', () => go(i));
       list.appendChild(b);
       return b;
@@ -61,8 +76,11 @@ runSim({duration: 60, fps: 60, theme: 'light', hud: {enabled: false, title: 'l2'
     const host = document.createElement('div');
     host.style.cssText = 'position:absolute;left:16px;top:52px;width:290px;z-index:6';
     app.appendChild(host);
-    const pane = new Pane({title: 'Peta', container: host});
-    const ui = {labels: true, outlines: true, pads: true, gtao: st.gtao.enabled};
+    const pane = new Pane({title: 'Peta', container: host, expanded: false});
+    const ui = {labels: false, outlines: false, pads: false, gtao: st.gtao.enabled};
+    MAP.labels.visible = ui.labels;
+    MAP.outlines.visible = ui.outlines;
+    MAP.pads.visible = ui.pads;
     pane.addBinding(ui, 'labels', {label: 'label'}).on('change', (e) => (MAP.labels.visible = e.value));
     pane.addBinding(ui, 'outlines', {label: 'garis di air'}).on('change', (e) => (MAP.outlines.visible = e.value));
     pane.addBinding(ui, 'pads', {label: 'warna zona'}).on('change', (e) => (MAP.pads.visible = e.value));
@@ -105,6 +123,7 @@ runSim({duration: 60, fps: 60, theme: 'light', hud: {enabled: false, title: 'l2'
       if (e.key === ']') go(sel + 1);
       else if (e.key === '[') go(sel < 0 ? -1 : sel - 1);
       else if (e.key === '0') go(0);
+      else if (e.key === 'm' || e.key === 'M') setMenu(!menuOpen);
       else if (e.key === 'l' || e.key === 'L') {
         ui.labels = MAP.labels.visible = !MAP.labels.visible;
         pane.refresh();

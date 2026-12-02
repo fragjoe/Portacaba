@@ -1,0 +1,63 @@
+// Portline's towed chassis and trailers: the terminal chassis (yard) and the road skeletal trailer.
+// Toy metres, y up, nose toward +x, origin at the deck centre on the ground; the kingpin at +x.
+//
+//   buildToyTerminalChassis() -> {group, roll, kingpin, deckY, len}  16.8 m
+//   buildToySkeletalTrailer() -> {group, roll, kingpin, deckY, len}  17.2 m
+import * as THREE from 'three';
+import {TOY, toyMat} from '../../airport-shared/style.js';
+import {tpl, mats, axle, roller} from '../../airport-shared/gse.js';
+
+const paint = (c, r = 0.5) => toyMat(c, {paint: true, rough: r});
+
+/** the terminal chassis: a flat steel frame with 4 corner guides (cones) that seat a 40 ft box, a gooseneck front on
+ *  the tractor's fifth wheel, one rear bogie. Origin at the deck centre on the ground; the kingpin at +x. */
+export function buildToyTerminalChassis() {
+  const M = mats();
+  const group = new THREE.Group();
+  const L = 16.8;
+  const deckY = 1.5;
+  tpl('tchassis', (P) => {
+    for (const s of [-1, 1]) P.ext(M.chassis, -L / 2, L / 2 - 2.2, 0.9, 1.3, s * 0.65 - 0.2, s * 0.65 + 0.2, 0.06);
+    // the gooseneck up over the fifth wheel
+    P.ext(M.chassis, L / 2 - 2.6, L / 2, 1.3, 1.55, -0.9, 0.9, 0.08);
+    for (let k = 0; k < 6; k++) P.ext(M.chassis, -L / 2 + 0.6 + k * 2.9, -L / 2 + 0.9 + k * 2.9, 1.0, 1.32, -1.65, 1.65, 0.05);
+    // side rails and the deck guides
+    for (const s of [-1, 1]) P.ext(paint(TOY.blue, 0.5), -L / 2, L / 2 - 2.5, 1.22, 1.48, s * 1.6 - 0.12, s * 1.6 + 0.12, 0.05);
+    for (const xs of [-1, 1]) for (const s of [-1, 1]) {
+      const x = xs > 0 ? L / 2 - 2.55 : -L / 2 + 0.25;
+      P.ext(M.yellow, x - 0.25, x + 0.25, 1.3, 2.05, s * 1.7 - 0.12, s * 1.7 + 0.12, 0.05);
+    }
+    P.ext(M.ink, -L / 2 - 0.1, -L / 2 + 0.15, 0.6, 1.2, -1.6, 1.6, 0.05);
+    for (const s of [-1, 1]) P.ext(M.tail, -L / 2 - 0.14, -L / 2 - 0.08, 0.8, 1.0, s * 1.3 - 0.15, s * 1.3 + 0.15, 0.03);
+  }, group);
+  const wheels = [];
+  axle(group, wheels, 0.55, 0.5, -L / 2 + 2.2, 1.35);
+  axle(group, wheels, 0.55, 0.5, -L / 2 + 3.5, 1.35);
+  return {group, roll: roller(wheels), kingpin: L / 2 - 1.2, deckY, len: L, boxX: -1.0};
+}
+
+/** the skeletal container trailer: two main beams, cross members, a gooseneck, 8 twistlocks, landing legs, 3 axles */
+export function buildToySkeletalTrailer() {
+  const M = mats();
+  const group = new THREE.Group();
+  const L = 17.2;
+  const deckY = 1.5;
+  tpl('skel', (P) => {
+    for (const s of [-1, 1]) P.ext(M.chassis, -L / 2, L / 2 - 0.2, 1.05, 1.45, s * 0.55 - 0.16, s * 0.55 + 0.16, 0.05);
+    P.ext(M.chassis, L / 2 - 3.2, L / 2, 1.42, 1.7, -0.9, 0.9, 0.08);
+    for (const x of [-L / 2 + 0.3, -L / 2 + 6.4, 0.5, L / 2 - 3.2]) P.ext(paint(TOY.white, 0.5), x - 0.18, x + 0.18, 1.2, 1.5, -1.7, 1.7, 0.05);
+    for (const x of [-L / 2 + 0.3, L / 2 - 3.2]) for (const s of [-1, 1]) P.ext(M.steel, x - 0.14, x + 0.14, 1.5, 1.62, s * 1.55 - 0.14, s * 1.55 + 0.14, 0.03);
+    // landing legs
+    for (const s of [-1, 1]) {
+      P.ext(M.ink, 3.9, 4.2, 0.2, 1.1, s * 0.85 - 0.12, s * 0.85 + 0.12, 0.04);
+      P.ext(M.ink, 3.7, 4.4, 0.0, 0.18, s * 0.85 - 0.3, s * 0.85 + 0.3, 0.04);
+    }
+    // rear bumper and lamps
+    P.ext(M.ink, -L / 2 - 0.12, -L / 2 + 0.12, 0.55, 0.85, -1.6, 1.6, 0.05);
+    for (const s of [-1, 1]) P.ext(M.tail, -L / 2 - 0.16, -L / 2 - 0.1, 0.9, 1.1, s * 1.35 - 0.16, s * 1.35 + 0.16, 0.03);
+    for (const x of [-L / 2 + 1.6, -L / 2 + 2.9, -L / 2 + 4.2]) for (const s of [-1, 1]) P.ext(M.ink, x - 0.7, x + 0.7, 1.32, 1.46, s * 1.5 - 0.35, s * 1.5 + 0.35, 0.04);
+  }, group);
+  const wheels = [];
+  for (const x of [-L / 2 + 1.6, -L / 2 + 2.9, -L / 2 + 4.2]) axle(group, wheels, 0.55, 0.55, x, 1.42);
+  return {group, roll: roller(wheels), kingpin: L / 2 - 1.3, deckY, len: L, boxX: -0.3};
+}

@@ -4,8 +4,8 @@
 //   buildToyQuay({x0, x1}) -> {group, tick(t)} quay wall, cope line, fenders, bollards, the crane rails, water;
 //                             tick(t) moves the ripples (a pure function of t)
 import * as THREE from 'three';
-import {TOY, toyMat} from '../../airport-shared/style.js';
-import {tpl, mats, sphere} from '../../airport-shared/gse.js';
+import {TOY, toyMat} from '../kit/style.js';
+import {tpl, mats, sphere} from '../kit/parts.js';
 import {QUAY_Z, WATER, PORT_COLORS, buildToyWater} from './water.js';
 
 const PC = PORT_COLORS;

@@ -1,6 +1,6 @@
 // Fittings shared by 2+ port vehicles: the telescopic 40 ft top-lift spreader (reach stacker, straddle carrier,
 // empty handler, RTG) and the yard crane's own gantry spreader (infra.js's STS/RTG cranes).
-import {mats} from '../../airport-shared/gse.js';
+import {mats} from '../kit/parts.js';
 import {BOX} from '../props.js';
 
 // ================================================================ the 40 ft spreader (shared by every lifting machine)

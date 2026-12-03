@@ -1,5 +1,5 @@
 // Portline's ship colours: real liveries kept soft so they sit with the kit's pastels.
-import {TOY} from '../../airport-shared/style.js';
+import {TOY} from '../kit/style.js';
 
 export const SHIP_COLORS = {
   antifoul: '#c4483f', // the red below the waterline

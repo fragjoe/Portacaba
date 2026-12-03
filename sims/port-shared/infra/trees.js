@@ -1,8 +1,8 @@
 // Stylized procedural trees & shrubs for port landscaping, built in matte toy-scale geometry.
 // Origin at base center (y = 0); all variants sit cleanly on ground y = 0.
 import * as THREE from 'three';
-import {toyMat} from '../../airport-shared/style.js';
-import {Parts, tpl, sphere, cylG} from '../../airport-shared/gse.js';
+import {toyMat} from '../kit/style.js';
+import {Parts, tpl, sphere, cylG} from '../kit/parts.js';
 
 export const TREE_VARIANTS = ['broadleaf', 'birch', 'blossom', 'cypress', 'pine', 'umbrella', 'shrub'];
 

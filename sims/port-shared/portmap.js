@@ -3,4 +3,5 @@
 // layout.
 export {PX, P} from './portmap/geometry.js';
 export {PB, pbBays} from './portmap/pb-layout.js';
+export {BERTHS, berthsFor} from './portmap/berths.js';
 export {buildPortMap} from './portmap/index.js';

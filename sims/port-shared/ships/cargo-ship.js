@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {TOY, toyMat} from '../../airport-shared/style.js';
-import {tpl, mats, canvasTex, decalMat} from '../../airport-shared/gse.js';
+import {TOY, toyMat} from '../kit/style.js';
+import {tpl, mats, canvasTex, decalMat} from '../kit/parts.js';
 import {hullForm, hullKey} from './hull.js';
 import {addHull, bollard, hullText, sternText} from './fittings.js';
 import {house} from './superstructure.js';
@@ -299,5 +299,5 @@ export function buildToyCargoShip({name = 'KESTREL TRADER', port = 'NORTHBAY', o
     }
   };
   setOpen(open);
-  return {group, draft: T, length: L, beam: B, hull: H, setOpen};
+  return {group, draft: T, length: L, beam: B, freeboard: F, cls: 'generalCargo', hull: H, setOpen};
 }

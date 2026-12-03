@@ -10,7 +10,7 @@
 //   44.6-47.3 home over the whole terminal
 import * as THREE from 'three';
 import {runSim} from '../kit/runtime.js';
-import {TOY, createToyStage} from '../airport-shared/style.js';
+import {TOY, createToyStage} from './kit/style.js';
 import {createToyUI} from '../airport-shared/ui.js';
 import {createSelection} from '../airport-shared/select.js';
 import {thumb} from '../airport-shared/thumbs.js';

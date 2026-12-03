@@ -1,8 +1,8 @@
 // Industrial ISPS perimeter security fence with precast concrete curb base, dark steel posts/rails, weld-mesh grid & angled barbed-wire overhang.
 // Dimensions: length (default 30 m) x height (default 2.6 m, ~3.05 m w/ overhang). Origin: bottom center (y = 0), span along +-x, overhang facing +z.
 import * as THREE from 'three';
-import {toyMat} from '../../airport-shared/style.js';
-import {tpl, rb, canvasTex, decalMat} from '../../airport-shared/gse.js';
+import {toyMat} from '../kit/style.js';
+import {tpl, rb, canvasTex, decalMat} from '../kit/parts.js';
 
 let MESH_MAT = null;
 let SIGN_MAT = null;

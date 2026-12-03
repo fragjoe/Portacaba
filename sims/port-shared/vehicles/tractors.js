@@ -5,8 +5,8 @@
 //   buildToyPrimeMover({livery, number}) -> {group, roll, setSteer, fifth}  road tractor, 7.9 m
 //   buildToyRedCabTractor({color, number}) -> {group, roll, setSteer, fifth} road tractor, 8.3 m
 import * as THREE from 'three';
-import {TOY, toyMat} from '../../airport-shared/style.js';
-import {tpl, mats, axle, roller, steerer, cab, extrude, profile, rb, cylG, LIVERY} from '../../airport-shared/gse.js';
+import {TOY, toyMat} from '../kit/style.js';
+import {tpl, mats, axle, roller, steerer, cab, extrude, profile, rb, cylG, LIVERY} from '../kit/parts.js';
 
 const PI = Math.PI;
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);

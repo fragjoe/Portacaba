@@ -3,8 +3,8 @@
 //   buildToyQuayCrane({number}) -> {group, setTrolley(z), setHoist(y), setBoom(k), head()}
 //                                  local: legs at x +-9, landside rail z = +10, waterside rail z = -10, boom over -z
 import * as THREE from 'three';
-import {TOY, toyMat} from '../../airport-shared/style.js';
-import {Parts, tpl, part, mats, cylG} from '../../airport-shared/gse.js';
+import {TOY, toyMat} from '../kit/style.js';
+import {Parts, tpl, part, mats, cylG} from '../kit/parts.js';
 import {spreaderGeo} from '../vehicles/parts.js';
 import {BOX} from '../props.js';
 import {logoPlate} from '../logos.js';

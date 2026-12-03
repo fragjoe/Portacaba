@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {TOY, toyMat} from '../../airport-shared/style.js';
-import {tpl, mats, rb, cylG, canvasTex, sphere} from '../../airport-shared/gse.js';
+import {TOY, toyMat} from '../kit/style.js';
+import {tpl, mats, rb, cylG, canvasTex, sphere} from '../kit/parts.js';
 import {hullForm, hullYAt, hullKey} from './hull.js';
 import {addPropeller, addHull, onHull, bollard, hullText, sternText} from './fittings.js';
 import {SHIP_COLORS} from './colors.js';
@@ -203,7 +203,7 @@ export function buildToyTugboat({name = 'NB TUG 3', hull = {}} = {}) {
     body.rotation.z = 0.01 * Math.sin(t * 1.1 + 1);
   };
   bob(0);
-  return {group, bob, draft: T + 2.4, length: L, beam: B, hull: H};
+  return {group, bob, draft: T + 2.4, length: L, beam: B, freeboard: F, cls: 'asdTug', hull: H};
 }
 
 /** a Besiktas Workboat 2700-series 27 m fast pilot boat (Camarc design): deep-V flared hull with smooth sheer, heavy
@@ -323,7 +323,7 @@ export function buildToyPilotBoat({hull = {}} = {}) {
     body.position.y = 0.1 * Math.sin(t * 2.1);
     body.rotation.x = 0.02 * Math.sin(t * 1.6);
   };
-  return {group, bob, draft: T + 0.5, length: L, beam: B, hull: H};
+  return {group, bob, draft: T + 0.5, length: L, beam: B, freeboard: F, cls: 'pilotBoat', hull: H};
 }
 
 // ================================================================ where the hull meets the water

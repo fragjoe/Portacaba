@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {TOY, toyMat} from '../../airport-shared/style.js';
-import {tpl, mats, rb, cylG, canvasTex, decalMat, sphere} from '../../airport-shared/gse.js';
+import {TOY, toyMat} from '../kit/style.js';
+import {tpl, mats, rb, cylG, canvasTex, decalMat, sphere} from '../kit/parts.js';
 import {hullForm, hullKey} from './hull.js';
 import {addHull, onHull, fairlead, hullText, sternText} from './fittings.js';
 import {funnel, lifeboat, sternRails, sideDeckRails, radarMast} from './deck-fittings.js';
@@ -456,5 +456,5 @@ export function buildToyRoRo({name = 'KESTREL HIGHWAY', port = 'NORTHBAY', ramp 
     roroWeatherDeck(P, H, F);
     roroAftAndHull(P, H, {by: F, qLen, qZ0, name, port, ramp});
   }, group);
-  return {group, draft: T, length: L, beam: B, hull: H};
+  return {group, draft: T, length: L, beam: B, freeboard: F, cls: 'pctc', hull: H};
 }

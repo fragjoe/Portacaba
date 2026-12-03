@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {TOY, toyMat} from '../../airport-shared/style.js';
-import {mats, rb, cylG} from '../../airport-shared/gse.js';
+import {TOY, toyMat} from '../kit/style.js';
+import {mats, rb, cylG} from '../kit/parts.js';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {TOY, toyMat} from '../../airport-shared/style.js';
-import {tpl, mats, rb, cylG, canvasTex, decalMat, sphere} from '../../airport-shared/gse.js';
+import {TOY, toyMat} from '../kit/style.js';
+import {tpl, mats, rb, cylG, canvasTex, decalMat, sphere} from '../kit/parts.js';
 import {hullForm, hullKey} from './hull.js';
 import {addHull, bollard, hullText, sternText} from './fittings.js';
 import {house, mooringWinch} from './superstructure.js';
@@ -352,5 +352,5 @@ export function buildToyLNGCarrier({name = 'KESTREL FROST', port = 'NORTHBAY', h
     hullText(P, H, name, H.xf - 22, F - 2.4, 1.6);
     sternText(P, H, name, port);
   }, group);
-  return {group, draft: T, length: L, beam: B, hull: H};
+  return {group, draft: T, length: L, beam: B, freeboard: F, cls: 'lngMoss', hull: H};
 }

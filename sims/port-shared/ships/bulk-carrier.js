@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {TOY, toyMat} from '../../airport-shared/style.js';
-import {tpl, mats, canvasTex, decalMat, sphere} from '../../airport-shared/gse.js';
+import {TOY, toyMat} from '../kit/style.js';
+import {tpl, mats, canvasTex, decalMat, sphere} from '../kit/parts.js';
 import {hullForm, hullKey} from './hull.js';
 import {addHull, bollard, hullText, sternText} from './fittings.js';
 import {house, mooringWinch} from './superstructure.js';
@@ -262,5 +262,5 @@ export function buildToyBulkCarrier({name = 'NORTHBAY PIONEER', port = 'NORTHBAY
     for (const {sd, leaf} of leaves) leaf.position.z = sd * slideMax * t;
   };
   setOpen(open);
-  return {group, draft: T, length: L, beam: B, hull: H, setOpen};
+  return {group, draft: T, length: L, beam: B, freeboard: F, cls: 'supramax', hull: H, setOpen};
 }

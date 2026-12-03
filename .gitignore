@@ -4,3 +4,7 @@ __pycache__/
 *.pyc
 ._*
 .DS_Store
+3D/
+reports/pdf/
+reports/img/
+.agents/

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {TOY, toyMat} from '../../airport-shared/style.js';
-import {mats, rb, cylG, canvasTex, decalMat, drawMark, LIVERY, sphere} from '../../airport-shared/gse.js';
+import {TOY, toyMat} from '../kit/style.js';
+import {mats, rb, cylG, canvasTex, decalMat, drawMark, LIVERY, sphere} from '../kit/parts.js';
 import {bollard, fairlead} from './fittings.js';
 import {mooringWinch} from './superstructure.js';
 import {SHIP_COLORS} from './colors.js';

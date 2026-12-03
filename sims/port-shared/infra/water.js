@@ -4,7 +4,7 @@
 //
 //   buildToyWater({w, d, cx, cz}) -> {group, tick(t)} the layered see-through water with drifting ripples
 import * as THREE from 'three';
-import {canvasTex} from '../../airport-shared/gse.js';
+import {canvasTex} from '../kit/parts.js';
 
 const PI = Math.PI;
 

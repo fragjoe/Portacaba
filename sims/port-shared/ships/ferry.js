@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {TOY, toyMat} from '../../airport-shared/style.js';
-import {tpl, mats, rb, sphere} from '../../airport-shared/gse.js';
+import {TOY, toyMat} from '../kit/style.js';
+import {tpl, mats, rb, sphere} from '../kit/parts.js';
 import {hullForm, hullKey} from './hull.js';
 import {addHull, bollard, fairlead, hullText, sternText} from './fittings.js';
 import {aftStair, mooringWinch} from './superstructure.js';
@@ -79,5 +79,5 @@ export function buildToyFerry({name = 'NORTHBAY EXPRESS', port = 'NORTHBAY', ope
     P.add(M.white, sphere(0.09), H.xa + 0.45, F + 2.65, 0);
     sternText(P, H, name, port, SC.navy, {y: 8.15, scale: 0.92});
   }, group);
-  return {group, draft: T, length: L, beam: B, hull: H};
+  return {group, draft: T, length: L, beam: B, freeboard: F, cls: 'ropax', hull: H};
 }

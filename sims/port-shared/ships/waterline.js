@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {TOY, toyMat} from '../../airport-shared/style.js';
-import {canvasTex} from '../../airport-shared/gse.js';
+import {TOY, toyMat} from '../kit/style.js';
+import {canvasTex} from '../kit/parts.js';
 import {foamTex} from './harbour-craft.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));

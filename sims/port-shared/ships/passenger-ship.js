@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {TOY, toyMat} from '../../airport-shared/style.js';
-import {tpl, mats, rb, sphere} from '../../airport-shared/gse.js';
+import {TOY, toyMat} from '../kit/style.js';
+import {tpl, mats, rb, sphere} from '../kit/parts.js';
 import {hullForm, hullKey} from './hull.js';
 import {addHull, bollard, fairlead, hullText, sternText} from './fittings.js';
 import {aftStair} from './superstructure.js';
@@ -79,5 +79,5 @@ export function buildToyPassengerShip({name = 'AURORA STAR', port = 'NORTHBAY', 
     hullText(P, H, 'AURORA CRUISES', -10, 0.5 + F * 0.12, 1.8, SC.white);
     sternText(P, H, name, port, SC.navy);
   }, group);
-  return {group, draft: T, length: L, beam: B, hull: H};
+  return {group, draft: T, length: L, beam: B, freeboard: F, cls: 'cruise', hull: H};
 }

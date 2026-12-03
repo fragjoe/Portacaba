@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import {runSim} from '../kit/runtime.js';
 import {TOY, toyMat, createToyStage} from '../airport-shared/style.js';
+import {textTex, decalMat} from '../port-shared/kit/parts.js';
 import {buildToyForklift} from '../airport-shared/gse.js';
 import * as V from '../port-shared/vehicles.js';
 import * as PR from '../port-shared/props.js';
@@ -20,20 +21,33 @@ const lerp = (a, b, k) => a + (b - a) * k;
 const SPOTS = [
   {cat: 'Views', name: 'Overview', x: 0, y: 2, z: 0, d: 420},
   {cat: 'Quay & Gantry Cranes', name: 'Ship-to-Shore (STS) Quay Crane', x: -10, y: 25, z: -50, d: 210},
+  {cat: 'Quay & Gantry Cranes', name: 'Level-Luffing Crane + Hopper', x: -72, y: 12, z: -48, d: 78},
+  {cat: 'Quay & Gantry Cranes', name: 'Bucket-Wheel Stacker-Reclaimer', x: -165, y: 10, z: 4, d: 95},
+  {cat: 'Quay & Gantry Cranes', name: 'Mobile Harbour Crane (HMC)', x: 295, y: 18, z: -68, d: 130},
   {cat: 'Quay & Gantry Cranes', name: 'Rubber-Tyred Gantry (RTG) Crane', x: -30, y: 7, z: 8, d: 80},
   {cat: 'Mobile Cranes & Handlers', name: 'Reach Stacker (45 t)', x: 30, y: 4, z: 6, d: 55},
   {cat: 'Mobile Cranes & Handlers', name: 'Straddle Carrier', x: 48, y: 5, z: 10, d: 50},
   {cat: 'Mobile Cranes & Handlers', name: 'Empty Container Handler (ECH)', x: 60, y: 4, z: -12, d: 42},
   {cat: 'Mobile Cranes & Handlers', name: 'Counterbalance Forklift', x: 40, y: 1.5, z: 24, d: 24},
+  {cat: 'Mobile Cranes & Handlers', name: 'Crawler Excavator (PC200)', x: -95, y: 2.5, z: -18, d: 20},
+  {cat: 'Mobile Cranes & Handlers', name: 'Wheel Loader (Bulk)', x: -115, y: 2.5, z: -18, d: 20},
+  {cat: 'Trucks & Trailers', name: 'Bulk Dump Truck (10-Wheeler)', x: -135, y: 2.5, z: -18, d: 22},
+  {cat: 'Views', name: 'Scale Ruler (person, terminal class)', x: 13, y: 1.2, z: 6, d: 16},
   {cat: 'Trucks & Trailers', name: 'Terminal Tractor + Yard Chassis', x: 2, y: 2, z: 0, d: 42},
   {cat: 'Trucks & Trailers', name: 'Prime Mover (6x4) + Skeletal', x: 2, y: 2, z: 14, d: 42},
   {cat: 'Trucks & Trailers', name: 'Cab-Over Road Tractor + Skeletal', x: 2, y: 2, z: 28, d: 42},
-  {cat: 'Trucks & Trailers', name: 'Staff Sedan Car', x: 18, y: 1, z: 28, d: 18},
+  {cat: 'Trucks & Trailers', name: 'Highway Patrol Cruiser (479)', x: 18, y: 1, z: -14, d: 18},
   {cat: 'Terminal Infra', name: 'Truck Gate Complex', x: 80, y: 4, z: 20, d: 85},
   {cat: 'Terminal Infra', name: 'Reefer Gantry Rack', x: 80, y: 3, z: -20, d: 45},
   {cat: 'Terminal Infra', name: 'Terminal Office', x: 120, y: 5, z: -20, d: 70},
   {cat: 'Terminal Infra', name: 'High-Mast Lighting Tower', x: -10, y: 12, z: -10, d: 60},
   {cat: 'Terminal Infra', name: 'Industrial Security Fence', x: 120, y: 2, z: 22, d: 34},
+  {cat: 'Terminal Infra', name: 'Dry-Bulk Conveyor & Stockpile', x: -120, y: 6, z: -48, d: 110},
+  {cat: 'Terminal Infra', name: 'Jetty Dolphin + Loading Arm', x: 145, y: 4, z: -22, d: 48},
+  {cat: 'Terminal Infra', name: 'Pneumatic Alumina Silos', x: -165, y: 14, z: 54, d: 88},
+  {cat: 'Terminal Infra', name: 'Multipurpose Transit Shed', x: 195, y: 8, z: -68, d: 120},
+  {cat: 'Terminal Infra', name: 'Ro-Pax Linkspan + Cruise PBB', x: 185, y: 6, z: 22, d: 55},
+  {cat: 'Trucks & Trailers', name: 'Mafi Roll Trailer + SPMT', x: 102, y: 2.5, z: -18, d: 34},
   {cat: 'Landscaping · Trees', name: 'Trees Showcase (All)', x: -60, y: 5, z: 58, d: 105},
   {cat: 'Landscaping · Trees', name: 'Broadleaf Oak', x: -96, y: 5, z: 52, d: 24},
   {cat: 'Landscaping · Trees', name: 'Birch Pair', x: -84, y: 4.5, z: 52, d: 22},
@@ -45,6 +59,7 @@ const SPOTS = [
   {cat: 'Landscaping · Trees', name: 'Mixed Tree Grove', x: -60, y: 5, z: 72, d: 52},
   {cat: 'Harbor Craft', name: 'ASD Tugboat (28 m)', x: 20, y: 4, z: 52, d: 62},
   {cat: 'Harbor Craft', name: 'Pilot Boat 2700 (27 m)', x: 54, y: 3, z: 52, d: 56},
+  {cat: 'Harbor Craft', name: 'Barge Tug (27 m)', x: 86, y: 3.5, z: 52, d: 58},
   {cat: 'Container & Cargo', name: 'Container · Gearless (214 m)', x: 0, y: 14, z: -120, d: 280},
 ];
 
@@ -64,6 +79,16 @@ runSim({duration: 10, fps: 60, theme: 'light', hud: {enabled: false, title: 'b',
     o.rotation.y = ry;
     root.add(o);
     return o;
+  };
+  const addGroundLabel = (text, x, z, {h = 1.15, ry = Math.PI / 2, fg = '#242d42'} = {}) => {
+    const tex = textTex(text, {fg, bg: null, weight: 800, px: 72, pad: 12});
+    const w = (h * tex.image.width) / tex.image.height;
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, h).rotateX(-Math.PI / 2),
+      decalMat(tex, {rough: 0.92, opaque: false}),
+    );
+    mesh.receiveShadow = true;
+    return add(mesh, x, z, ry, 0.02);
   };
   // row 1: trucks
   const tt = V.buildToyTerminalTractor();
@@ -85,8 +110,12 @@ runSim({duration: 10, fps: 60, theme: 'light', hud: {enabled: false, title: 'b',
   add(sk2.group, 8 + rc.fifth.x - sk2.kingpin, 28);
   const box3 = PR.buildToyContainer({color: TOY.orange, id: 'AURU 482113 9', logo: 'white'});
   add(box3.group, 8 + rc.fifth.x - sk2.kingpin + sk2.boxX, 28, 0, sk2.deckY);
-  const car = V.buildToyCar({color: TOY.blue});
-  add(car.group, 18, 28);
+  const police = V.buildToyPoliceCruiser();
+  add(police.group, 18, -14);
+  // scale rulers (AGENTS.md 1b): a person of each class beside the tractor, the forklift and the police car (all scaled to their class)
+  add(PR.buildToyPerson({cls: 'terminal'}).group, 13, 6, -Math.PI / 2);
+  add(PR.buildToyPerson({cls: 'gse'}).group, 36, 24, -Math.PI / 2);
+  add(PR.buildToyPerson({cls: 'terminal'}).group, 22, -11, -Math.PI / 2);
   // reach stacker reaching to a box
   const rs = V.buildToyReachStacker();
   add(rs.group, 30, 4, Math.PI / 2);
@@ -123,14 +152,64 @@ runSim({duration: 10, fps: 60, theme: 'light', hud: {enabled: false, title: 'b',
   const reg = (name, make, o, x, z, extra = null) => SHIPS.push({name, make, o, x, z, extra});
   const tug = float(S.buildToyTugboat(), 20, 52);
   const pb = float(S.buildToyPilotBoat(), 54, 52);
+  const btug = float(S.buildToyTugBarge(), 86, 52);
   reg('ASD Tugboat (28 m)', S.buildToyTugboat, tug, 20, 52);
   reg('Pilot Boat 2700 (27 m)', S.buildToyPilotBoat, pb, 54, 52);
+  reg('Barge Tug (27 m)', S.buildToyTugBarge, btug, 86, 52);
   const lm = I.buildToyLightMast();
   add(lm.group, -10, -10);
   const qc = I.buildToyQuayCrane();
   add(qc.group, -10, -50);
   qc.setTrolley(-30);
   qc.setHoist(8);
+  const llc = I.buildToyLevelLuffingCrane();
+  add(llc.group, -72, -48);
+  add(I.buildToyConveyor({length: 48, height: 6.5}).group, -135, -48);
+  add(I.buildToyTransferTower({height: 18}).group, -138, -48);
+  add(I.buildToyStockpile({length: 56, width: 20, height: 6, material: 'coal'}).group, -165, -24);
+  const sr = I.buildToyStackerReclaimer();
+  add(sr.group, -165, 4);
+  add(V.buildToyExcavator().group, -95, -18);
+  add(V.buildToyWheelLoader().group, -115, -18);
+  add(V.buildToyDumpTruck().group, -135, -18);
+  add(I.buildToyBreastingDolphin().group, 145, -22);
+  add(I.buildToyMooringDolphin().group, 165, -22);
+  add(I.buildToyCatwalk({length: 20}).group, 145, -22);
+  add(I.buildToyLoadingArm().group, 145, -14);
+  add(I.buildToyFlexibleHoseManifold().group, 132, -14);
+  const hmc = I.buildToyHMC();
+  add(hmc.group, 290, -68, 0);
+  addGroundLabel('MOBILE HARBOUR CRANE', 303, -68, {h: 1.5});
+  add(PR.buildToyPerson({cls: 'real'}).group, 290, -56, 0);
+  const hmcCradle = I.buildToyMHCQuayCradle({slots: ['spreader', 'hook', 'clamshell', 'orangePeel']});
+  add(hmcCradle.group, 326, -68, 0);
+  const cradleSpreader = I.buildSpreaderAttachment();
+  cradleSpreader.setMode(20);
+  hmcCradle.bays.get('spreader').mount.add(cradleSpreader.group);
+  cradleSpreader.group.position.y = 1.15;
+  hmcCradle.bays.get('hook').mount.add(I.buildHookAttachment().group);
+  hmcCradle.bays.get('hook').mount.children[0].position.y = 3.4;
+  hmcCradle.bays.get('clamshell').mount.add(I.buildClamshellAttachment().group);
+  hmcCradle.bays.get('clamshell').mount.children[0].position.y = 3.35;
+  hmcCradle.bays.get('orangePeel').mount.add(I.buildOrangePeelAttachment().group);
+  hmcCradle.bays.get('orangePeel').mount.children[0].position.y = 3.3;
+  for (const [kind, label] of [
+    ['spreader', 'SPREADER'],
+    ['hook', 'HOOK'],
+    ['clamshell', 'CLAMSHELL'],
+    ['orangePeel', 'ORANGE PEEL'],
+  ]) {
+    const bay = hmcCradle.bays.get(kind);
+    addGroundLabel(label, 326 + 3.8, -68 + bay.localPos.z);
+  }
+  add(I.buildToyPneumaticSilo().group, -165, 54);
+  add(I.buildToyTransitShed().group, 195, -68);
+  add(V.buildToyMafiTrailer().group, 102, -18);
+  add(V.buildToySPMT().group, 102, -26);
+  add(PR.buildToyContainer({len: PR.BOX.L20, type: 'isoTank', color: TOY.blue}).group, 86, -18);
+  add(PR.buildToyContainer({len: PR.BOX.L40, type: 'flatRack', color: TOY.orange}).group, 82, -26);
+  add(I.buildToyLinkspan().group, 175, 22);
+  add(I.buildToyPBB().group, 185, 42);
   const gate = I.buildToyGate({lanes: [{z: -2, dir: 1}, {z: 2, dir: 1}, {z: 8, dir: -1}, {z: 12, dir: -1}]});
   add(gate.group, 80, 20);
   gate.setBarrier(1, 1);
@@ -157,9 +236,13 @@ runSim({duration: 10, fps: 60, theme: 'light', hud: {enabled: false, title: 'b',
   loadUp(ship);
   reg('Container · Gearless (214 m)', S.buildToyShip, ship, 0, -120, loadUp);
   const FLEET = [
-    ['Container & Cargo', 'Container · Geared (145 m)', S.buildToyGearedContainerShip, loadUp],
+    ['Container & Cargo', 'Feeder 1,000 TEU (140 m)', S.buildToyFeeder1000],
     ['Container & Cargo', 'General Cargo (140 m)', S.buildToyCargoShip],
+    ['Container & Cargo', 'Livestock Carrier (120 m)', S.buildToyLivestockCarrier],
+    ['Container & Cargo', 'Coal Barge 300 ft (91 m)', S.buildToyCoalBarge],
     ['Container & Cargo', 'Bulk Carrier (190 m)', S.buildToyBulkCarrier],
+    ['Tankers', 'CPO Barge 4,500 t (75 m)', S.buildToyCPOBarge],
+    ['Tankers', 'Small Tanker 15,000 t (145 m)', S.buildToySmallTanker],
     ['Tankers', 'Crude Oil Tanker (230 m)', S.buildToyOilTanker],
     ['Tankers', 'LNG Carrier · Moss (260 m)', S.buildToyLNGCarrier],
     ['Ro-Ro & Passenger', 'Ro-Pax Ferry (120 m)', S.buildToyFerry],
@@ -303,13 +386,36 @@ runSim({duration: 10, fps: 60, theme: 'light', hud: {enabled: false, title: 'b',
       }
     });
   }
-  window.BENCH = {st, rs, sc, qc, SPOTS, floats, SHIPS, rebuild, view: (o) => (goal = {...goal, ...o}), go: (i) => goGlobal?.(i)};
+  window.BENCH = {st, rs, sc, qc, hmc, SPOTS, floats, SHIPS, rebuild, view: (o) => (goal = {...goal, ...o}), go: (i) => goGlobal?.(i)};
   return {
     resize() {
       st.resize(1600, capture ? 900 : Math.round((1600 * innerHeight) / innerWidth) || 900, 1);
     },
     render(t) {
       for (const o of floats) o.bob?.(t);
+      // Dummy motion + Quick-Change demo for Mobile Harbor Crane
+      const attList = ['spreader', 'hook', 'clamshell', 'orangePeel'];
+      const phase = Math.floor(t / 4.0) % 4;
+      const subT = (t % 4.0) / 4.0;
+      hmc.setAttachment(attList[phase]);
+      hmc.setQuickCoupling({
+        landed: subT < 0.18 ? 1 : 0,
+        locked: subT > 0.12 ? 1 : 0,
+        plugged: subT > 0.1 ? 1 : 0,
+      });
+      hmc.setSlew(Math.sin(t * 0.35) * 0.55);
+      hmc.setLuff(0.72 + Math.sin(t * 0.55) * 0.32);
+      hmc.setHoist(14 + Math.sin(t * 0.8) * 6.5);
+      hmc.setRotator(Math.sin(t * 0.65) * 0.9);
+      hmc.setSpreaderMode([20, 40, 45][Math.floor(t / 1.4) % 3]);
+      hmc.setGrabOpen(0.5 + 0.5 * Math.sin(t * 2.2));
+      hmc.setHookSwivel(t * 1.2);
+      hmc.setPendulum(Math.sin(t * 1.6) * 0.05, Math.cos(t * 1.3) * 0.04);
+      const outT = 0.5 + 0.5 * Math.cos(t * 0.5);
+      hmc.setOutriggers(clamp(outT * 1.4, 0, 1), clamp((outT - 0.35) * 1.6, 0, 1));
+      const travelPhase = outT < 0.25;
+      hmc.setSteer(travelPhase ? 'crab' : 'straight', travelPhase ? Math.sin(t * 1.4) * 0.55 : 0);
+      if (travelPhase) hmc.roll(Math.sin(t * 1.4) * 0.04);
       if (capture) cam = home();
       else for (const k of ['x', 'y', 'z', 'az', 'el', 'd']) cam[k] = lerp(cam[k], goal[k], 0.14);
       st.frame({tx: cam.x, ty: cam.y, tz: cam.z, az: cam.az * D2R, el: cam.el * D2R, d: cam.d, fov: cfg.cam.fov});

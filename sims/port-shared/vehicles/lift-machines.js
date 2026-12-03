@@ -6,8 +6,8 @@
 //   buildToyEmptyHandler({number})     -> {group, roll, setLift(y)}   top-lift frame bottom y
 //   buildToyRTG({number, span})        -> {group, roll, setTrolley(z), setHoist(y)}  spans local z +-span (11)
 import * as THREE from 'three';
-import {toyMat} from '../../airport-shared/style.js';
-import {Parts, tpl, part, axle, roller, steerer, mats, extrude, profile, cylG, ram} from '../../airport-shared/gse.js';
+import {toyMat} from '../kit/style.js';
+import {Parts, tpl, part, axle, roller, steerer, mats, extrude, profile, cylG, ram} from '../kit/parts.js';
 import {BOX} from '../props.js';
 import {spreaderGeo} from './parts.js';
 

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {TOY, toyMat} from '../../airport-shared/style.js';
+import {TOY, toyMat} from '../kit/style.js';
 
 const PI = Math.PI;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));

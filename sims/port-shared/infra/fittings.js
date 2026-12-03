@@ -5,8 +5,8 @@
 //   buildToyQuayWrap(center)  -> group of hawser wraps on a cylindrical quay bollard shaft under its cap
 //   buildToyBittWrap(center)  -> group of hawser wraps on a twin-post ship bitt/bollard
 import * as THREE from 'three';
-import {toyMat} from '../../airport-shared/style.js';
-import {Parts} from '../../airport-shared/gse.js';
+import {toyMat} from '../kit/style.js';
+import {Parts} from '../kit/parts.js';
 
 const PI = Math.PI;
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);

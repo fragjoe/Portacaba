@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {TOY, toyMat} from '../../airport-shared/style.js';
-import {tpl, mats, sphere} from '../../airport-shared/gse.js';
+import {TOY, toyMat} from '../kit/style.js';
+import {tpl, mats, sphere} from '../kit/parts.js';
 import {hullForm, hullKey} from './hull.js';
 import {addHull, bollard, fairlead, hullText, sternText} from './fittings.js';
 import {house} from './superstructure.js';
@@ -240,5 +240,5 @@ export function buildToyOilTanker({name = 'AURORA PETREL', port = 'NORTHBAY', hu
     hullText(P, H, 'PETREL', -4, F - 2.8, 2.8);
     sternText(P, H, name, port);
   }, group);
-  return {group, draft: T, length: L, beam: B, hull: H};
+  return {group, draft: T, length: L, beam: B, freeboard: F, cls: 'aframax', hull: H};
 }

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {TOY, toyMat} from '../../airport-shared/style.js';
-import {tpl, mats} from '../../airport-shared/gse.js';
+import {TOY, toyMat} from '../kit/style.js';
+import {tpl, mats} from '../kit/parts.js';
 import {hullForm, hullKey} from './hull.js';
 import {addHull, hullText, sternText} from './fittings.js';
 import {house} from './superstructure.js';
@@ -79,5 +79,5 @@ export function buildToyGearedContainerShip({name = 'KESTREL VANGUARD', port = '
     quay = bitts(P, H, [x1 - 10, H.breakX - 4.5, x0 + 24, x0 + 6]);
   }, group);
   if (!quay.length) quay = [x1 - 10, H.breakX - 4.5, x0 + 24, x0 + 6].map((x) => V3(x, H.deckY(x) + 0.8, H.w(x, H.deckY(x)) - 1.2));
-  return {group, deckY: deck, hatchY: hatch, bays, rows, bitts: quay, draft, length: L, beam: B, hull: H};
+  return {group, deckY: deck, hatchY: hatch, bays, rows, bitts: quay, draft, length: L, beam: B, freeboard: deck, cls: 'feedermax', hull: H};
 }

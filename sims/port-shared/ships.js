@@ -21,10 +21,12 @@
 //
 // Barrel re-export: ships/hull.js (the hull form), ships/fittings.js, ships/superstructure.js, ships/deck-fittings.js,
 // ships/crane.js, ships/forecastle.js (shared sub-assemblies), one file per vessel type, and ships/waterline.js.
+export {VESSEL_CLASS, TUG_RULES_PM57, tugRequirement, fitsBerth} from './ships/classes.js';
 export {SHIP_COLORS} from './ships/colors.js';
 export {SHIP, buildToyShip, shipLoad} from './ships/container-ship.js';
 export {GEARED_SHIP, buildToyGearedContainerShip} from './ships/geared-container-ship.js';
 export {buildToyCargoShip} from './ships/cargo-ship.js';
+export {buildToyGlbShip} from './ships/glb-ship.js';
 export {buildToyBulkCarrier} from './ships/bulk-carrier.js';
 export {buildToyOilTanker} from './ships/oil-tanker.js';
 export {buildToyLNGCarrier} from './ships/lng-carrier.js';
@@ -32,4 +34,7 @@ export {buildToyPassengerShip} from './ships/passenger-ship.js';
 export {buildToyRoRo} from './ships/roro.js';
 export {buildToyFerry} from './ships/ferry.js';
 export {buildToyTugboat, buildToyPilotBoat} from './ships/harbour-craft.js';
+export {buildToyCoalBarge, buildToyTugBarge} from './ships/barge.js';
+export {buildToyCPOBarge, buildToySmallTanker} from './ships/liquid-vessels.js';
+export {buildToyFeeder1000, buildToyLivestockCarrier} from './ships/special-vessels.js';
 export {buildWaterline} from './ships/waterline.js';

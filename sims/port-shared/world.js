@@ -13,9 +13,9 @@
 // Around it: QC-01 dual-cycles two boxes between the ship and TT-03; QC-03 stands with its boom up; the RTG works
 // Block B2; SC-11 runs the apron; EH-02 stacks empties; tugs and the pilot boat on the water.
 import * as THREE from 'three';
-import {TOY, toyMat} from '../airport-shared/style.js';
+import {TOY, toyMat} from './kit/style.js';
 import {buildToyCityBlock, buildToyFence, buildToyTrees, buildToyCargoTerminal} from '../airport-shared/airside.js';
-import {buildToyForklift, buildToyFollowMe} from '../airport-shared/gse.js';
+import {buildToyForklift, buildToyFollowMe} from './kit/parts.js';
 import {
   buildToyTerminalTractor, buildToyTerminalChassis,
   buildToyPrimeMover, buildToyRedCabTractor, buildToySkeletalTrailer, buildToyReachStacker, buildToyStraddleCarrier, buildToyEmptyHandler, buildToyRTG,

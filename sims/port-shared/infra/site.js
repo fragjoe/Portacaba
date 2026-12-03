@@ -3,8 +3,8 @@
 //   buildToyLightMast()  -> {group}
 //   buildToyOffice({label}) -> {group}  the terminal office with its roof sign
 import * as THREE from 'three';
-import {TOY, toyMat} from '../../airport-shared/style.js';
-import {tpl, mats} from '../../airport-shared/gse.js';
+import {TOY, toyMat} from '../kit/style.js';
+import {tpl, mats} from '../kit/parts.js';
 import {logoPlate} from '../logos.js';
 
 const PI = Math.PI;

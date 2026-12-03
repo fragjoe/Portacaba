@@ -4,8 +4,8 @@
 //   buildToyTerminalChassis() -> {group, roll, kingpin, deckY, len}  16.8 m
 //   buildToySkeletalTrailer() -> {group, roll, kingpin, deckY, len}  17.2 m
 import * as THREE from 'three';
-import {TOY, toyMat} from '../../airport-shared/style.js';
-import {tpl, mats, axle, roller} from '../../airport-shared/gse.js';
+import {TOY, toyMat} from '../kit/style.js';
+import {tpl, mats, axle, roller} from '../kit/parts.js';
 
 const paint = (c, r = 0.5) => toyMat(c, {paint: true, rough: r});
 

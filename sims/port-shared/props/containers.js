@@ -7,8 +7,8 @@
 //   buildContainerField(list)                              -> {group, count, setVisible(i, on)}  instanced stacks
 //   lineOf(key)                                             -> the shipping line's printed name for a livery key
 import * as THREE from 'three';
-import {TOY, toyMat} from '../../airport-shared/style.js';
-import {mats, tpl, rb, canvasTex} from '../../airport-shared/gse.js';
+import {TOY, toyMat} from '../kit/style.js';
+import {mats, tpl, rb, canvasTex} from '../kit/parts.js';
 import {logoPlate} from '../logos.js';
 
 const PI = Math.PI;
@@ -32,7 +32,7 @@ const LINES = {aurora: 'AURORA LINE', kestrel: 'KESTREL', navy: 'NORTHBAY', whit
 // ================================================================ the container (a detailed one: the hero and the movers)
 /** a corrugated ISO box: ribbed sides, top and bottom rails, 8 corner castings, doors with 4 lock rods at -x, the BIC
  *  code on the sides and doors, the line's name on the sides. reefer: a white machinery front with a grille at +x. */
-export function buildToyContainer({len = BOX.L40, color = TOY.blue, id = 'AURU 482113 9', line = 'AURORA LINE', logo = null, reefer = false} = {}) {
+export function buildToyContainer({len = BOX.L40, color = TOY.blue, id = 'AURU 482113 9', line = 'AURORA LINE', logo = null, reefer = false, type = 'dry'} = {}) {
   const M = mats();
   const group = new THREE.Group();
   const H = BOX.H;
@@ -41,8 +41,30 @@ export function buildToyContainer({len = BOX.L40, color = TOY.blue, id = 'AURU 4
   const hw = W / 2;
   const body = paint(color, 0.58);
   const deep = paint(new THREE.Color(color).multiplyScalar(0.78).getStyle(), 0.6);
-  tpl(`box|${len}|${color}|${id}|${line}|${logo}|${reefer}`, (P) => {
-    P.ext(body, -hl + 0.12, hl - 0.12, 0.18, H - 0.14, -hw + 0.06, hw - 0.06, 0.08);
+  tpl(`box|${type}|${len}|${color}|${id}|${line}|${logo}|${reefer}`, (P) => {
+    if (type === 'isoTank') {
+      // 20/40 ft ISO tank frame + white cylindrical tank
+      for (const s of [-1, 1]) {
+        P.ext(deep, -hl, hl, 0.0, 0.26, s > 0 ? hw - 0.14 : -hw - 0.02, s > 0 ? hw + 0.02 : -hw + 0.14, 0.04);
+        P.ext(deep, -hl, hl, H - 0.24, H, s > 0 ? hw - 0.14 : -hw - 0.02, s > 0 ? hw + 0.02 : -hw + 0.14, 0.04);
+      }
+      for (const xs of [-1, 1]) for (const s of [-1, 1]) P.ext(deep, xs > 0 ? hl - 0.28 : -hl, xs > 0 ? hl : -hl + 0.28, 0, H, s > 0 ? hw - 0.28 : -hw, s > 0 ? hw : -hw + 0.28, 0.04);
+      P.cyl(M.white, hw * 0.86, hw * 0.86, len - 0.6, 0, H * 0.5, 0, 'x', 24);
+      P.cyl(deep, hw * 0.89, hw * 0.89, 0.22, -hl * 0.45, H * 0.5, 0, 'x', 24);
+      P.cyl(deep, hw * 0.89, hw * 0.89, 0.22, hl * 0.45, H * 0.5, 0, 'x', 24);
+      return;
+    }
+    if (type === 'flatRack') {
+      // Heavy-duty floor + 2 fixed/folding end bulkheads
+      P.ext(deep, -hl, hl, 0.0, 0.46, -hw, hw, 0.06);
+      for (const xs of [-1, 1]) {
+        const x0 = xs > 0 ? hl - 0.36 : -hl;
+        const x1 = xs > 0 ? hl : -hl + 0.36;
+        P.ext(body, x0, x1, 0.46, H, -hw, hw, 0.05);
+      }
+      return;
+    }
+    P.ext(body, -hl + 0.12, hl - 0.12, 0.18, type === 'openTop' ? H - 0.28 : H - 0.14, -hw + 0.06, hw - 0.06, 0.08);
     // corrugation: vertical ribs proud of each side
     const n = Math.floor((len - 0.8) / 0.62);
     for (let i = 0; i < n; i++) {

@@ -2,8 +2,8 @@
 //
 //   buildToyGate({lanes}) -> {group, setBarrier(i, k)}  lanes: [{z, dir: +1 | -1, label}] along x, gate line x = 0
 import * as THREE from 'three';
-import {TOY, toyMat} from '../../airport-shared/style.js';
-import {tpl, mats, textTex, decalMat} from '../../airport-shared/gse.js';
+import {TOY, toyMat} from '../kit/style.js';
+import {tpl, mats, textTex, decalMat} from '../kit/parts.js';
 import {logoPlate} from '../logos.js';
 
 const PI = Math.PI;

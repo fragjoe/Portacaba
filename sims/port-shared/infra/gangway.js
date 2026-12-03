@@ -1,8 +1,8 @@
 // Ship-to-quay accommodation ladder / gangway linking a berthed vessel's deck edge to the quay apron.
 // Built between two world coordinates (from deck edge to quay landing), y up.
 import * as THREE from 'three';
-import {TOY, toyMat} from '../../airport-shared/style.js';
-import {Parts, mats, rb} from '../../airport-shared/gse.js';
+import {TOY, toyMat} from '../kit/style.js';
+import {Parts, mats, rb} from '../kit/parts.js';
 
 /**
  * Ship-to-quay accommodation gangway between two world-space points (deck edge to quay landing).

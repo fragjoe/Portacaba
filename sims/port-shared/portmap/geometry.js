@@ -1,6 +1,6 @@
 // Portline's port map: the plan-to-world projection and the small geometry/label helpers portmap/index.js builds the map with.
 import * as THREE from 'three';
-import {canvasTex} from '../../airport-shared/gse.js';
+import {canvasTex} from '../kit/parts.js';
 import {WATER} from '../infra.js';
 
 const PI = Math.PI;
@@ -9,13 +9,17 @@ export const PX = 6;
 export const P = (px, py) => [(px - 332) * PX, (py - 385) * PX];
 
 // ---------------------------------------------------------------- the coastline, as plan pixels
-// the headland and the city bay are splines; the finger piers and the south quay are straight
+// v4: flat western mainland with massive T-pier (replaces headland), Pier A (= Pier C: 228 m), Pier B (300 m, locked),
+// Pier C (228 m), and a straight eastern quay line for Ro-Pax & Pinisi/Fishery.
 const COAST = [
-  ['line', [[-400, 900], [-400, 445], [40, 440]]],
-  ['spline', [[110, 420], [140, 360], [150, 290], [170, 220], [200, 165], [235, 135], [258, 145], [240, 190], [225, 250], [215, 320], [210, 375], [215, 385]]],
-  ['line', [[245, 385], [245, 290], [275, 290], [275, 385], [307, 385], [307, 290], [357, 290], [357, 385], [389, 385], [389, 290], [427, 290], [427, 385], [500, 385], [500, 305]]],
-  ['spline', [[535, 290], [580, 300], [605, 278], [640, 272], [700, 268]]],
-  ['line', [[1000, 268], [1000, 900]]],
+  ['line', [
+    [60, 560], [60, 385],
+    [175, 385], [175, 220], [135, 220], [135, 195], [235, 195], [235, 220], [195, 220], [195, 385],
+    [237, 385], [237, 290], [275, 290], [275, 385],
+    [307, 385], [307, 290], [357, 290], [357, 385],
+    [389, 385], [389, 290], [427, 290], [427, 385],
+    [500, 385], [500, 300], [640, 300], [640, 560],
+  ]],
 ];
 
 export function landShape() {

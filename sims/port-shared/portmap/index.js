@@ -15,11 +15,11 @@
 //
 //   buildPortMap() -> {root, tick(t), spots, labels, outlines, pads, roads, landMat, ships}
 import * as THREE from 'three';
-import {TOY, toyMat} from '../../airport-shared/style.js';
-import {tpl, rb, canvasTex, buildToyForklift} from '../../airport-shared/gse.js';
+import {TOY, toyMat} from '../kit/style.js';
+import {tpl, rb, canvasTex, buildToyForklift} from '../kit/parts.js';
 import {buildToyCargoTerminal} from '../../airport-shared/airside.js';
-import {WATER, PORT_COLORS, buildToyWater, buildToyQuayCrane, buildToyGate, buildToyOffice, buildToyLightMast, buildToyReeferRack, buildToyMooringLine, buildToyQuayWrap, buildToyBittWrap, buildToyGangway, buildToyPortTrees, buildToyIndustrialFence} from '../infra.js';
-import {buildToyStraddleCarrier, buildToyRTG, buildToyTerminalTractor, buildToyTerminalChassis, buildToyEmptyHandler, buildToyReachStacker, buildToyPrimeMover, buildToyRedCabTractor, buildToySkeletalTrailer, buildToyCar} from '../vehicles.js';
+import {WATER, PORT_COLORS, buildToyWater, buildToyQuayCrane, buildToyGate, buildToyOffice, buildToyLightMast, buildToyReeferRack, buildToyMooringLine, buildToyQuayWrap, buildToyBittWrap, buildToyGangway, buildToyPortTrees, buildToyIndustrialFence, buildToyLevelLuffingCrane, buildToyConveyor, buildToyTransferTower, buildToyStockpile, buildToyStackerReclaimer, buildToyLoadingArm, buildToyFlexibleHoseManifold, buildToyPneumaticSilo, buildToyHMC, buildToyTransitShed, buildToyLinkspan, buildToyPBB} from '../infra.js';
+import {buildToyStraddleCarrier, buildToyRTG, buildToyTerminalTractor, buildToyTerminalChassis, buildToyEmptyHandler, buildToyReachStacker, buildToyPrimeMover, buildToyRedCabTractor, buildToySkeletalTrailer, buildToyExcavator, buildToyWheelLoader, buildToyDumpTruck, buildToyMafiTrailer, buildToySPMT} from '../vehicles.js';
 import {BOX, CONTAINER_COLORS as CC, buildContainerField} from '../props.js';
 import {LOGOS} from '../logos.js';
 import * as S from '../ships.js';
@@ -126,18 +126,19 @@ export function buildPortMap() {
   const land = new THREE.Mesh(landGeo, [landMat, toyMat(PORT_COLORS.concrete, {rough: 0.92})]);
   land.receiveShadow = true;
   root.add(land);
-  // the Ro-Pax finger piers off the east quay
-  for (const py of [318, 348]) {
-    const [x0, z0] = P(476, py);
-    const [x1, z1] = P(500, py + 5);
-    const m = new THREE.Mesh(rb(x1 - x0, depth, z1 - z0, 0.6), toyMat(PORT_COLORS.concrete, {rough: 0.92}));
-    m.position.set((x0 + x1) / 2, -depth / 2 + 0.01, (z0 + z1) / 2);
-    m.receiveShadow = true;
-    root.add(m);
+  // v4: T-head outer wave wall (no separate western breakwater needed) + green entrance light
+  {
+    const [hx, hz] = P(235, 195);
+    const g = new THREE.Group();
+    add(g, hx, hz, 0, WATER + 6);
+    tpl('map-headlight-green', (Pp) => {
+      Pp.cyl(paint('#4fbf7d'), 1.4, 1.8, 10, 0, 5, 0, 'y', 16);
+      Pp.cyl(toyMat('#d0ffe0', {emissive: '#4fbf7d', rough: 0.3}), 1.2, 1.2, 1.4, 0, 10.7, 0, 'y', 12);
+    }, g);
   }
 
-  // ---------------------------------------------------------------- the breakwater and the lights
-  const bw = [[660, 268], [640, 245], [420, 205], [310, 170]].map((p) => P(...p));
+  // ---------------------------------------------------------------- detached offshore breakwater (east) and layby apron
+  const bw = [[580, 174], [310, 174]].map((p) => P(...p));
   tpl('map-breakwater', (Pp) => {
     const rock = toyMat('#85847e', {rough: 0.95});
     const crest = toyMat('#b3b1aa', {rough: 0.9});
@@ -151,16 +152,11 @@ export function buildPortMap() {
     }
     const [hx, hz] = bw[bw.length - 1];
     Pp.cyl(rock, 16, 19, 9, hx, WATER + 1.5, hz, 'y', 28);
+    // Sheltered layby & patrol quay apron along the inner (south) face of the detached breakwater
+    const [lx0, lz] = P(365, 178);
+    const [lx1] = P(510, 178);
+    Pp.ext(toyMat(PORT_COLORS.concrete, {rough: 0.92}), lx0, lx1, WATER, 0.2, lz, lz + 24, 0.6);
   }, root);
-  const tower = (x, z, h, band) => {
-    tpl(`map-tower|${h}|${band}`, (Pp) => {
-      Pp.cyl(paint(TOY.white), h * 0.09, h * 0.13, h, 0, h / 2, 0, 'y', 20);
-      for (let k = 0; k < 3; k++) Pp.cyl(paint(band), h * 0.115 - k * h * 0.012, h * 0.12 - k * h * 0.012, h * 0.1, 0, h * (0.2 + k * 0.28), 0, 'y', 20);
-      Pp.cyl(toyMat('#fff1c8', {emissive: '#ffcf6a', rough: 0.3}), h * 0.08, h * 0.08, h * 0.12, 0, h * 1.06, 0, 'y', 16);
-      Pp.cyl(paint(band), h * 0.1, h * 0.06, h * 0.08, 0, h * 1.16, 0, 'y', 16);
-    }, add(new THREE.Group(), x, z));
-  };
-  tower(...P(238, 139), 34, TOY.red);
   {
     const [hx, hz] = bw[bw.length - 1];
     const g = new THREE.Group();
@@ -220,8 +216,7 @@ export function buildPortMap() {
     into.add(m);
     return m;
   };
-  pad(148, 225, 206, 320, '#f3d2c4');
-  pad(200, 250, 222, 282, '#d3d1c7');
+  pad(110, 395, 228, 480, '#f3d2c4');
   pad(245, 290, 275, 385, '#d6ece4');
   pad(307, 290, 357, 385, '#d6ece4');
   pad(389, 290, 427, 385, '#d6ece4');
@@ -246,10 +241,10 @@ export function buildPortMap() {
   // road's edge line is broken across it; a give-way line marks where traffic merges; zebra crossings where people walk.
   const TOLL_N = P(0, 503)[1];
   const TOLL_S = P(0, 508)[1];
-  const tollM = pad(-400, 503, 1000, 508, HIGHWAY, 0.04, roads);
+  const tollM = pad(60, 503, 640, 508, HIGHWAY, 0.04, roads);
   {
     const uv = tollM.geometry.attributes.uv;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 400, uv.getY(i) * 3);
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 180, uv.getY(i) * 3);
   }
   tollM.material = hwyMat;
   const marks = []; // straight white strips {x, z, l, w, ry}: length l along x when ry = 0
@@ -273,18 +268,18 @@ export function buildPortMap() {
     tri(arr, a[0], a[1], c[0], c[1], d[0], d[1]);
   };
   // the toll road's centre dashes and edge lines; the north edge opens where roads join it, dashed along the slip lanes
-  for (let x = -2000; x < 4000; x += 40) marks.push({x, z: (TOLL_N + TOLL_S) / 2, l: 18, w: 1.2, ry: 0});
+  for (let x = -1610; x < 1830; x += 40) marks.push({x, z: (TOLL_N + TOLL_S) / 2, l: 18, w: 1.2, ry: 0});
   {
     const open = [[-894, -866], [1135, 1165]];
     const slips = [[-330, -94], [294, 510]];
     const cuts = [...open, ...slips].sort((a, b) => a[0] - b[0]);
-    let x0 = -4392;
+    let x0 = -1632;
     for (const [a, b] of cuts) {
       marks.push({x: (x0 + a) / 2, z: TOLL_N + 0.8, l: a - x0, w: 0.5, ry: 0});
       x0 = b;
     }
-    marks.push({x: (x0 + 4008) / 2, z: TOLL_N + 0.8, l: 4008 - x0, w: 0.5, ry: 0});
-    marks.push({x: -192, z: TOLL_S - 0.8, l: 8400, w: 0.5, ry: 0});
+    marks.push({x: (x0 + 1848) / 2, z: TOLL_N + 0.8, l: 1848 - x0, w: 0.5, ry: 0});
+    marks.push({x: 108, z: TOLL_S - 0.8, l: 3480, w: 0.5, ry: 0});
     for (const [a, b] of slips) for (let x = a + 4; x < b - 4; x += 12) marks.push({x, z: TOLL_N + 0.8, l: 6, w: 0.45, ry: 0});
   }
   /** a polyline with its corners rounded to radius r (or less where the legs are short), sampled every 2 m:
@@ -530,10 +525,9 @@ export function buildPortMap() {
   teeX(200, RW - 7, 10, -1, true); // the quarantine loop
   teeX(215, RE + 7, 12, 1);
   teeX(380, RE + 7, 12, 1, true); // the Ro-Ro loop
-  teeZ(-880, TOLL_N, 12, -1, false, 12); // the energy road off the toll road
+  teeZ(-880, TOLL_N, 12, -1, false, 12); // the energy / Dermaga T road off the toll road
   teeZ(1150, TOLL_N, 14, -1, false, 12); // the public road
-  teeX(-300, -874, 10, 1); // the shipyard branch
-  teeX(-250, 1157, 12, 1); // the cruise branch
+  teeX(-320, 1143, 12, -1); // the cruise branch off the public road
   // tapers where the slip lanes leave and rejoin the toll road
   tri(asp, -330, TOLL_N, -280, TOLL_N - 12, -280, TOLL_N);
   tri(asp, 460, TOLL_N - 12, 510, TOLL_N, 460, TOLL_N);
@@ -616,11 +610,10 @@ export function buildPortMap() {
   // the rail depot and the quarantine yard
   road([[-380, RS + 7], [-380, 470], [-490, 470], [-490, RS + 7]], 10, 'one', {r: 8});
   road([[RW - 7, 300], [-620, 300], [-620, 200], [RW - 7, 200]], 10, 'one', {r: 14});
-  // the energy zone's road and the shipyard branch; the public road and the cruise branch
-  road([[-880, TOLL_N], [-880, -380]], 12, 'two');
-  road([[-874, -300], [-720, -300], [-720, -610]], 10, 'two', {r: 24});
-  road([[1150, TOLL_N], [1150, -40]], 14, 'two');
-  road([[1157, -250], [1350, -250], [1350, -380]], 12, 'two', {r: 24});
+  // the energy / Dermaga T road and the East Bay public road (to Ro-Pax & Cruise)
+  road([[-880, TOLL_N], [-880, -1040]], 12, 'two');
+  road([[1150, TOLL_N], [1150, -490]], 14, 'two');
+  road([[1150, -320], [1072, -320]], 12, 'two');
   // pier B's junction paint: where a yard lane meets an aisle, a give-way line across the lane end (traffic coming out
   // yields to the aisle) and a yellow keep-clear box on the aisle in front of the mouth (no stopping across it, so the
   // turns over the opposite lane stay clear)
@@ -834,32 +827,38 @@ export function buildPortMap() {
     Pp.ext(paint(TOY.blue, 0.46), 313.7, 322.3, 3.4, 3.9, 485.7, 494.3, 0.15);
   }, root);
 
-  // ---------------------------------------------------------------- the energy zone: tanks, jetties, dolphins
+  // ---------------------------------------------------------------- the energy zone: SW tank farm + Dermaga T (west dolphins, east barges)
   tpl('map-energy', (Pp) => {
     const white = paint(TOY.white, 0.5);
     const bund = toyMat('#d9b8a8', {rough: 0.95});
-    // LNG full containment tanks and LPG spheres
-    for (const [px, py] of [[168, 292], [188, 300]]) {
+    // LNG full containment tanks and LPG spheres on SW mainland at T-stem root
+    for (const [px, py] of [[135, 425], [155, 425]]) {
       const [x, z] = P(px, py);
       Pp.cyl(white, 43, 43, 40, x, 20, z, 'y', 40);
       Pp.add(white, new THREE.SphereGeometry(43, 32, 10, 0, PI * 2, 0, PI / 2), x, 40, z, 0, 0, 0, 1, 0.3, 1);
     }
-    for (const [px, py] of [[160, 270], [170, 268]]) {
+    for (const [px, py] of [[135, 455], [148, 455]]) {
       const [x, z] = P(px, py);
       Pp.add(white, new THREE.SphereGeometry(9, 18, 12), x, 12, z);
       Pp.cyl(toyMat('#8a93ad', {rough: 0.6}), 0.6, 0.6, 6, x, 3, z, 'y', 8);
     }
-    // oil, product and CPO tanks in bunds
-    for (const [px, py, r] of [[165, 245, 30], [180, 250, 26], [194, 242, 26], [160, 232, 20], [176, 232, 20], [192, 230, 20]]) {
+    // oil, product and CPO tanks in bunds on SW mainland
+    for (const [px, py, r] of [[205, 415, 28], [220, 415, 24], [205, 442, 24], [220, 442, 20], [205, 465, 20]]) {
       const [x, z] = P(px, py);
       Pp.ext(bund, x - r - 6, x + r + 6, 0, 1.6, z - r - 6, z + r + 6, 0.6);
       Pp.cyl(white, r * 0.98, r, 18, x, 9, z, 'y', 32);
       Pp.cyl(toyMat('#c9cfe0', {rough: 0.6}), r * 0.9, r * 0.9, 0.6, x, 18.2, z, 'y', 32);
     }
-    // jetties: trestle, platform, breasting and mooring dolphins
+    // Pipe rack along the T-stem from SW tank farm out to T-head & jetties
+    const pipe = paint('#d6dce6', 0.45);
+    const [rx0, rz0] = P(182, 415);
+    const [, rz1] = P(182, 210);
+    for (const dx of [-4, 0, 4]) Pp.ext(pipe, rx0 + dx - 0.6, rx0 + dx + 0.6, 1.2, 2.4, rz1, rz0, 0.1);
+
+    // West side of Dermaga T: open-pile jetties + breasting & mooring dolphins (large ships stay off solid wall)
     const deck = toyMat(PORT_COLORS.concrete, {rough: 0.9});
     const dolph = toyMat('#7d8399', {rough: 0.8});
-    for (const [p0, p1, ship] of [[[150, 302], [106, 302], 'lng'], [[155, 242], [116, 241], 'oil']]) {
+    for (const [p0, p1, ship] of [[[175, 265], [140, 265], 'oil'], [[175, 325], [136, 325], 'lng']]) {
       const [x0, z0] = P(...p0);
       const [x1, z1] = P(...p1);
       Pp.ext(deck, Math.min(x0, x1), Math.max(x0, x1), -1.2, 0.2, Math.min(z0, z1) - 4, Math.max(z0, z1) + 4, 0.4);
@@ -870,38 +869,41 @@ export function buildPortMap() {
       for (const k of [-0.42, 0.42]) Pp.cyl(dolph, 4, 4, 5, x1 - 2, -1.6, z1 + k * L, 'y', 14);
     }
   }, root);
+  for (const [px, py] of [[140, 265], [136, 325]]) {
+    const [jx, jz] = P(px, py);
+    add(buildToyLoadingArm({arms: 3}).group, jx + 6, jz, PI / 2, 0.4);
+  }
+  // East side of Dermaga T (sheltered by T-head): CPO barge hose manifolds
+  add(buildToyFlexibleHoseManifold({lines: 3}).group, P(195, 275)[0] - 4, P(195, 275)[1], -PI / 2);
+  add(buildToyFlexibleHoseManifold({lines: 3}).group, P(195, 305)[0] - 4, P(195, 305)[1], -PI / 2);
 
-  // ---------------------------------------------------------------- the shipyard and the service basin
-  tpl('map-yard', (Pp) => {
-    const dock = toyMat('#6f7590', {rough: 0.8});
-    for (const py of [255, 270]) {
-      const [x0, z0] = P(204, py);
-      const [x1, z1] = P(222, py + 7);
-      Pp.ext(dock, x0, x1, -3, 0.3, z0, z1, 0.6);
-    }
-    const pont = toyMat('#c8a46a', {rough: 0.8});
-    for (const [px, py, w] of [[241, 186, 16], [243, 196, 14]]) {
-      const [x0, z0] = P(px, py);
-      Pp.ext(pont, x0, x0 + w * PX, WATER - 0.5, WATER + 0.9, z0, z0 + 10, 0.4);
-    }
-  }, root);
+  // (old v3 headland shipyard/service pontoons removed in v4; service craft now shelter under Dermaga T-head)
 
-  // ---------------------------------------------------------------- pier A: dry bulk, silos, livestock at the head
+  // ---------------------------------------------------------------- pier A (228x570 m = Pier C): west dirty coal, east clean silos & closed shed, livestock at head
+  add(buildToyStockpile({length: 210, width: 24, height: 6, material: 'coal'}).group, -482, -295, PI / 2);
+  const srA = buildToyStackerReclaimer();
+  add(srA.group, -452, -295, PI / 2);
+  const llc1 = buildToyLevelLuffingCrane({railGauge: 6});
+  const llc2 = buildToyLevelLuffingCrane({railGauge: 6});
+  add(llc1.group, -562, -245, PI / 2);
+  add(llc2.group, -562, -345, PI / 2);
+  ticks.push((t) => {
+    srA.setWheel(t * 0.8);
+    llc1.setSlew(0.35 * Math.sin(t * 0.35));
+    llc2.setSlew(-0.3 * Math.sin(t * 0.35 + 1.1));
+  });
+  add(buildToyConveyor({length: 340, height: 6.5}).group, -536, -130, PI / 2);
+  add(buildToyTransferTower({height: 18}).group, -536, -125);
+  add(buildToyPneumaticSilo({silos: 4, radius: 6.5, height: 28}).group, -386, -385, PI);
+  add(buildToyTransitShed({length: 90, width: 16, height: 10}).group, -384, -190, PI / 2);
+  add(buildToyWheelLoader().group, -462, -155, 0.4);
+  add(buildToyDumpTruck().group, -432, -140, -PI / 2);
   tpl('map-pierA', (Pp) => {
-    const coal = toyMat('#4c5266', {rough: 0.95});
-    const ore = toyMat('#b8865a', {rough: 0.95});
-    for (const [x, m] of [[-480, coal], [-438, ore]]) Pp.add(m, rb(32, 14, 360, 12), x, 6, -320);
-    const silo = paint('#e9edf8', 0.5);
-    for (const z of [-430, -400, -370, -340]) {
-      Pp.cyl(silo, 9, 9, 32, -372, 16, z, 'y', 24);
-      Pp.add(silo, new THREE.SphereGeometry(9, 16, 6, 0, PI * 2, 0, PI / 2), -372, 32, z, 0, 0, 0, 1, 0.4, 1);
-    }
-    const conv = toyMat('#9aa3bf', {rough: 0.6});
-    // the covered conveyor from the silos down the pier and across the backland to the rail depot's loadout silo
-    Pp.ext(conv, -374, -370, 6, 8, -330, 500, 0.5);
-    Pp.ext(conv, -622, -370, 6, 8, 496, 500, 0.5);
+    const pipe = paint('#cfd6e3', 0.45);
+    // Short surface pneumatic pipe from east quay edge (-346) into the silo receiving hopper
+    Pp.ext(pipe, -372, -346, 0.2, 0.65, -386, -384, 0.1);
     const pen = toyMat('#d9c3a0', {rough: 0.9});
-    Pp.ext(pen, -510, -360, 0, 3, -566, -520, 0.6);
+    Pp.ext(pen, -550, -360, 0, 3, -560, -520, 0.6);
   }, root);
 
   // ---------------------------------------------------------------- pier B: the container terminal
@@ -1236,11 +1238,6 @@ export function buildPortMap() {
       l.position.set(x, 0.055, 80.5);
       roads.add(l);
     }
-    // staff cars parked in the office lot stalls
-    const carCols = [TOY.blue, TOY.white, TOY.teal, '#2c3b6e', TOY.orange, '#8fb0f7'];
-    [-12.25, -8.75, -1.75, 1.75, 8.75, 12.25].forEach((cx, idx) => {
-      add(buildToyCar({color: carCols[idx % carCols.length]}).group, cx, 80.5, idx % 2 ? PI / 2 : -PI / 2, 0.04);
-    });
   }
   tpl('map-workshop', (Pp) => {
     // the maintenance workshop for the yard equipment: a white shed, blue roof & fascia, sign, side windows & vents
@@ -1271,7 +1268,7 @@ export function buildPortMap() {
   for (const z of [-20, -155, -290, -425, -560]) masts.push([-102, z], ...(z === -155 ? [] : [[102, z]])); // (none by the empty depot's outer row)
   for (const z of [-176, -361]) for (const x of [-68, 0, 68]) masts.push([x, z]); // in the gaps between the blocks, by the aisles
   // piers A and C: masts just inside the loop lanes (pier A: between the east lane and the silos)
-  for (const z of [-40, -200, -390]) masts.push([-392, z]);
+  for (const z of [-40, -260, -330]) masts.push([-392, z]);
   for (const z of [-40, -200, -390, -560]) masts.push([373, z], [540, z]);
   for (const [x, z] of masts) add(buildToyLightMast().group, x, z);
   // the quay edges of piers A and C: weathered yellow-black hazard edge, bollards every 15 m, fenders, safety line
@@ -1282,7 +1279,7 @@ export function buildPortMap() {
     const red = toyMat('#9c3b35', {rough: 0.7});
     const Z0 = -568;
     const Z1 = -2;
-    for (const [xe, s] of [[-522, -1], [-342, 1], [342, -1], [570, 1]]) {
+    for (const [xe, s] of [[-570, -1], [-342, 1], [342, -1], [570, 1]]) {
       const at = (d) => xe - s * d; // d metres in from the edge
       Pp.ext(cope, at(6) - 0.15, at(6) + 0.15, 0, 0.02, Z0, Z1, 0.01);
       for (let z = Z0 + 6; z < Z1; z += 15) {
@@ -1290,6 +1287,18 @@ export function buildPortMap() {
         Pp.cyl(ink, 0.65, 0.65, 0.2, at(0.8), 1.05, z, 'y', 14);
         Pp.ext(rubber, at(-0.35) - 0.35, at(-0.35) + 0.35, WATER - 0.6, -0.6, z + 5, z + 10, 0.2);
         Pp.ext(red, at(-0.35) - 0.4, at(-0.35) + 0.4, -0.85, -0.6, z + 5.2, z + 9.8, 0.02);
+      }
+    }
+    // north head quay edges (z = -570) for piers A and C: inner safety line, bollards & fenders
+    for (const cx of [-456, 456]) {
+      Pp.ext(cope, cx - 108.15, cx + 108.15, 0, 0.02, -564.15, -563.85, 0.01);
+      for (let x = cx - 100; x <= cx + 100; x += 25) {
+        Pp.cyl(ink, 0.45, 0.55, 1.0, x, 0.5, -569.2, 'y', 14);
+        Pp.cyl(ink, 0.65, 0.65, 0.2, x, 1.05, -569.2, 'y', 14);
+        if (x < cx + 100) {
+          Pp.ext(rubber, x + 9, x + 16, WATER - 0.6, -0.6, -570.7, -570.0, 0.2);
+          Pp.ext(red, x + 9.2, x + 15.8, -0.85, -0.6, -570.75, -569.95, 0.02);
+        }
       }
     }
   }, root);
@@ -1366,10 +1375,12 @@ export function buildPortMap() {
       [-148.6, -285, PI / 2, 566, matNS],
       [148.6, -285, PI / 2, 566, matNS],
       [0, -568.6, 0, 297.2, matEW],
-      [-520.6, -285, PI / 2, 566, matNS],
+      [-568.6, -285, PI / 2, 566, matNS],
       [-343.4, -285, PI / 2, 566, matNS],
+      [-456, -568.6, 0, 225.2, matEW],
       [343.4, -285, PI / 2, 566, matNS],
       [568.6, -285, PI / 2, 566, matNS],
+      [456, -568.6, 0, 225.2, matEW],
     ]) {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.85).rotateX(-PI / 2), mat);
       m.position.set(x, 0.045, z);
@@ -1530,14 +1541,15 @@ export function buildPortMap() {
     }
   }
 
-  // ---------------------------------------------------------------- pier C: warehouses and open storage
+  // ---------------------------------------------------------------- pier C: warehouses, HMC and open storage
+  add(buildToyTransitShed({length: 120, width: 46, height: 12}).group, 455, -470, PI / 2);
+  add(buildToyTransitShed({length: 120, width: 46, height: 12}).group, 455, -310, PI / 2);
+  add(buildToyHMC().group, 349, -470, PI);
+  add(buildToyHMC().group, 349, -290, PI);
+  add(buildToyHMC().group, 562, -320, 0);
+  add(buildToyMafiTrailer().group, 425, -225, PI / 2);
+  add(buildToySPMT().group, 465, -225, PI / 2);
   tpl('map-pierC', (Pp) => {
-    const wall = paint('#dcdad2', 0.58);
-    const roof = paint('#2f486d', 0.54);
-    for (const [z0, z1] of [[-530, -410], [-370, -250]]) {
-      Pp.ext(wall, 380, 530, 0, 12, z0, z1, 0.8);
-      Pp.ext(roof, 378, 532, 12, 14, z0 - 2, z1 + 2, 0.6);
-    }
     const steel = toyMat('#7a8086', {rough: 0.62, metal: 0.25});
     for (let z = -200; z < -40; z += 24) Pp.ext(steel, 400, 510, 0, 2, z, z + 12, 0.3);
   }, root);
@@ -1557,7 +1569,7 @@ export function buildPortMap() {
     const R = 50;
     const H = 7;
     Pp.ext(rail, mx - 1, mx + 1, 0.4, 0.9, z0 + 90, B0 - R, 0.05);
-    Pp.ext(rail, mx - 1, mx + 1, 0.4, 0.9, B1 + R, 1600, 0.05);
+    Pp.ext(rail, mx - 1, mx + 1, 0.4, 0.9, B1 + R, 1045, 0.05);
     Pp.ext(deck, mx - 5, mx + 5, H - 1.2, H, B0, B1, 0.3);
     Pp.ext(rail, mx - 1, mx + 1, H, H + 0.5, B0, B1, 0.05);
     for (const z of [tz - 22, tz + 22]) Pp.ext(deck, mx - 4, mx + 4, 0, H - 1.2, z - 1.5, z + 1.5, 0.3);
@@ -1568,7 +1580,7 @@ export function buildPortMap() {
       Pp.add(rail, rb(2, 0.5, Lr, 0.05), mx, H / 2 + 0.25, zc, rx);
     }
     const silo = paint('#e9edf8', 0.5);
-    Pp.cyl(silo, 10, 10, 28, x0 + 40, 14, z0 + 12, 'y', 20);
+    Pp.cyl(silo, 10, 10, 28, x0 - 16, 14, z0 + 48, 'y', 20);
     const rmg = paint(TOY.blue, 0.46);
     for (const s of [-1, 1]) Pp.ext(rmg, (x0 + x1) / 2 + s * 4 - 1.5, (x0 + x1) / 2 + s * 4 + 1.5, 0, 22, z0 + 14, z0 + 60, 0.4);
     Pp.ext(rmg, (x0 + x1) / 2 - 6, (x0 + x1) / 2 + 6, 20, 24, z0 + 12, z0 + 62, 0.5);
@@ -1640,28 +1652,39 @@ export function buildPortMap() {
   }
   for (const z of [-480, -300, -120]) moor(S.buildToyCargoShip(), 330, z, PI / 2, 1);
   for (const z of [-420, -220]) moor(S.buildToyCargoShip(), 582, z, -PI / 2, 1);
-  moor(S.buildToyBulkCarrier(), -540, -300, PI / 2, 3);
-  moor(S.buildToyLNGCarrier(), ...P(99.5, 301.5), PI / 2, 1.5);
-  moor(S.buildToyOilTanker(), ...P(109.5, 241), PI / 2, 0.4);
+  moor(S.buildToyBulkCarrier(), -320, -340, -PI / 2, 3);
+  moor(S.buildToyCoalBarge({name: 'KALBAR 301'}), -588, -300, PI / 2, 1.2);
+  add(buildToyExcavator().group, -588, -300, 0.5, WATER + 3.2);
+  moor(S.buildToyTugBarge({name: 'TB KIJING 01'}), -588, -372, PI / 2, 0);
+  moor(S.buildToyCPOBarge({name: 'CPO 4501'}), -806, -660, PI / 2, 1.0);
+  moor(S.buildToyCPOBarge({name: 'CPO 4502'}), -806, -480, PI / 2, 1.0);
+  moor(S.buildToyLNGCarrier(), ...P(129, 325), PI / 2, 1.5);
+  moor(S.buildToyOilTanker(), ...P(133, 265), PI / 2, 0.4);
   moor(S.buildToyRoRo(), 747, -18, 0, 1);
-  moor(S.buildToyFerry(), 936, -428, PI, 0.5);
-  moor(S.buildToyPassengerShip(), 1314, -600, 0, 0.4);
-  moor(S.buildToyTugboat({name: 'NB TUG 3'}), ...P(250, 205), 0.4, 0);
-  moor(S.buildToyTugboat({name: 'NB TUG 5'}), ...P(300, 192), -0.6, 0);
-  moor(S.buildToyPilotBoat(), ...P(330, 100), 0.9, 0);
+  // Cruise sideways near Ro-Ro facing KP-2; Ro-Pax & Linkspan on straight north quay
+  moor(S.buildToyPassengerShip(), 984, -320, PI / 2, 0.4);
+  add(buildToyPBB().group, 1012, -320, PI);
+  add(buildToyTransitShed({length: 84, width: 34, height: 10}).group, 1040, -320, PI / 2);
+  moor(S.buildToyFerry(), 1190, -542, -PI / 2, 0.5);
+  add(buildToyLinkspan().group, 1190, -510, -PI / 2);
+  moor(S.buildToyLivestockCarrier(), -456, -602, 0, 1.0);
+  // Detached breakwater inner layby & patrol/service craft
+  moor(S.buildToyCargoShip({name: 'LAYBY TRADER'}), ...P(415, 187), 0, 1);
+  moor(S.buildToyTugboat({name: 'FIRE TUG 01'}), ...P(475, 186), 0, 0);
+  moor(S.buildToyTugboat({name: 'NB TUG 3'}), ...P(218, 226), 0, 0);
+  moor(S.buildToyTugboat({name: 'NB TUG 5'}), ...P(245, 226), 0, 0);
+  moor(S.buildToyPilotBoat(), ...P(272, 226), 0, 0);
   moor(S.buildToyShip({name: 'KESTREL CROWN'}), 900, -1700, 0.6, 1.6, load);
   moor(S.buildToyCargoShip({name: 'NORTHBAY SPIRIT'}), 1450, -1900, 0.3, 1);
   moor(S.buildToyBulkCarrier({name: 'AURORA BULKER'}), 1250, -1480, 0.5, 4);
   moor(S.buildToyOilTanker({name: 'KESTREL TIDE'}), -1400, -1850, 0.2, 0.4);
-  moor(S.buildToyGearedContainerShip(), 550, -1950, 0.4, 1.3, load);
 
   // ---------------------------------------------------------------- labels
   const L = (t, px, py, y, s) => label(t, ...P(px, py), y, s);
-  L('Zona energi · LNG · minyak · CPO', 177, 272, 120, 1.3);
-  L('Galangan + dok', 212, 266, 50, 0.8);
-  L('Mercusuar · pandu · VTS', 238, 139, 90, 0.9);
-  L('Kolam layanan · tug · pilot', 250, 200, 40, 0.8);
-  L('Jari A · curah · silo · ternak', 260, 330, 80, 1);
+  L('Tank Farm · LNG · minyak · CPO', 165, 435, 110, 1.2);
+  L('Dermaga T · dolphin barat · CPO timur', 185, 220, 90, 1.0);
+  L('Layby · Patroli & Fire-Tug', 440, 174, 55, 0.85);
+  L('Jari A (228 m) · batubara barat · silo timur', 256, 330, 80, 1);
   L('Jari B · peti kemas', 332, 330, 90, 1.1);
   L('Jari C · multipurpose', 408, 330, 80, 1);
   L('Ro-Ro · parkir mobil', 466, 425, 50, 0.9);
@@ -1677,8 +1700,8 @@ export function buildPortMap() {
   label('Gerbang keluar · X-ray', 300, 560, 40, 0.8);
   label('Gerbang energi', -880, 250, 40, 0.8);
   L('Depo kereta', 264, 480, 50, 0.8);
-  L('Terminal feri', 520, 340, 50, 0.8);
-  L('Terminal cruise', 557, 307, 60, 0.8);
+  L('Terminal cruise', 518, 330, 60, 0.8);
+  L('Terminal Ro-Pax', 560, 295, 50, 0.8);
   L('Pinisi · pelabuhan ikan', 620, 296, 50, 0.8);
   L('Marina', 589, 256, 30, 0.7);
   L('Kota', 600, 400, 90, 1);
@@ -1695,14 +1718,14 @@ export function buildPortMap() {
   L('Transshipment tongkang', 79, 381, 40, 0.8);
 
   const spots = [
-    {name: 'Overview', x: 0, z: -700, d: 4400},
+    {name: 'Overview', x: 0, z: -400, d: 3300},
     {name: 'Pintu masuk + alur', x: P(285, 130)[0], z: P(285, 130)[1], d: 1000},
-    {name: 'Zona energi', x: P(160, 270)[0], z: P(160, 270)[1], d: 1100},
-    {name: 'Jari A · curah', x: -430, z: -300, d: 750},
+    {name: 'Zona energi', x: -920, z: -550, d: 1300},
+    {name: 'Jari A · curah', x: -456, z: -300, d: 800},
     {name: 'Jari B · peti kemas', x: 0, z: -300, d: 850},
     {name: 'Jari C · multipurpose', x: 460, z: -300, d: 750},
-    {name: 'Ro-Ro + feri', x: 860, z: -250, d: 850},
-    {name: 'Teluk kota · cruise', x: 1450, z: -480, d: 950},
+    {name: 'Ro-Ro + feri', x: 1020, z: -320, d: 950},
+    {name: 'Teluk kota · cruise', x: 1060, z: -340, d: 780},
     {name: 'Backland + depo kereta', x: -100, z: 480, d: 1100},
     {name: 'Anchorage', x: 900, z: -1750, d: 1700},
   ];

@@ -2,8 +2,8 @@
 //
 //   buildToyReeferRack({bays}) -> {group}
 import * as THREE from 'three';
-import {toyMat} from '../../airport-shared/style.js';
-import {tpl, mats} from '../../airport-shared/gse.js';
+import {toyMat} from '../kit/style.js';
+import {tpl, mats} from '../kit/parts.js';
 
 /** a two-level steel gantry along x with walkways and ladders, plug panels with cables down to each reefer box */
 export function buildToyReeferRack({bays = 5, pitch = 17} = {}) {

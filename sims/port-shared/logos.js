@@ -7,7 +7,7 @@
 //   logoPlate(P, key, h, x, y, z, ry)   a flat print of the logo, h high (the artwork's own height), facing +z turned ry
 //   logoAspect(key)               -> width / height of the artwork
 import * as THREE from 'three';
-import {decalMat} from '../airport-shared/gse.js';
+import {decalMat} from './kit/parts.js';
 import white from '../../docs/Logo-Koneksea-Putih.webp';
 import blue from '../../docs/Logo-Koneksea-Biru.webp';
 

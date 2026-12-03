@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {TOY, toyMat} from '../../airport-shared/style.js';
-import {tpl, mats} from '../../airport-shared/gse.js';
+import {TOY, toyMat} from '../kit/style.js';
+import {tpl, mats} from '../kit/parts.js';
 import {BOX} from '../props.js';
 import {hullForm, hullKey} from './hull.js';
 import {addHull, bollard, fairlead, hullText, hullLogo, sternText} from './fittings.js';
@@ -114,7 +114,7 @@ export function buildToyShip({name = 'AURORA MERIDIAN', port = 'NORTHBAY', hull 
     {winch: V3(aftBx, aftBy + 0.42, aftBz), bitt: V3(sxSp, deck + 0.4, szSp), baseY: deck + 0.23, dx: 0.27, rp: 0.198, tube: 0.055, chockX: sxSp, chockY: deck + 0.29, turnsBitt: 2, turnsQuay: 2},
     {winch: V3(wx, deck + 0.63, wz + 0.63), bitt: V3(aftBx, aftBy + 0.42, aftBz), baseY: aftBy + 0.23, dx: 0.27, rp: 0.198, tube: 0.055, chockX: wx, chockY: H.deckY(wx) + 0.29, turnsBitt: 3, turnsQuay: 4},
   ];
-  return {group, deckY: deck, hatchY: hatch, bays, rows, bitts: fullBitts, mooring, draft, length: L, beam: B, hull: H};
+  return {group, deckY: deck, hatchY: hatch, bays, rows, bitts: fullBitts, mooring, draft, length: L, beam: B, freeboard: deck, cls: 'panamax', hull: H};
 }
 
 /** a full deck load for the container ship on the bench: stacks per bay, lower toward the bow, a mix of lines.

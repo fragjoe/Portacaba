@@ -24,4 +24,3 @@ export * from './infra/gc-clean-bulk.js';
 export * from './infra/mobile-harbor-crane.js';
 export * from './infra/mhc-attachments.js';
 export * from './infra/passenger-berth.js';
-export * from './infra/grab-ship-unloader.js';

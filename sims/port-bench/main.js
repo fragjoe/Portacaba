@@ -21,6 +21,12 @@ const lerp = (a, b, k) => a + (b - a) * k;
 const SPOTS = [
   {cat: 'Views', name: 'Overview', x: 0, y: 2, z: 0, d: 420},
   {cat: 'Quay & Gantry Cranes', name: 'Ship-to-Shore (STS) Quay Crane', x: -10, y: 25, z: -50, d: 210},
+  {cat: 'Quay & Gantry Cranes', name: 'Quay Crane Lineup (GSU & STS)', x: 520, y: 26, z: -55, d: 340},
+  {cat: 'Quay & Gantry Cranes', name: 'Panamax STS Crane (13-15 rows)', x: 550, y: 20, z: -50, d: 135},
+  {cat: 'Quay & Gantry Cranes', name: 'Low-Profile STS (Shuttle Boom)', x: 595, y: 22, z: -50, d: 145},
+  {cat: 'Quay & Gantry Cranes', name: 'Megamax STS Crane (24+ rows)', x: 645, y: 40, z: -60, d: 230},
+  {cat: 'Quay & Gantry Cranes', name: 'Grab Ship Unloader (Rope-Trolley)', x: 385, y: 20, z: -50, d: 135},
+  {cat: 'Quay & Gantry Cranes', name: 'Grab Ship Unloader (Machinery-Trolley)', x: 445, y: 22, z: -50, d: 150},
   {cat: 'Quay & Gantry Cranes', name: 'Level-Luffing Crane + Hopper', x: -72, y: 12, z: -48, d: 78},
   {cat: 'Quay & Gantry Cranes', name: 'Bucket-Wheel Stacker-Reclaimer', x: -165, y: 10, z: 4, d: 95},
   {cat: 'Quay & Gantry Cranes', name: 'Mobile Harbour Crane (HMC)', x: 295, y: 18, z: -68, d: 130},
@@ -202,6 +208,43 @@ runSim({duration: 10, fps: 60, theme: 'light', hud: {enabled: false, title: 'b',
     const bay = hmcCradle.bays.get(kind);
     addGroundLabel(label, 326 + 3.8, -68 + bay.localPos.z);
   }
+  const gsuRope = I.buildToyGSU({type: 'ropeTrolley', number: '01'});
+  add(gsuRope.group, 385, -50);
+  addGroundLabel('GSU ROPE-TROLLEY', 385, -34, {h: 1.4, ry: 0});
+  add(PR.buildToyPerson({cls: 'real'}).group, 396.5, -36, 0);
+  const gsuMach = I.buildToyGSU({type: 'machineryTrolley', number: '02'});
+  add(gsuMach.group, 445, -50);
+  addGroundLabel('GSU MACHINERY-TROLLEY', 445, -34, {h: 1.4, ry: 0});
+  add(PR.buildToyPerson({cls: 'real'}).group, 457.5, -34, 0);
+  const qcLineup = I.buildToyQuayCrane({number: '01', railGauge: 30.48});
+  add(qcLineup.group, 505, -50);
+  addGroundLabel('STS QUAY CRANE (30.48m)', 505, -29, {h: 1.4, ry: 0});
+  add(PR.buildToyPerson({cls: 'terminal'}).group, 518, -32, 0);
+  const qcPanamax = I.buildToyPanamaxSTS({number: 'P1'});
+  add(qcPanamax.group, 550, -50);
+  addGroundLabel('PANAMAX STS', 550, -34, {h: 1.4, ry: 0});
+  add(PR.buildToyPerson({cls: 'terminal'}).group, 563, -36, 0);
+  const qcLowProf = I.buildToyLowProfileSTS({number: 'L1'});
+  add(qcLowProf.group, 595, -50);
+  addGroundLabel('LOW-PROFILE STS', 595, -34, {h: 1.4, ry: 0});
+  add(PR.buildToyPerson({cls: 'terminal'}).group, 608, -36, 0);
+  const qcMegamax = I.buildToyMegamaxSTS({number: 'M1'});
+  add(qcMegamax.group, 645, -50);
+  addGroundLabel('MEGAMAX STS (72m)', 645, -29, {h: 1.4, ry: 0});
+  add(PR.buildToyPerson({cls: 'terminal'}).group, 659, -32, 0);
+  // Trucks passing underneath GSU hoppers & STS portal to verify live clearance
+  const gsuDump1 = V.buildToyDumpTruck();
+  add(gsuDump1.group, 385, -51.5);
+  const gsuDump2 = V.buildToyDumpTruck();
+  add(gsuDump2.group, 445, -52.0);
+  const stsRig = new THREE.Group();
+  const stsTractor = V.buildToyTerminalTractor();
+  const stsChassis = V.buildToyTerminalChassis();
+  stsChassis.group.position.x = -11.5;
+  const stsBox = PR.buildToyContainer({color: TOY.blue, id: 'KSTU 402190 1', logo: 'white'});
+  stsBox.group.position.set(-11.5, stsChassis.deckY, 0);
+  stsRig.add(stsTractor.group, stsChassis.group, stsBox.group);
+  add(stsRig, 505, -50);
   add(I.buildToyPneumaticSilo().group, -165, 54);
   add(I.buildToyTransitShed().group, 195, -68);
   add(V.buildToyMafiTrailer().group, 102, -18);
@@ -416,6 +459,72 @@ runSim({duration: 10, fps: 60, theme: 'light', hud: {enabled: false, title: 'b',
       const travelPhase = outT < 0.25;
       hmc.setSteer(travelPhase ? 'crab' : 'straight', travelPhase ? Math.sin(t * 1.4) * 0.55 : 0);
       if (travelPhase) hmc.roll(Math.sin(t * 1.4) * 0.04);
+      // Realistic 10s GSU unloading + boom stow cycle & truck clearance demo
+      const gsuT = t % 10.0;
+      const driveGSU = (gsu, holdZ, hopZ, rimY, girdY) => {
+        if (gsuT < 2.0) {
+          // Lower into ship hold & close grab
+          const k = gsuT / 2.0;
+          gsu.setBoom(0);
+          gsu.setTrolley(holdZ);
+          gsu.setHoist(lerp(14, 3.5, clamp(k * 1.4, 0, 1)));
+          gsu.setGrab(clamp(1 - (k - 0.55) * 2.4, 0, 1));
+        } else if (gsuT < 4.5) {
+          // Hoist & travel trolley to hopper
+          const k = (gsuT - 2.0) / 2.5;
+          gsu.setBoom(0);
+          gsu.setHoist(lerp(3.5, rimY + 3.2, clamp(k * 1.6, 0, 1)));
+          gsu.setTrolley(lerp(holdZ, hopZ, clamp((k - 0.2) * 1.25, 0, 1)));
+          gsu.setGrab(0);
+        } else if (gsuT < 6.0) {
+          // Dump into hopper
+          const k = (gsuT - 4.5) / 1.5;
+          gsu.setBoom(0);
+          gsu.setTrolley(hopZ);
+          gsu.setHoist(rimY + 3.2);
+          gsu.setGrab(Math.sin(k * Math.PI));
+        } else if (gsuT < 7.8) {
+          // Return trolley to hold
+          const k = (gsuT - 6.0) / 1.8;
+          gsu.setBoom(0);
+          gsu.setTrolley(lerp(hopZ, holdZ, k));
+          gsu.setHoist(lerp(rimY + 3.2, 14, k));
+          gsu.setGrab(0.4);
+        } else {
+          // Park grab high at hopper & stow boom cleanly
+          const k = (gsuT - 7.8) / 2.2;
+          gsu.setTrolley(hopZ);
+          gsu.setHoist(girdY - 5.0);
+          gsu.setGrab(0.1);
+          gsu.setBoom(Math.sin(k * Math.PI) * 0.85);
+        }
+      };
+      driveGSU(gsuRope, -38, -1.5, 15.2, 24.0);
+      gsuRope.setCab(-14 + Math.sin(t * 0.7) * 5);
+      driveGSU(gsuMach, -44, -2.0, 16.8, 26.5);
+      const boomStow = gsuT >= 7.8 ? Math.sin(((gsuT - 7.8) / 2.2) * Math.PI) * 0.85 : 0;
+      const spMode = [20, 40, 45][Math.floor(t / 2.0) % 3];
+      const spFlip = 0.5 + 0.5 * Math.sin(t * 1.4);
+      const spLand = (t % 4.0) > 1.2 && (t % 4.0) < 3.0;
+      const spLock = (t % 4.0) > 1.6 && (t % 4.0) < 2.6;
+      for (const crane of [qc, qcLineup, qcPanamax, qcLowProf, qcMegamax]) {
+        crane.setBoom(boomStow);
+        crane.setTrolley(boomStow > 0.03 ? -4 : (crane === qcMegamax ? -46 : -28) + Math.sin(t * 0.8) * 16);
+        crane.setHoist(boomStow > 0.03 ? 17 : (crane === qcMegamax ? 22 : 10) + Math.cos(t * 1.05) * 7.0);
+        crane.setSpreaderMode(spMode);
+        crane.setFlippers(spFlip);
+        crane.setTwistlock({landed: spLand, locked: spLock});
+      }
+      // Trucks driving under GSU hoppers & STS portal
+      const dumpDx = Math.sin(t * 0.65) * 10;
+      gsuDump1.group.position.x = 385 + dumpDx;
+      gsuDump1.roll(dumpDx * 0.02);
+      gsuDump2.group.position.x = 445 - dumpDx;
+      gsuDump2.roll(-dumpDx * 0.02);
+      const stsDx = Math.sin(t * 0.55) * 12;
+      stsRig.position.x = 505 + stsDx;
+      stsTractor.roll(stsDx * 0.02);
+      stsChassis.roll(stsDx * 0.02);
       if (capture) cam = home();
       else for (const k of ['x', 'y', 'z', 'az', 'el', 'd']) cam[k] = lerp(cam[k], goal[k], 0.14);
       st.frame({tx: cam.x, ty: cam.y, tz: cam.z, az: cam.az * D2R, el: cam.el * D2R, d: cam.d, fov: cfg.cam.fov});

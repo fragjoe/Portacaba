@@ -18,7 +18,7 @@ import * as THREE from 'three';
 import {TOY, toyMat} from '../kit/style.js';
 import {tpl, rb, canvasTex, buildToyForklift} from '../kit/parts.js';
 import {buildToyCargoTerminal} from '../../airport-shared/airside.js';
-import {WATER, PORT_COLORS, buildToyWater, buildToyQuayCrane, buildToyGate, buildToyOffice, buildToyLightMast, buildToyReeferRack, buildToyMooringLine, buildToyQuayWrap, buildToyBittWrap, buildToyGangway, buildToyPortTrees, buildToyIndustrialFence, buildToyLevelLuffingCrane, buildToyConveyor, buildToyTransferTower, buildToyStockpile, buildToyStackerReclaimer, buildToyLoadingArm, buildToyFlexibleHoseManifold, buildToyPneumaticSilo, buildToyHMC, buildToyTransitShed, buildToyLinkspan, buildToyPBB} from '../infra.js';
+import {WATER, PORT_COLORS, buildToyWater, buildToyQuayCrane, buildToyPanamaxSTS, buildToyMegamaxSTS, buildToyLowProfileSTS, buildToyGate, buildToyOffice, buildToyLightMast, buildToyReeferRack, buildToyMooringLine, buildToyQuayWrap, buildToyBittWrap, buildToyGangway, buildToyPortTrees, buildToyIndustrialFence, buildToyLevelLuffingCrane, buildToyConveyor, buildToyTransferTower, buildToyStockpile, buildToyStackerReclaimer, buildToyLoadingArm, buildToyFlexibleHoseManifold, buildToyPneumaticSilo, buildToyHMC, buildToyTransitShed, buildToyLinkspan, buildToyPBB} from '../infra.js';
 import {buildToyStraddleCarrier, buildToyRTG, buildToyTerminalTractor, buildToyTerminalChassis, buildToyEmptyHandler, buildToyReachStacker, buildToyPrimeMover, buildToyRedCabTractor, buildToySkeletalTrailer, buildToyExcavator, buildToyWheelLoader, buildToyDumpTruck, buildToyMafiTrailer, buildToySPMT} from '../vehicles.js';
 import {BOX, CONTAINER_COLORS as CC, buildContainerField} from '../props.js';
 import {LOGOS} from '../logos.js';
@@ -1086,40 +1086,66 @@ export function buildPortMap() {
       pierB.straddles.push({sc, x, z, ry, lift, box});
     };
     let n = 1;
-    for (const side of [-1, 1]) for (const zc of PB.berths) for (const bay of PB.craneBays) {
-      const qc = buildToyQuayCrane({number: String(n).padStart(2, '0'), lift: 12});
-      const k = n % 4;
-      qc.setTrolley([-30, -40, -18, 4][k]);
-      qc.setHoist([28, 24, 26, 8][k]);
-      const x = side * PB.qcX;
-      const z = zc - bay;
-      const ry = side < 0 ? PI / 2 : -PI / 2;
-      add(qc.group, x, z, ry);
-      pierB.cranes.push({qc, number: n, x, z, ry, side: side < 0 ? 'W' : 'E', berth: zc, bay});
-      const hz = side < 0 ? -1 : 1;
-      // the landing spot: where this crane sets a box down and the next mover takes it (the working lane under the
-      // trolley, at the crane's centre). The north berth's cranes land on the ground for the straddle carriers (crane
-      // and carrier never wait for each other); the south berth's land on a tractor's chassis
-      const crane = pierB.cranes[pierB.cranes.length - 1];
-      const lx = side * PB.qcLane;
-      const dir = side < 0 ? PI / 2 : -PI / 2;
-      if (zc === PB.sc.berth) {
-        crane.landing = {x: lx, z, y: 0, ry: PI / 2, mode: 'ground', box: null};
-        crane.stop = {x: lx, z, ry: dir, who: 'sc'}; // a straddle carrier straddling the landing
-        if (k === 3) {
-          // the box just set down, the spreader still on it; a carrier coming up behind, spreader high, to straddle it
-          qc.setHoist(BOX.H);
-          crane.landing.box = list.length;
-          list.push({x: lx, y: 0, z, len: BOX.L40, ry: PI / 2, color: pick()});
-          straddle(lx, z - hz * 16, dir, 11.5);
-        } else if (k === 2) straddle(lx, z + hz * 18, dir, 5.6, pick()); // one driving off with the box it picked up
-        else straddle(lx, z - hz * 18, dir, 11.5); // one waiting its turn behind the crane
-      } else {
-        crane.landing = {x: lx, z, y: 1.5, ry: PI / 2, mode: 'chassis', box: null};
-        crane.stop = {x: lx, z: z + hz * 9.8, ry: dir, who: 'tractor'}; // a tractor whose chassis puts the box under it
-        truck(lx, z + hz * (k === 3 ? 9.8 : 24), dir, k === 2 || k === 3 ? pick() : null);
+    for (const side of [-1, 1]) for (const zc of PB.berths) {
+      const isMegamaxBerth = side < 0 && zc === PB.sc.berth;
+      const bays = isMegamaxBerth ? [104.5, 68.5, 32.5, -3.5, -39.5] : PB.craneBays;
+      for (const bay of bays) {
+        const num = String(n).padStart(2, '0');
+        // 4 distinct STS classes across Pier B's 20 m quay rails (x +-126..+-146); Megamax berth has 5 parked cranes (no ship)
+        const qc = isMegamaxBerth
+          ? buildToyMegamaxSTS({number: `M${num}`, railGauge: 20})
+          : side > 0 && zc === PB.sc.berth
+            ? buildToyLowProfileSTS({number: `L${num}`, lift: 12, railGauge: 20})
+            : side < 0
+              ? buildToyPanamaxSTS({number: `P${num}`, lift: 12, railGauge: 20})
+              : buildToyQuayCrane({number: num, lift: 12});
+        const k = n % 4;
+        if (isMegamaxBerth) {
+          qc.setBoom(0.88);
+          qc.setTrolley(-4);
+          qc.setHoist(24);
+        } else {
+          qc.setTrolley([-30, -40, -18, 4][k]);
+          qc.setHoist([28, 24, 26, 8][k]);
+        }
+        const x = side * PB.qcX;
+        const z = zc - bay;
+        const ry = side < 0 ? PI / 2 : -PI / 2;
+        add(qc.group, x, z, ry);
+        pierB.cranes.push({qc, number: n, x, z, ry, side: side < 0 ? 'W' : 'E', berth: zc, bay});
+        const hz = side < 0 ? -1 : 1;
+        const crane = pierB.cranes[pierB.cranes.length - 1];
+        const lx = side * PB.qcLane;
+        const dir = side < 0 ? PI / 2 : -PI / 2;
+        if (isMegamaxBerth) {
+          crane.landing = {x: lx, z, y: 0, ry: PI / 2, mode: 'ground', box: null};
+          crane.stop = {x: lx, z, ry: dir, who: 'sc'};
+        } else if (zc === PB.sc.berth) {
+          crane.landing = {x: lx, z, y: 0, ry: PI / 2, mode: 'ground', box: null};
+          crane.stop = {x: lx, z, ry: dir, who: 'sc'};
+          if (k === 3) {
+            qc.setHoist(BOX.H);
+            crane.landing.box = list.length;
+            list.push({x: lx, y: 0, z, len: BOX.L40, ry: PI / 2, color: pick()});
+            straddle(lx, z - hz * 16, dir, 11.5);
+          } else if (k === 2) straddle(lx, z + hz * 18, dir, 5.6, pick());
+          else straddle(lx, z - hz * 18, dir, 11.5);
+        } else {
+          crane.landing = {x: lx, z, y: 1.5, ry: PI / 2, mode: 'chassis', box: null};
+          crane.stop = {x: lx, z: z + hz * 9.8, ry: dir, who: 'tractor'};
+          truck(lx, z + hz * (k === 3 ? 9.8 : 24), dir, k === 2 || k === 3 ? pick() : null);
+        }
+        n++;
       }
-      n++;
+    }
+    // 3 extra parked Post-Panamax STS cranes at the unused south-east corner (z = -96, -60, -24)
+    for (const zp of [-96, -60, -24]) {
+      const qc = buildToyQuayCrane({number: String(n++).padStart(2, '0'), lift: 12});
+      qc.setBoom(0.88);
+      qc.setTrolley(-4);
+      qc.setHoist(24);
+      add(qc.group, PB.qcX, zp, -PI / 2);
+      pierB.cranes.push({qc, number: n - 1, x: PB.qcX, z: zp, ry: -PI / 2, side: 'E', berth: -150, bay: -150 - zp});
     }
     // straddle carriers in their block: one in a row, lifting a box over the 2-high stacks; one on the head lane with a
     // box, heading for the rows
@@ -1195,7 +1221,9 @@ export function buildPortMap() {
         for (let k = 0; k < n; k++) {
           const a = k / n;
           const b = (k + 1) / n;
-          add(buildToyIndustrialFence({length: len / n}).group, x0 + (x1 - x0) * (a + b) / 2, z0 + (z1 - z0) * (a + b) / 2, Math.atan2(-(z1 - z0), x1 - x0));
+          const fg = buildToyIndustrialFence({length: len / n}).group;
+          fg.traverse((o) => { if (o.isMesh) o.castShadow = false; });
+          add(fg, x0 + (x1 - x0) * (a + b) / 2, z0 + (z1 - z0) * (a + b) / 2, Math.atan2(-(z1 - z0), x1 - x0));
         }
       }
     };
@@ -1602,6 +1630,7 @@ export function buildPortMap() {
   // pier B's container ships: their deck loads as slots ({id, bay, row, x, z (ship-local), tiers}), the cranes linked to
   // their ship, four mooring lines each from the bitts on the quay side to the bollards (head and stern lines)
   for (const side of [-1, 1]) for (const zc of PB.berths) {
+    if (side < 0 && zc === PB.sc.berth) continue; // West-North berth cleared for 5 parked Megamax STS cranes
     const o = moor(S.buildToyShip(), side * PB.shipX, zc, PI / 2, 1.6);
     const loadList = S.shipLoad(o);
     const sl = new Map();

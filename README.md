@@ -1,107 +1,86 @@
-<h1 align="center">simulator</h1>
+<h1 align="center">Portacaba</h1>
 
-<p align="center"><b>Any industry as a live simulator you can watch run itself.</b><br>
-A Claude Code skill. Every model, every machine and every frame is code.</p>
-
-<p align="center"><img src="docs/hero.gif" alt="Four simulators: an airport, a car plant, a construction site and a warehouse network" width="100%"></p>
+<p align="center"><b>Procedural 3D Multi-Terminal Port &amp; Industry Simulators in Three.js.</b><br>
+Every vessel, crane, vehicle, terminal, and frame is procedural code — no runtime 3D asset files.</p>
 
 <p align="center">
-<b>4 systems inside</b> &nbsp;·&nbsp; <b>64 models built by subagents</b> &nbsp;·&nbsp; <b>13,700 lines</b> &nbsp;·&nbsp; <b>no 3D files, no downloads</b>
+<b>Portline (Multi-Terminal Port)</b> &nbsp;·&nbsp; <b>4 Upstream Systems</b> &nbsp;·&nbsp; <b>100% Procedural Three.js</b> &nbsp;·&nbsp; <b>Single-HTML Offline Builds</b>
 </p>
 
 ---
 
-## What it makes
+## Overview
 
-You name a system. Claude builds the whole operation as one offline HTML page: a toy-scale isometric world where every
-vehicle works on one clock, one item followed from the first second to the last, a product app over the map, one
-camera that pans and zooms like a person with a mouse. Then it checks that nothing drives through anything and
-records the page frame by frame into a 60 fps film with a sound on every action.
+**Portacaba** extends the procedural `simulator` framework with **Portline** — a realistic-toy 3D multi-terminal port simulator covering container terminals, liquid &amp; LNG jetties, dry bulk &amp; general cargo berths, passenger/Ro-Ro terminals, and harbour craft, alongside the four original systems (`Rampline`, `Plantline`, `Buildline`, and `Stockline`).
 
-<table>
-<tr>
-<td width="50%"><img src="docs/airport.gif" alt="Rampline: a tug tows a container to the cargo terminal"><br><b>Rampline</b> · an airport<br><sub>A container leaves the hold on a high loader, rides a tug train to Cargo C and goes in on a forklift. Pushback, catering, a taxi out.</sub></td>
-<td width="50%"><img src="docs/plant.gif" alt="Plantline: robots weld a car body in cell C4"><br><b>Plantline</b> · a car plant<br><sub>Four robots weld a body in cell C4. It rides to the paint booth, gets its wheels, seats and glass, passes the rolling road and drives onto a carrier.</sub></td>
-</tr>
-<tr>
-<td width="50%"><img src="docs/site.gif" alt="Buildline: a mixer truck pours the foundation slab"><br><b>Buildline</b> · a construction site<br><sub>The pit digs itself, a dozer levels the floor, the rebar rolls out, a mixer from the batching plant backs down the ramp and the slab spreads from its chute.</sub></td>
-<td width="50%"><img src="docs/warehouse.gif" alt="Stockline: a box truck docks and a forklift unloads it"><br><b>Stockline</b> · a warehouse network<br><sub>A truck loads at Harbor Hub, drives to the cross-dock, reverses into In 3 and a forklift unloads it. The site switcher jumps to the cold store.</sub></td>
-</tr>
-</table>
+### Portline (`sims/port-*`)
 
-## The 5 rules every simulator follows
-
-| | |
+| Entry | Purpose |
 |---|---|
-| **One camera** | One angle for the whole film. It only pans and zooms. No cuts. |
-| **Toy scale** | A forklift nearly as tall as the dock door. Big simple shapes, generous bevels, nothing sharp. |
-| **Two colours** | Blue and white on a lavender ground. Yellow only on the working machines. |
-| **Real software on top** | A site switcher with a dropdown, live cards, a tracker, a fleet table. Every number reads from the scene. |
-| **Game-style selection** | A wireframe box round the vehicle you clicked, a glow under it, its route drawn on the ground. |
+| `port-map` | Full 3D multi-terminal port map (`sims/port-shared/portmap/`): finger piers, berths, roads, rail depot, zones, and berthed fleet |
+| `port-bench` | Interactive model inspection bench with side-by-side vessels, cranes, vehicles, props, and scale rulers |
+| `port-look` | Free-camera inspection view of the container terminal scenario |
+| `port-film` | Scripted 47.3 s container terminal operation film (`AURU 482113 9` from ship to city gate) with product UI |
+| `port-collide` | Headless oriented-bounding-box collision sweep across movers and static footprints |
 
-<p align="center"><img src="docs/airport_dropdown.gif" alt="The site switcher's dropdown jumps to another stand" width="80%"></p>
+### Portline Asset Domains (`sims/port-shared/`)
 
-## Install
+- **Ships (`ships/`):** Container ships (geared &amp; gearless), bulk carriers, general cargo, oil/chemical/LPG tankers, LNG carriers, Ro-Ro, Ro-Pax ferries, passenger ships, barges, ASD tugs, pilot boats, and special vessels on a shared parametric lofted hull.
+- **Infrastructure (`infra/`):** Quay walls, layered animated water, STS quay cranes, mobile harbor cranes (MHC + attachments), liquid/gas jetties, bulk handling &amp; clean-bulk systems, passenger berths, gangways, gates, reefer racks, fences, and instanced trees.
+- **Vehicles (`vehicles/`):** Terminal tractors, road prime movers, skeletal trailers, reach stackers, straddle carriers, empty handlers, RTGs, bulk &amp; general-cargo vehicles, and port patrol vehicles.
+- **Props &amp; Kit (`props/`, `kit/`):** 20 ft / 40 ft ISO &amp; reefer containers, scale-classed toy people, and the shared Portline material/geometry kit (`kit/parts.js`, `kit/style.js`).
 
-```
-npx skills add Nyxera0x/simulator -g -a claude-code
-```
+## Setup
 
-Then, once, in the installed folder:
+Requires **Node.js 20+**. Optional: `ffmpeg` for video capture, Python 3 for procedural SFX (`sfx/`, `run_sfx.py`).
 
-```
+```bash
 npm install && npx playwright install chromium
 ```
 
-Node.js 20 or newer. `ffmpeg` for the video, Python 3 for the sound. An ElevenLabs key is optional: without it the
-films get a calm code bed under their action sounds.
+## Build &amp; Run
 
-## Use
+Build the Portline inspection &amp; map bundles (`port-bench`, `port-look`, `port-map`):
 
-Type `/simulator` in Claude Code, or ask in plain words:
-
-> Take this video apart and rebuild a parcel hub in its format. Follow one parcel from the truck to the van.
-
-> Build a pizza factory as a live simulator in the airport's style: one order from the dough to the scooter.
-
-> Make a bakery line simulator. Follow one tray from the oven to the delivery truck.
-
-Or open an example first:
-
-```
-node sims/build.mjs warehouse-film       # simulator-out/dist/warehouse-film.html, open it in a browser
-node sims/capture.mjs warehouse-film --size 1600x900 --dpr 1.2 --out simulator-out/warehouse.mp4
+```bash
+npm run props
 ```
 
-## How a new system gets built
+Or build any simulator target into `simulator-out/dist/<name>.html`:
 
-1. **Pin the look down.** Frames from a video with the look you want, colours sampled with ffmpeg, the interface
-   measured panel by panel. Rules, no opinions.
-2. **Brief 2 subagents.** One file with the frames, the palette and a scale contract both kits must meet (door sills,
-   deck heights). One builds the buildings, one the vehicles. Template: [`docs/BRIEF.md`](docs/BRIEF.md).
-3. **Write the day as a function of time.** One hero item's timetable, every vehicle on a path by distance. Render
-   any second out of order and it looks the same.
-4. **Direct it like a user.** One angle, eased glides between sites, clicks that open the detail card, a dropdown
-   for the site switch.
-5. **Sweep for collisions.** Every 0.1 s, oriented boxes from each body's own geometry. Fix the paths until it
-   reports nothing.
-6. **Score it and render it.** Sounds on the same timetable, real CC0 ambience, 60 fps frame by frame.
+```bash
+node sims/build.mjs port-map
+node sims/build.mjs port-bench port-look port-film
+node sims/build.mjs airport-film plant-film site-film warehouse-film
+```
 
-## What is inside
+Run collision checks or capture frames / video:
 
-| | |
-|---|---|
-| `SKILL.md` | What Claude reads: the whole method, the render(t) contract, the review loop. |
-| `docs/BRIEF.md` | The brief the model subagents work from, as a template. |
-| `sims/airport-shared/` | Rampline, plus the shared look: palette, materials, stage, the product UI, selection marks, thumbnails. |
-| `sims/plant-shared/` | Plantline: robot arms with IK, a car body that builds in stages, conveyors, a press, a paint booth, a rolling road, the hall, AGVs, a car carrier. |
-| `sims/site-shared/` | Buildline: an excavator with IK, a tipper, a mixer, a dozer, a loader, a roller; a pit that digs itself, rebar, formwork, a slab that pours, blockwork. |
-| `sims/warehouse-shared/` | Stockline: three warehouses, docks, trucks, forklifts, staging rows, chargers. |
-| `sims/*-film/` | Each film's entry point and timeline. |
-| `sims/*-collide/` | Each system's collision sweep. |
-| `sims/build.mjs`, `sims/capture.mjs` | Bundle a system into one HTML file; render it to a 60 fps mp4 or review sheets. |
-| `sfx/`, `run_sfx.py`, `tools/` | Procedural sound on the timeline, the final mix with music and ambience, CC0 recordings from Openverse. |
+```bash
+node sims/run-collide.mjs port-collide
+node sims/capture.mjs port-film --size 1600x900 --dpr 1.2 --out simulator-out/port-film.mp4
+```
+
+## Documentation &amp; Rules
+
+- [`AGENTS.md`](AGENTS.md) — Workspace rules, scale classes, colour system, object builder contract, and verification workflow.
+- [`docs/PORTLINE.md`](docs/PORTLINE.md) — Portline architecture, timeline, water/hull design, and setup notes.
+- [`docs/PANDUAN-OBJEK-3D-DAN-QA-ANIMASI.md`](docs/PANDUAN-OBJEK-3D-DAN-QA-ANIMASI.md) — 5-stage 3D object &amp; animation QA SOP.
+- [`docs/BRIEF.md`](docs/BRIEF.md) — Subagent modeling brief template.
+
+## Upstream Systems
+
+Built on top of [`simulator`](https://github.com/Nyxera0x/simulator):
+
+- **Rampline** (`sims/airport-*`) — Airport ground support operations
+- **Plantline** (`sims/plant-*`) — Automotive assembly plant with IK robot arms
+- **Buildline** (`sims/site-*`) — Construction site earthworks and foundation pour
+- **Stockline** (`sims/warehouse-*`) — Multi-site warehouse &amp; cross-dock network
+
+## Contributors
+
+See [`CONTRIBUTORS.md`](CONTRIBUTORS.md).
 
 ## License
 
-MIT
+[MIT](LICENSE)

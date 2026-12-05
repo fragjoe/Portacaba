@@ -14,7 +14,7 @@ npm run port:test
 | Langkah | Alat | Gagal jika |
 |---|---|---|
 | 0. Dokumen | `tools/docs-check.mjs` (`npm run docs:check`) | tautan relatif antar `.md` putus, anchor hilang, atau panduan di `docs/<tahap>/` tanpa blok kepala |
-| 1. Pengecekan statis | `sims/port/check.mjs` | ada import ke `airport-*`, import tidak terselesaikan, identifier tidak terdefinisi, sintaks salah, atau warna luas `TOY` (bg/ground/road/green/wall/roof/trunk) dipakai di model (peringatan untuk file > ~500 baris) |
+| 1. Pengecekan statis | `sims/port/check.mjs` | ada import ke `airport-*`, import tidak terselesaikan, identifier tidak terdefinisi, sintaks salah, literal ukuran peti di `world/` (3,4 / 3,6 / 5,1 / 16,0 tanpa `// box-ok`), atau warna luas `TOY` (bg/ground/road/green/wall/roof/trunk) dipakai di model (peringatan untuk file > ~500 baris) |
 | 1b. Self-test helper | `core/parts/linkage.selftest.mjs` | `ropeTangent`, `spanBetween`, `ramStrokeCheck` menyimpang dari nilai hitung tangan |
 | 2. Build semua sim | `sims/build.mjs` | salah satu dari lima sim gagal dibangun |
 | 3. Smoke langsung | `sims/port/smoke.mjs` | halaman melempar error, error console, atau macet di layar loading > 40 detik. Menekan tombol seperti pengguna (bench: `m` `]` `r`; map: `l` `]` `0`; look: `2` `5`) |

@@ -1,7 +1,7 @@
 # Migrasi skala: semua objek ke skala nyata (k = 1)
 
 > **Tahap:** gambaran (pekerjaan lintas tahap) · **Untuk:** pembuat model dan pemilik keputusan · **Diperbarui:** 2026-12-05
-> **Status:** Fase 0 selesai (keputusan dan baseline); D4 diputuskan, D5 terbuka. Fase 1–4 belum dimulai.
+> **Status:** Fase 0 dan Fase 1 selesai; D4 diputuskan, D5 terbuka. Fase 2–4 belum dimulai.
 > **Terkait:** [Status](status.md), [AGENTS.md](../../AGENTS.md) §1 dan §1b, [Aturan kapal §5](../../reports/Aturan%20kapal%2C%20dermaga%2C%20dan%20alat.md), [Uji](../2-uji/uji.md)
 > **Isi:** apa yang membesar sekarang, target, rencana per fase, kriteria selesai, dan keputusan yang masih terbuka.
 
@@ -46,12 +46,18 @@ Akibat D4 untuk Fase 3: lebar lajur, jarak antar-baris RTG, dan jarak crane dihi
 | Fase | Isi | Selesai bila |
 |---|---|---|
 | **0 · Keputusan dan beku** | cabang, alat ukur, baseline angka dan render, dokumen ini | `port:scale` jalan; `baseline.json` ada; render baseline disimpan |
-| **1 · Satu sumber ukuran** | `BOX` menjadi ISO nyata; ukuran peti dan alat yang menyentuh peti dihitung dari `BOX`; ±136 literal 3,6 / 3,4 / 16,0 / 5,1 dipetakan lalu diganti; `port:check` menolak literal ukuran peti | `grep` literal kosong; `port:check` hijau |
-| **2 · Konversi objek** (hulu → hilir) | props (peti) → sasis dan trailer → traktor → reach stacker, straddle, empty handler → forklift, mobil patroli → fitur manusia crane dan gerbang → rel STS 30,48 m; kapal tidak diubah, baris peti di kapal dihitung dari `B / BOX.W` | `port:scale --check` hijau untuk semua yang punya referensi; penggaris manusia 1,75 m cocok |
+| **1 · Satu sumber ukuran** | **selesai.** Angka turunan peti memakai konstanta (`BOX_ON_CHASSIS`, `DECK_Y`, `ROW_PITCH`, `EMPTY_HANDLER_CARRY`); `port:check` menolak literal ukuran peti di `world/`. **Nilai `BOX` belum dibalik ke ISO** (lihat catatan eksekusi) | `grep` literal di `world/` kosong; `port:check` hijau; nilai dan render tidak berubah (terbukti) |
+| **2 · Konversi objek** (hulu → hilir) | **balik `BOX` ke ISO bersama sasis dan trailer, di langkah yang sama** (satu baris di `containers.js`) → props (peti) → sasis dan trailer → traktor → reach stacker, straddle, empty handler → forklift, mobil patroli → fitur manusia crane dan gerbang → rel STS 30,48 m; kapal tidak diubah, baris peti di kapal dihitung dari `B / BOX.W` | `port:scale --check` hijau untuk semua yang punya referensi; penggaris manusia 1,75 m cocok |
 | **3 · Tata letak dan film** | `pb-layout`, `pier-b-yard`, `world.js`: lajur, bay, slot (lebih padat di footprint tetap, D4), lebar jalan, span RTG; jadwal film (D5) | `port-collide` bersih; QA 4 close-up lolos |
 | **4 · Verifikasi dan aturan** | ubah AGENTS.md §1 dan §1b menjadi satu skala; hapus `SCALE_CLASS` selain `real`; perbarui SOP dan dokumen | `port:test` dan `port:release` lulus; dokumen sinkron |
 
 Urutan Fase 2 mengikuti ketergantungan: peti dulu karena semua alat angkat dihitung dari ukurannya.
+
+## 3b. Catatan eksekusi Fase 1
+
+- Dari ±136 angka yang cocok dengan 3,6 / 3,4 / 16,0 / 5,1 di `models/` dan `world/`, hampir semuanya kebetulan (kapal, geometri alat, detik). Yang benar-benar turunan peti hanya segelintir; 46 pemakaian `BOX` sudah simbolik.
+- Yang diganti: `5,1` (peti di atas sasis) → `BOX_ON_CHASSIS`; `1,5` (dek) → `DECK_Y`; pitch baris `3,4` → `ROW_PITCH` (`pb-layout`, slot reefer, baris kapal gearless); offset handler `5,1` → `EMPTY_HANDLER_CARRY`.
+- **Temuan:** membalik `BOX` ke ISO sendirian membuat `port-collide` gagal (peti hero dan peti di crane berbenturan: tinggi peti, sasis, dan tumpukan saling terkait). Balikan dibatalkan; ia harus dilakukan **bersama** konversi sasis, trailer, dan alat angkat di Fase 2, lalu tata letak di Fase 3. Selama Fase 2–3 `port:test` bisa merah di uji tabrakan; itu gejala yang dilacak, bukan kegagalan.
 
 ## 4. Cara memeriksa
 

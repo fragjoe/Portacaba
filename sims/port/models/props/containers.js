@@ -16,6 +16,12 @@ const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const paint = (c, r = 0.5) => toyMat(c, {paint: true, rough: r});
 
 export const BOX = {L40: 16.0, L20: 8.0, H: 3.6, W: 3.4};
+/** chassis deck height: a loaded box sits on it */
+export const DECK_Y = 1.5;
+/** the top of a box on a chassis (also where a spreader lands on it) */
+export const BOX_ON_CHASSIS = DECK_Y + BOX.H;
+/** distance between rows of boxes in a stack or yard block: one box width */
+export const ROW_PITCH = BOX.W;
 export const CONTAINER_COLORS = {
   aurora: '#2f486d',
   kestrel: '#2d5a4c',

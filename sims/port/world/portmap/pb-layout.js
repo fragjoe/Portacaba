@@ -6,9 +6,11 @@
 // aisles. Sections 0 and 1 take the outside trucks; section 2, by the berths, is the vessel stack: yard tractors only.
 // The berths: ships at x -+167 centred z -414 and -150; three cranes over each,
 // on hatches (ship-local bay x) clear of the deckhouse.
+import {ROW_PITCH} from '../../models/props.js';
+
 export const PB = {
   blocks: [-85, -51, -17, 17, 51, 85],
-  rows: [-8.5, -5.1, -1.7, 1.7, 5.1],
+  rows: [-2.5, -1.5, -0.5, 0.5, 1.5].map((k) => k * ROW_PITCH), // five rows of boxes, one box width apart
   rtgSpan: 12.5,
   lane: 9.35,
   laneW: 4.6,

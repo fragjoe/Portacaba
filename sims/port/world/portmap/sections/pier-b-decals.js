@@ -110,9 +110,9 @@ export function buildPierBDecals({makePrng, roads}) {
     };
     PB.blocks.forEach((bx, bi) => {
       const num = String(bi + 1).padStart(2, '0');
-      deckStencil('blk', `A${num}`, bx - 2, -57, 7.5, 3.6);
-      deckStencil('blk', `B${num}`, bx - 2, -208.5, 7.5, 3.6);
-      deckStencil('blk', bi < 3 ? `SC${bi + 1}` : `C${num}`, bx - 2, -393.5, 7.5, 3.6);
+      deckStencil('blk', `A${num}`, bx - 2, -57, 7.5, 3.6); // box-ok: stencil size
+      deckStencil('blk', `B${num}`, bx - 2, -208.5, 7.5, 3.6); // box-ok: stencil size
+      deckStencil('blk', bi < 3 ? `SC${bi + 1}` : `C${num}`, bx - 2, -393.5, 7.5, 3.6); // box-ok: stencil size
     });
     // bollard / berth station numbers along west and east quay aprons on Pier B
     let bn = 1;

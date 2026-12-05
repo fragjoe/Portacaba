@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Static checks on sims/port (stage 2, "test"): no import of any airport-* folder, every relative import resolves, no
-// undefined identifier (esbuild does not catch those), no large-area TOY colour in models (use PORT), and a warning for
+// undefined identifier (esbuild does not catch those), no large-area TOY colour in models (use PORT), no hard-coded container dimension in world/, and a warning for
 // files past the ~500-line ceiling of AGENTS.md.
 //   node sims/port/check.mjs        exit code 1 on any error
 import fs from 'node:fs';
@@ -21,6 +21,11 @@ const GLOBALS = new Set(('Math Map Set Array Object Number String Float32Array U
 // surfaces take their colour from PORT (ground / structure / vegetation); TOY stays for livery, signal and map overlays.
 const LARGE_AREA_TOY = /TOY\.(bg|ground|groundDeep|road|green|greenDeep|wall|roof|trunk)\b/;
 
+// Layout code (world/) must not hard-code container dimensions: they come from BOX, DECK_Y, BOX_ON_CHASSIS, ROW_PITCH
+// (models/props/containers.js), so a change of container size is one edit. Numbers that merely coincide (a time of 3.6 s, a
+// decal size) carry `// box-ok`.
+const BOX_LITERAL = /(?<![\w.])(3\.4|3\.6|5\.1|16\.0)(?![\w])/;
+
 const walk = (d) => fs.readdirSync(d, {withFileTypes: true}).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
 const files = walk(HERE).filter((f) => f.endsWith('.js'));
 const errors = [];
@@ -37,6 +42,13 @@ for (const f of files) {
       if (/^\s*(\/\/|\*)/.test(line)) return; // comments may mention the old colours
       const m = line.replace(/\/\/.*$/, '').match(LARGE_AREA_TOY);
       if (m) errors.push(`${rel(f)}:${i + 1}: ${m[0]} is a large-area colour; take it from PORT (ground / structure / vegetation)`);
+    });
+  }
+  if (rel(f).startsWith('sims/port/world/')) {
+    lines.forEach((line, i) => {
+      if (/^\s*(\/\/|\*)/.test(line) || /box-ok/.test(line)) return;
+      const m = line.replace(/\/\/.*$/, '').match(BOX_LITERAL);
+      if (m) errors.push(`${rel(f)}:${i + 1}: literal ${m[1]} looks like a container dimension; use BOX / BOX_ON_CHASSIS / ROW_PITCH (or mark // box-ok if it is unrelated)`);
     });
   }
   for (const m of src.matchAll(/(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g)) {

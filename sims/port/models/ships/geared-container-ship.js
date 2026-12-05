@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {TOY, toyMat} from '../../core/style.js';
 import {tpl, mats} from '../../core/parts.js';
+import {BOX} from '../props.js';
 import {hullForm, hullKey} from './hull.js';
 import {addHull, hullText, sternText} from './fittings.js';
 import {house} from './superstructure.js';
@@ -34,7 +35,7 @@ export function buildToyGearedContainerShip({name = 'KESTREL VANGUARD', port = '
   // two bay slots become crane pedestals instead of hatch covers, a third and two-thirds along the row of bays
   const craneBays = [allBays[Math.floor(allBays.length / 3)], allBays[Math.floor((allBays.length * 2) / 3)]];
   const bays = allBays.filter((bx) => !craneBays.includes(bx));
-  const rows = Array.from({length: 7}, (_, i) => (i - 3) * 3.4);
+  const rows = Array.from({length: 7}, (_, i) => (i - 3) * BOX.W);
   let quay = [];
   tpl(`geared|${name}${hullKey(hull)}`, (P) => {
     addHull(P, H, {bands: [{to: 0.65, color: SC.antifoul}, {color: SC.navy}]});

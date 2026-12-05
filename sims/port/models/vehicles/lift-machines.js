@@ -9,6 +9,9 @@ import * as THREE from 'three';
 import {toyMat} from '../../core/style.js';
 import {Parts, tpl, part, axle, roller, steerer, mats, extrude, profile, cylG, ram} from '../../core/parts.js';
 import {BOX} from '../props.js';
+
+/** how far ahead of the empty handler's centre a 20 ft box hangs when it carries one */
+export const EMPTY_HANDLER_CARRY = 5.1;
 import {spreaderGeo} from './parts.js';
 
 const PI = Math.PI;

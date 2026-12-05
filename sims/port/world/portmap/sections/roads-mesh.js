@@ -129,7 +129,7 @@ export function buildRoadMeshes({root, roads, asp, roadMat, pntW, pntY, marks, m
     Pp.ext(wall, 289, 311, 7.5, 8.9, 477, 503, 0.4);
     for (const z of [478, 502]) Pp.ext(yel, 288.8, 311.2, 7.6, 8.7, z - 0.6, z + 0.6, 0.2);
     for (const x of [290.6, 309.4]) for (let k = 0; k < 4; k++) Pp.ext(ink, x - 0.85, x + 0.85, 0.4 + k * 1.7, 1.2 + k * 1.7, 477.6, 478.4, 0.05);
-    Pp.ext(paint(TOY.white, 0.5), 314, 322, 0, 3.4, 486, 494, 0.3);
-    Pp.ext(paint(TOY.blue, 0.46), 313.7, 322.3, 3.4, 3.9, 485.7, 494.3, 0.15);
+    Pp.ext(paint(TOY.white, 0.5), 314, 322, 0, 3.4, 486, 494, 0.3); // box-ok: X-ray cabin
+    Pp.ext(paint(TOY.blue, 0.46), 313.7, 322.3, 3.4, 3.9, 485.7, 494.3, 0.15); // box-ok: X-ray cabin
   }, root);
 }

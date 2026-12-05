@@ -1,7 +1,7 @@
 # Migrasi skala: semua objek ke skala nyata (k = 1)
 
 > **Tahap:** gambaran (pekerjaan lintas tahap) · **Untuk:** pembuat model dan pemilik keputusan · **Diperbarui:** 2026-12-05
-> **Status:** Fase 0 dan Fase 1 selesai; D4 diputuskan, D5 terbuka. Fase 2–4 belum dimulai.
+> **Status:** Fase 0 dan 1 selesai; Fase 2 berjalan (lihat §3c); D4 diputuskan; D5 ditangani secara teknis lewat sakelar skala (§3c). Fase 3–4 belum dimulai.
 > **Terkait:** [Status](status.md), [AGENTS.md](../../AGENTS.md) §1 dan §1b, [Aturan kapal §5](../../reports/Aturan%20kapal%2C%20dermaga%2C%20dan%20alat.md), [Uji](../2-uji/uji.md)
 > **Isi:** apa yang membesar sekarang, target, rencana per fase, kriteria selesai, dan keputusan yang masih terbuka.
 
@@ -34,7 +34,7 @@ Keterbatasan data: nilai nyata di `reference.json` bertanda `confidence`. Hanya 
 | D2 | Yang diubah hanya kelompok yang terbukti membesar; kapal, bangunan, dermaga, pohon, RTG, alat berat tidak disentuh | disetujui (arah) |
 | D3 | Struktur crane tetap; hanya fitur manusia dan gauge rel yang diturunkan ke nilai nyata | usulan |
 | D4 | **Kebijakan tata letak:** footprint dermaga, jalan, dan zona **tetap** (denah v3 sudah dalam meter nyata); yard diisi **lebih padat** dengan peti nyata, jadi jumlah slot dan TEU naik | **disetujui 2026-12-05** |
-| D5 | **Film:** retime sekarang, atau biarkan film dan konversi dunia peta dulu | **terbuka** (usulan: konversi `port-map` dulu) |
+| D5 | **Film:** film family (`port-film`, `port-look`, `port-collide`) **dibekukan di skala lama** lewat `useLegacyScale()` (`core/scale.js`) sampai jadwal film disetel ulang; `port-map` dan `port-bench` memakai skala nyata | diterapkan secara teknis (usulan awal dijalankan); retime film tetap terbuka |
 | D6 | Aturan di AGENTS.md (MUST skala, §1b) **belum diubah**; diubah di akhir Fase 2 agar aturan tidak bertentangan dengan kode di tengah migrasi | disetujui |
 
 D4 sudah diputuskan. Sampai D5 (film) diputuskan, jadwal film tidak boleh disentuh; Fase 3 untuk `port-map` bisa jalan lebih dulu. Fase 1–2 tidak bergantung pada D5.
@@ -58,6 +58,23 @@ Urutan Fase 2 mengikuti ketergantungan: peti dulu karena semua alat angkat dihit
 - Dari ±136 angka yang cocok dengan 3,6 / 3,4 / 16,0 / 5,1 di `models/` dan `world/`, hampir semuanya kebetulan (kapal, geometri alat, detik). Yang benar-benar turunan peti hanya segelintir; 46 pemakaian `BOX` sudah simbolik.
 - Yang diganti: `5,1` (peti di atas sasis) → `BOX_ON_CHASSIS`; `1,5` (dek) → `DECK_Y`; pitch baris `3,4` → `ROW_PITCH` (`pb-layout`, slot reefer, baris kapal gearless); offset handler `5,1` → `EMPTY_HANDLER_CARRY`.
 - **Temuan:** membalik `BOX` ke ISO sendirian membuat `port-collide` gagal (peti hero dan peti di crane berbenturan: tinggi peti, sasis, dan tumpukan saling terkait). Balikan dibatalkan; ia harus dilakukan **bersama** konversi sasis, trailer, dan alat angkat di Fase 2, lalu tata letak di Fase 3. Selama Fase 2–3 `port:test` bisa merah di uji tabrakan; itu gejala yang dilacak, bukan kegagalan.
+
+## 3c. Kemajuan Fase 2
+
+**Sakelar skala.** Setiap halaman adalah bundel sendiri dan memilih skalanya sekali di entry-nya (`core/scale.js`): nyata (default) atau lama (`useLegacyScale()`). `BOX` membaca sakelar itu (getter), sehingga film family tetap persis seperti sebelumnya (uji tabrakan hijau, render sama) sementara peta dan bench sudah nyata. Ini membuat migrasi tidak merusak film dan memberi jalan kembali.
+
+| Objek | Status | Cara |
+|---|---|---|
+| Peti 20/40 ft (`BOX`) | selesai | ISO 668; batang kunci pintu, ujung reefer, dan teks pintu ikut `BOX.W` |
+| Sasis terminal, trailer rangka | selesai | dibangun ulang horizontal (12,8 / 13,1 m, lebar 2,5 m); tinggi dek dan roda tetap |
+| Traktor terminal, prime mover, kabin merah | selesai | `rescale` 0,78 / 0,78 / 0,72; `fifth` ikut |
+| Forklift, follow-me | selesai | `rescale` 0,75 |
+| Mobil patroli | selesai | `scale` default 1 (sudah dibangun nyata) |
+| Reach stacker, straddle, empty handler | **belum** | spreader sudah ISO lewat `BOX`; badan mesin masih 1,3× dan **tidak bisa dikecilkan seragam**: panjang straddle (rangka 10,4 m) harus tetap cukup untuk peti 12,19 m, jadi perlu perancangan ulang per mesin dari referensi terkunci |
+| Fitur manusia crane dan gerbang (handrail, pintu, catwalk, rung) | **belum** | H 2,4 → 1,75 m |
+| Rel STS | **belum** | gauge 20 → 30,48 m |
+
+Yard peta kini berisi peti ISO di slot berpitch lama, jadi tampak renggang: itu pekerjaan Fase 3 (D4: lebih padat).
 
 ## 4. Cara memeriksa
 

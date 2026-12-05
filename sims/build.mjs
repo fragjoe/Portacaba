@@ -18,8 +18,31 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {DEPS, DIST, fromDeps} from '../paths.mjs';
+import {allSims, findSim} from './find-sim.mjs';
 
 const esbuild = fromDeps('esbuild');
+const obfuscator = fromDeps('javascript-obfuscator');
+
+// Sims whose output is obfuscated after bundling (raises the cost of reading the shipped JS; does not stop it -
+// see the project's own notes on this). Opt-in per sim so the cost (build time, file size) is paid only where wanted.
+// Only with --release (node sims/build.mjs --release port-map): dev and test builds stay readable and fast. port-bench is a
+// builder's tool and is never obfuscated.
+const RELEASE = process.argv.slice(2).includes('--release');
+const OBFUSCATE = new Set(RELEASE ? ['port-map'] : []);
+// Conservative: renames identifiers and encrypts string literals, but skips control-flow flattening and dead-code
+// injection (both multiply file size and parse time well beyond what this project's load-time work has earned back).
+const OBFUSCATE_OPTS = {
+  compact: true,
+  identifierNamesGenerator: 'hexadecimal',
+  renameGlobals: false, // would break anything relying on a global's name (none currently, but kept safe)
+  stringArray: false,
+  stringArrayEncoding: ['base64'],
+  stringArrayThreshold: 0.75,
+  controlFlowFlattening: false,
+  deadCodeInjection: false,
+  selfDefending: false, // its anti-tamper checks break under esbuild's own output wrapping
+  disableConsoleOutput: false,
+};
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 fs.mkdirSync(DIST, {recursive: true});
@@ -37,11 +60,8 @@ const FONTS = [400, 600, 700].map(font).join('\n') +
   `\n@font-face{font-family:'Inter';font-weight:100 900;font-style:normal;font-display:block;src:url(data:font/woff2;base64,${inter}) format('woff2');}`;
 const KIT_CSS = fs.readFileSync(path.join(HERE, 'kit/style.css'), 'utf8');
 
-const names = process.argv.slice(2).length
-  ? process.argv.slice(2)
-  : fs
-      .readdirSync(HERE)
-      .filter((d) => fs.existsSync(path.join(HERE, d, 'main.js')));
+const argNames = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const names = argNames.length ? argNames : allSims().map((p) => path.basename(p));
 
 // `simulator-kit/x.js` resolves to sims/kit/x.js, so a sim outside this folder can use the kit.
 const kitPlugin = {
@@ -52,7 +72,7 @@ const kitPlugin = {
 };
 
 for (const arg of names) {
-  const dir = fs.existsSync(path.join(HERE, arg, 'main.js')) ? path.join(HERE, arg) : path.resolve(arg);
+  const dir = findSim(arg) ?? path.resolve(arg);
   if (!fs.existsSync(path.join(dir, 'main.js'))) {
     console.error(`no main.js in ${dir}`);
     process.exit(1);
@@ -107,7 +127,13 @@ for (const arg of names) {
     loader: {'.glb': 'base64', '.woff2': 'base64', '.webp': 'dataurl'},
     logLevel: 'warning',
   });
-  const js = res.outputFiles[0].text.replace(/<\/script/g, '<\\/script');
+  let js = res.outputFiles[0].text;
+  if (OBFUSCATE.has(name)) {
+    const obfT0 = Date.now();
+    js = obfuscator.obfuscate(js, OBFUSCATE_OPTS).getObfuscatedCode();
+    console.log(`  obfuscated ${name} in ${Date.now() - obfT0} ms`);
+  }
+  js = js.replace(/<\/script/g, '<\\/script');
   const css = fs.existsSync(path.join(dir, 'style.css')) ? fs.readFileSync(path.join(dir, 'style.css'), 'utf8') : '';
   const html = `<!doctype html>
 <html lang="en">

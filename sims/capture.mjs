@@ -22,6 +22,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {CHROMIUM, CHROMIUM_ARGS, DIST, FFMPEG, OUT, PYTHON, playwright} from '../paths.mjs';
+import {findSim} from './find-sim.mjs';
 
 const {chromium} = playwright();
 
@@ -108,7 +109,7 @@ if (!Number.isFinite(end)) {
 // --stills: a list, `beats` (every number in the timeline, +0.3 s), or `every:<step>`.
 const stillTimes = (arg) => {
   if (arg === 'beats') {
-    const file = opt('timeline', path.join(HERE, name, 'timeline.json'));
+    const file = opt('timeline', path.join(findSim(name) ?? path.join(HERE, name), 'timeline.json'));
     const tl = JSON.parse(fs.readFileSync(file, 'utf8'));
     const ts = [];
     const walk = (v, key) => {

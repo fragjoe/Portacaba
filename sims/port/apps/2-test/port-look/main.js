@@ -10,6 +10,9 @@ import {createPortStage} from '../../../core/style.js';
 import {buildWorld} from '../../../world/world.js';
 import {WATER} from '../../../models/infra.js';
 import * as S from '../../../models/ships.js';
+import {useLegacyScale} from '../../../core/scale.js';
+
+useLegacyScale(); // the film family keeps the old 1.35x scale until the film is retimed (core/scale.js)
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, k) => a + (b - a) * k;

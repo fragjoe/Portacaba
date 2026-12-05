@@ -5,6 +5,9 @@ import {OBB} from 'three/addons/math/OBB.js';
 import {runSim} from '../../../../kit/runtime.js';
 import {createPortStage} from '../../../core/style.js';
 import {DUR, buildWorld} from '../../../world/world.js';
+import {useLegacyScale} from '../../../core/scale.js';
+
+useLegacyScale(); // the film family keeps the old 1.35x scale until the film is retimed (core/scale.js)
 
 runSim({duration: 1, fps: 60, theme: 'light', hud: {enabled: false, title: 'c', subtitle: ''}, director: {enabled: false}, watermark: ''}, async ({canvas}) => {
   const st = createPortStage(canvas);

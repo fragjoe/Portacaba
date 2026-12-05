@@ -19,6 +19,9 @@ import {buildToyTerminalTractor, buildToyTerminalChassis, buildToyReachStacker, 
 import {BOX, buildToyContainer} from '../../../models/props.js';
 import {buildToyQuayCrane, buildToyGate} from '../../../models/infra.js';
 import {DUR, T, HERO_ID, buildWorld} from '../../../world/world.js';
+import {useLegacyScale} from '../../../core/scale.js';
+
+useLegacyScale(); // the film keeps the old 1.35x scale until it is retimed (core/scale.js)
 
 const D2R = Math.PI / 180;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));

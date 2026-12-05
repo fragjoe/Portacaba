@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import {TOY, toyMat} from '../../core/style.js';
 import {tpl, mats, axle, roller} from '../../core/parts.js';
-import {DECK_Y} from '../props.js';
+import {BOX} from '../props.js';
 
 const paint = (c, r = 0.5) => toyMat(c, {paint: true, rough: r});
 
@@ -16,7 +16,7 @@ export function buildToyTerminalChassis() {
   const M = mats();
   const group = new THREE.Group();
   const L = 16.8;
-  const deckY = DECK_Y;
+  const deckY = BOX.DECK;
   tpl('tchassis', (P) => {
     for (const s of [-1, 1]) P.ext(M.chassis, -L / 2, L / 2 - 2.2, 0.9, 1.3, s * 0.65 - 0.2, s * 0.65 + 0.2, 0.06);
     // the gooseneck up over the fifth wheel
@@ -42,7 +42,7 @@ export function buildToySkeletalTrailer() {
   const M = mats();
   const group = new THREE.Group();
   const L = 17.2;
-  const deckY = DECK_Y;
+  const deckY = BOX.DECK;
   tpl('skel', (P) => {
     for (const s of [-1, 1]) P.ext(M.chassis, -L / 2, L / 2 - 0.2, 1.05, 1.45, s * 0.55 - 0.16, s * 0.55 + 0.16, 0.05);
     P.ext(M.chassis, L / 2 - 3.2, L / 2, 1.42, 1.7, -0.9, 0.9, 0.08);

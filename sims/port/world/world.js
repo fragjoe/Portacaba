@@ -21,7 +21,7 @@ import {
   buildToyPrimeMover, buildToyRedCabTractor, buildToySkeletalTrailer, buildToyReachStacker, buildToyStraddleCarrier, buildToyEmptyHandler, buildToyRTG,
   EMPTY_HANDLER_CARRY,
 } from '../models/vehicles.js';
-import {BOX, BOX_ON_CHASSIS, CONTAINER_COLORS as CC, buildContainerField, buildToyContainer} from '../models/props.js';
+import {BOX, CONTAINER_COLORS as CC, buildContainerField, buildToyContainer} from '../models/props.js';
 import {QUAY_Z, WATER, PORT_COLORS, SHIP, buildToyQuay, buildToyQuayCrane, buildToyShip, buildToyGate, buildToyReeferRack, buildToyLightMast, buildToyOffice, buildToyMooringLine} from '../models/infra.js';
 import {buildToyTugboat, buildToyPilotBoat, buildWaterline} from '../models/ships.js';
 import {LOGOS} from '../core/logos.js';
@@ -227,7 +227,7 @@ export function buildWorld() {
   add(ch3.group, -38.5, -22);
   const qcBoxes = [buildToyContainer({color: CC.white, id: 'NBYU 210774 6', line: ''}), buildToyContainer({color: CC.white, id: 'AURU 903318 7', line: ''})];
   for (const b of qcBoxes) root.add(b.group);
-  const QC1 = {ch: {z: 4, y: BOX_ON_CHASSIS, wy: 1.5, wz: -22}, S1: {z: SHIP_ROWS[7] - CRANE_Z, y: HATCH_Y + 2 * BOX.H, wy: HATCH_Y + BOX.H, wz: SHIP_ROWS[7]}, S2: {z: SHIP_ROWS[6] - CRANE_Z, y: HATCH_Y + 2 * BOX.H, wy: HATCH_Y + BOX.H, wz: SHIP_ROWS[6]}};
+  const QC1 = {ch: {z: 4, y: BOX.ON_CHASSIS, wy: 1.5, wz: -22}, S1: {z: SHIP_ROWS[7] - CRANE_Z, y: HATCH_Y + 2 * BOX.H, wy: HATCH_Y + BOX.H, wz: SHIP_ROWS[7]}, S2: {z: SHIP_ROWS[6] - CRANE_Z, y: HATCH_Y + 2 * BOX.H, wy: HATCH_Y + BOX.H, wz: SHIP_ROWS[6]}};
   const QC1_MOVES = [[0, 'ch', 'S1'], [1, 'S2', 'ch'], [1, 'ch', 'S2'], [0, 'S1', 'ch']];
   const QC1_T0 = -6.0;
 
@@ -302,10 +302,10 @@ export function buildWorld() {
   const ROWX = RS_Z - ROWS_B[0];
   const BOX_TOP_T2 = 2 * BOX.H;
   const RS_KEYS = [
-    [0, ...RS_REST], [17.4, ...RS_REST], [18.4, CHX, 6.6], [19.2, CHX, 6.6], [19.8, CHX, BOX_ON_CHASSIS], [20.1, CHX, BOX_ON_CHASSIS], [21.0, CHX + 0.4, 9.2],
+    [0, ...RS_REST], [17.4, ...RS_REST], [18.4, CHX, 6.6], [19.2, CHX, 6.6], [19.8, CHX, BOX.ON_CHASSIS], [20.1, CHX, BOX.ON_CHASSIS], [21.0, CHX + 0.4, 9.2],
     [22.0, ROWX, 8.4], [22.6, ROWX, BOX_TOP_T2], [22.9, ROWX, BOX_TOP_T2], [23.8, ...RS_REST],
     [30.4, ...RS_REST], [31.2, ROWX, 8.2], [31.7, ROWX, BOX_TOP_T2], [32.0, ROWX, BOX_TOP_T2], [32.7, ROWX, 9.2], [33.7, CHX, 6.8],
-    [34.3, CHX, BOX_ON_CHASSIS], [34.6, CHX, BOX_ON_CHASSIS], [35.6, ...RS_REST], [DUR, ...RS_REST],
+    [34.3, CHX, BOX.ON_CHASSIS], [34.6, CHX, BOX.ON_CHASSIS], [35.6, ...RS_REST], [DUR, ...RS_REST],
   ];
   const RS_DRIVE = [[0, RS_Z + 2], [17.4, RS_Z + 2], [18.4, RS_Z], [23.4, RS_Z], [24.4, RS_Z + 2], [30.0, RS_Z + 2], [30.8, RS_Z], [35.2, RS_Z], [36.2, RS_Z + 2], [DUR, RS_Z + 2]];
   const rsHold = (t) => (t >= 20.0 && t < 22.75) || (t >= 31.9 && t < 34.45);

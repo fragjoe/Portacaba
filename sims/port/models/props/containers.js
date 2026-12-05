@@ -10,18 +10,28 @@ import * as THREE from 'three';
 import {TOY, toyMat} from '../../core/style.js';
 import {mats, tpl, rb, canvasTex} from '../../core/parts.js';
 import {logoPlate} from '../../core/logos.js';
+import {SCALE} from '../../core/scale.js';
 
 const PI = Math.PI;
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const paint = (c, r = 0.5) => toyMat(c, {paint: true, rough: r});
 
-export const BOX = {L40: 16.0, L20: 8.0, H: 3.6, W: 3.4};
-/** chassis deck height: a loaded box sits on it */
-export const DECK_Y = 1.5;
-/** the top of a box on a chassis (also where a spreader lands on it) */
-export const BOX_ON_CHASSIS = DECK_Y + BOX.H;
-/** distance between rows of boxes in a stack or yard block: one box width */
-export const ROW_PITCH = BOX.W;
+const ISO = {L40: 12.192, L20: 6.096, H: 2.591, W: 2.438}; // ISO 668
+const LEGACY = {L40: 16.0, L20: 8.0, H: 3.6, W: 3.4}; // the old 1.35x box, for the film family only (core/scale.js)
+const dims = () => (SCALE.legacy ? LEGACY : ISO);
+/** the 40 / 20 ft container (L40, L20, H, W) and what follows from it; values follow the page's scale (core/scale.js) */
+export const BOX = {
+  get L40() {return dims().L40;},
+  get L20() {return dims().L20;},
+  get H() {return dims().H;},
+  get W() {return dims().W;},
+  /** chassis deck height: a loaded box sits on it */
+  DECK: 1.5,
+  /** the top of a box on a chassis (also where a spreader lands on it) */
+  get ON_CHASSIS() {return this.DECK + this.H;},
+  /** distance between rows of boxes in a stack or yard block: one box width */
+  get ROW() {return this.W;},
+};
 export const CONTAINER_COLORS = {
   aurora: '#2f486d',
   kestrel: '#2d5a4c',

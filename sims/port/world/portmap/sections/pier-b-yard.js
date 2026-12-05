@@ -1,6 +1,6 @@
 // Portmap section: pier B, the container terminal: cranes, container yard slots, RTG blocks, reefer and empty depots.
 
-import {CONTAINER_COLORS as CC, buildContainerField, BOX, BOX_ON_CHASSIS, ROW_PITCH} from '../../../models/props.js';
+import {CONTAINER_COLORS as CC, buildContainerField, BOX} from '../../../models/props.js';
 import {PB, pbBays} from '../pb-layout.js';
 import {buildToyRedCabTractor, buildToyPrimeMover, buildToyTerminalTractor, buildToySkeletalTrailer, buildToyTerminalChassis, buildToyRTG, buildToyEmptyHandler, buildToyReachStacker, buildToyForklift, buildToyStraddleCarrier, EMPTY_HANDLER_CARRY} from '../../../models/vehicles.js';
 import {buildToyReeferRack, buildToyMegamaxSTS, buildToyLowProfileSTS, buildToyPanamaxSTS, buildToyQuayCrane} from '../../../models/infra.js';
@@ -80,7 +80,7 @@ export async function buildPierBYard({onStep, gates, root, add}) {
         // a rack down the block with a row of reefers each side, two more rows toward the truck lane
         const rack = buildToyReeferRack({bays: zs.length});
         add(rack.group, bx - 5.3, (zs[0] + zs[zs.length - 1]) / 2, PI / 2);
-        zs.forEach((z, b) => [-8.9, -0.5 * ROW_PITCH, 0.5 * ROW_PITCH, 1.5 * ROW_PITCH].forEach((u, r) => {
+        zs.forEach((z, b) => [-8.9, -0.5 * BOX.ROW, 0.5 * BOX.ROW, 1.5 * BOX.ROW].forEach((u, r) => {
           const t = u < 0 ? 2 : 1 + (rnd() < 0.5 ? 1 : 0);
           slot(`B${bi}.${si}.${b}.${r}`, 'reefer', bx + u, z, BOX.L40, t, (k) => (k === 1 && rnd() < 0.3 ? CC.kestrel : CC.white));
         }));
@@ -271,9 +271,9 @@ export async function buildPierBYard({onStep, gates, root, add}) {
         rss.push({rs, x, z, ry});
       };
       truck(250, 80 + 9.9, -PI / 2, pick(), 'road');
-      stacker('04', 237, 80, 0, 13, BOX_ON_CHASSIS);
+      stacker('04', 237, 80, 0, 13, BOX.ON_CHASSIS);
       truck(178, 63 - 9.9, PI / 2, pick(), 'road');
-      stacker('05', 191, 63, PI, 13, BOX_ON_CHASSIS);
+      stacker('05', 191, 63, PI, 13, BOX.ON_CHASSIS);
       stacker('06', 191, 95, 0, 11.3, 11);
       pierB.reachStackers = rss;
       pierB.reachStacker = rss[0];

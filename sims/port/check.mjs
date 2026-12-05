@@ -24,7 +24,7 @@ const LARGE_AREA_TOY = /TOY\.(bg|ground|groundDeep|road|green|greenDeep|wall|roo
 // Layout code (world/) must not hard-code container dimensions: they come from BOX, DECK_Y, BOX_ON_CHASSIS, ROW_PITCH
 // (models/props/containers.js), so a change of container size is one edit. Numbers that merely coincide (a time of 3.6 s, a
 // decal size) carry `// box-ok`.
-const BOX_LITERAL = /(?<![\w.])(3\.4|3\.6|5\.1|16\.0)(?![\w])/;
+const BOX_LITERAL = /(?<![\w.])(3\.4|3\.6|5\.1|9\.8|9\.9|16\.0)(?![\w])/;
 
 const walk = (d) => fs.readdirSync(d, {withFileTypes: true}).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
 const files = walk(HERE).filter((f) => f.endsWith('.js'));

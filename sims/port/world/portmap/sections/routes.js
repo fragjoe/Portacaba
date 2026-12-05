@@ -1,6 +1,6 @@
 // Portmap section: the route graph for the movers (stops, links, pier B's stop table and RTG stops).
 
-import {PB} from '../pb-layout.js';
+import {PB, boxOffset} from '../pb-layout.js';
 
 const PI = Math.PI;
 
@@ -114,16 +114,16 @@ export function buildRoutes({routes, pierB}) {
       stop(`pocket${i}`, -97.5 + i * 5, -27, PI / 2);
     }
     [60, 70, 80, 90].forEach((z, i) => stop(`cfs.dock${i + 1}`, 129.5 - 17.25, z, PI));
-    stop('cfs.rs04', 250, 80 + 9.9, -PI / 2, 'cfs');
-    stop('cfs.rs05', 178, 63 - 9.9, PI / 2, 'cfs.middle');
-    stop('empty.eh02', PB.emptyX, -110 - 9.9, PI / 2, 'pierB.emptyAisle');
+    stop('cfs.rs04', 250, 80 + boxOffset('road'), -PI / 2, 'cfs');
+    stop('cfs.rs05', 178, 63 - boxOffset('road'), PI / 2, 'cfs.middle');
+    stop('empty.eh02', PB.emptyX, -110 - boxOffset('road'), PI / 2, 'pierB.emptyAisle');
     pierB.stops = stops;
     pierB.stopById = Object.fromEntries(stops.map((o) => [o.name, o]));
     /** a truck in a block's RTG lane with its box under the RTG's spreader at bay z (sections 0, 1: outside trucks,
-     *  9.9 m box offset; 2: tractors, 9.8) */
+     *  the road truck's box offset; 2: tractors, theirs) */
     pierB.rtgStop = (bi, si, z) => {
       const n = PB.north(bi);
-      const off = PB.outside.includes(si) ? 9.9 : 9.8;
+      const off = boxOffset(PB.outside.includes(si) ? 'road' : 'tractor');
       return {x: PB.blocks[bi] + PB.lane, z: z + (n ? -off : off), ry: n ? PI / 2 : -PI / 2, route: `pierB.lane${bi}.${si}`};
     };
   }

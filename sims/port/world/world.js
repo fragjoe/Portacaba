@@ -202,7 +202,7 @@ export function buildWorld() {
   ]);
   const ttS0 = ttPath.find(4.7, -26);
   // stop with the box's centre on SLOT_X: the tractor is box + 9.8 along +x on the straight
-  const ttStop = ttPath.find(SLOT_X + 9.8 + 0.0, LANE_B);
+  const ttStop = ttPath.find(SLOT_X + 9.8 + 0.0, LANE_B); // box-ok: the film family stays on the legacy scale
   const ttEnd = ttPath.L + 30;
   const rs = buildToyReachStacker({number: '04'});
   add(rs.group, SLOT_X, RS_Z, Math.PI / 2);
@@ -213,10 +213,10 @@ export function buildWorld() {
   root.add(pm.group, sk.group);
   const SK_AXLE = sk.kingpin + sk.len / 2 - 2.9;
   const inPath = makePath([[160, PERIM_Z], [118, PERIM_Z], [40, PERIM_Z], [-10, PERIM_Z], [-20, 52], [-22, 44], [-18, 36], [-8, LANE_B], [4, LANE_B], [70, LANE_B]]);
-  const inStop = inPath.find(SLOT_X + 9.9, LANE_B);
+  const inStop = inPath.find(SLOT_X + 9.9, LANE_B); // box-ok: legacy film
   const inS0 = inPath.find(118, PERIM_Z);
-  const outPath = makePath([[20, LANE_B], [SLOT_X + 9.9, LANE_B], [72, LANE_B], [90, LANE_B], [100, LANE_B + 1.2], [109, 38], [116, OUT_Z - 1], [124, OUT_Z], [GATE_X + 1, OUT_Z], [200, OUT_Z], [420, OUT_Z]]);
-  const outS0 = outPath.find(SLOT_X + 9.9, LANE_B);
+  const outPath = makePath([[20, LANE_B], [SLOT_X + 9.9, LANE_B], [72, LANE_B], [90, LANE_B], [100, LANE_B + 1.2], [109, 38], [116, OUT_Z - 1], [124, OUT_Z], [GATE_X + 1, OUT_Z], [200, OUT_Z], [420, OUT_Z]]); // box-ok: legacy film
+  const outS0 = outPath.find(SLOT_X + 9.9, LANE_B); // box-ok: legacy film
   const ocrS = outPath.find(GATE_X + 1, OUT_Z);
   const outEnd = outPath.find(330, OUT_Z);
 

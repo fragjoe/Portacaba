@@ -128,7 +128,7 @@ export async function buildTerminalSite({add, root, onStep, RN, RS, roadMat, roa
         Pp.cyl(ink, 0.45, 0.55, 1.0, at(0.8), 0.5, z, 'y', 14);
         Pp.cyl(ink, 0.65, 0.65, 0.2, at(0.8), 1.05, z, 'y', 14);
         Pp.ext(rubber, at(-0.35) - 0.35, at(-0.35) + 0.35, WATER - 0.6, -0.6, z + 5, z + 10, 0.2);
-        Pp.ext(red, at(-0.35) - 0.4, at(-0.35) + 0.4, -0.85, -0.6, z + 5.2, z + 9.8, 0.02);
+        Pp.ext(red, at(-0.35) - 0.4, at(-0.35) + 0.4, -0.85, -0.6, z + 5.2, z + 9.8, 0.02); // box-ok: paint marks
       }
     }
     // north head quay edges (z = -570) for piers A and C: inner safety line, bollards & fenders
@@ -168,7 +168,7 @@ export async function buildTerminalSite({add, root, onStep, RN, RS, roadMat, roa
         Pp.cyl(ink, 0.45, 0.55, 1.0, sx * 149.2, 0.5, z, 'y', 14);
         Pp.cyl(ink, 0.65, 0.65, 0.2, sx * 149.2, 1.05, z, 'y', 14);
         Pp.ext(rubber, sx * 150.35 - 0.35, sx * 150.35 + 0.35, WATER - 0.6, -0.6, z + 5, z + 10, 0.2);
-        Pp.ext(red, sx * 150.35 - 0.4, sx * 150.35 + 0.4, -0.85, -0.6, z + 5.2, z + 9.8, 0.02);
+        Pp.ext(red, sx * 150.35 - 0.4, sx * 150.35 + 0.4, -0.85, -0.6, z + 5.2, z + 9.8, 0.02); // box-ok: paint marks
       }
     }
     // north head quay edge (z = -570): inner safety line, bollards & fenders

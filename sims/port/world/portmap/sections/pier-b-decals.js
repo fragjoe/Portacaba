@@ -74,10 +74,10 @@ export function buildPierBDecals({makePrng, roads}) {
     const slotBays = [];
     PB.blocks.forEach((bx, bi) => PB.sections.forEach((sec, si) => {
       if (PB.empty(bi, si) || PB.isSC(bi, si)) return;
-      for (const z of pbBays(sec)) slotBays.push({x: bx - 1.7, z});
+      for (const z of pbBays(sec)) slotBays.push({x: bx + PB.rowsCenter, z});
     }));
     if (slotBays.length) {
-      const imSlot = new THREE.InstancedMesh(new THREE.PlaneGeometry(17, 17).rotateX(-PI / 2), slotMat, slotBays.length);
+      const imSlot = new THREE.InstancedMesh(new THREE.PlaneGeometry(PB.rowsWidth, PB.bay).rotateX(-PI / 2), slotMat, slotBays.length);
       slotBays.forEach((b, i) => imSlot.setMatrixAt(i, m4.compose(new THREE.Vector3(b.x, 0.042, b.z), q, new THREE.Vector3(1, 1, 1))));
       roads.add(imSlot);
     }

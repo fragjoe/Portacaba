@@ -1,7 +1,7 @@
 // Portmap section: pier B, the container terminal: cranes, container yard slots, RTG blocks, reefer and empty depots.
 
 import {CONTAINER_COLORS as CC, buildContainerField, BOX} from '../../../models/props.js';
-import {PB, pbBays} from '../pb-layout.js';
+import {PB, pbBays, boxOffset} from '../pb-layout.js';
 import {buildToyRedCabTractor, buildToyPrimeMover, buildToyTerminalTractor, buildToySkeletalTrailer, buildToyTerminalChassis, buildToyRTG, buildToyEmptyHandler, buildToyReachStacker, buildToyForklift, buildToyStraddleCarrier, EMPTY_HANDLER_CARRY} from '../../../models/vehicles.js';
 import {buildToyReeferRack, buildToyMegamaxSTS, buildToyLowProfileSTS, buildToyPanamaxSTS, buildToyQuayCrane} from '../../../models/infra.js';
 import * as THREE from 'three';
@@ -68,7 +68,7 @@ export async function buildPierBYard({onStep, gates, root, add}) {
         PB.emptyRows.forEach((u0, r) => {
           const u = PB.emptyX - bx + u0;
           let b = 0;
-          for (let z = sec[0] - 5; z - 4 >= sec[1]; z -= 8.6, b++) {
+          for (let z = sec[0] - (BOX.L20 / 2 + 1); z - BOX.L20 / 2 >= sec[1]; z -= PB.emptyStep, b++) {
             const t = rnd() < 0.08 ? 0 : 4 + (rnd() < 0.5 ? 1 : 0);
             const c = [CC.orange, CC.sky, CC.steel, CC.white, CC.lavender][Math.floor(rnd() * 5)];
             slot(`B${bi}.${si}.${b}.${r}`, 'empty', bx + u, z, BOX.L20, t, () => (rnd() < 0.7 ? c : pick()));
@@ -78,10 +78,12 @@ export async function buildPierBYard({onStep, gates, root, add}) {
       }
       if (reefer) {
         // a rack down the block with a row of reefers each side, two more rows toward the truck lane
-        const rack = buildToyReeferRack({bays: zs.length});
-        add(rack.group, bx - 5.3, (zs[0] + zs[zs.length - 1]) / 2, PI / 2);
-        zs.forEach((z, b) => [-8.9, -0.5 * BOX.ROW, 0.5 * BOX.ROW, 1.5 * BOX.ROW].forEach((u, r) => {
-          const t = u < 0 ? 2 : 1 + (rnd() < 0.5 ? 1 : 0);
+        const rack = buildToyReeferRack({bays: zs.length, pitch: PB.bay});
+        const rackX = -5.3; // the rack's centre across the block; a reefer row either side of it, then two more toward the lane
+        const rd = 1.6 + BOX.W / 2 + 0.3; // rack half width + gap + box half width
+        add(rack.group, bx + rackX, (zs[0] + zs[zs.length - 1]) / 2, PI / 2);
+        zs.forEach((z, b) => [rackX - rd, rackX + rd, rackX + rd + PB.rowPitch, rackX + rd + 2 * PB.rowPitch].forEach((u, r) => {
+          const t = r === 0 ? 2 : 1 + (rnd() < 0.5 ? 1 : 0);
           slot(`B${bi}.${si}.${b}.${r}`, 'reefer', bx + u, z, BOX.L40, t, (k) => (k === 1 && rnd() < 0.3 ? CC.kestrel : CC.white));
         }));
         // an RTG over the reefer section too (the rack is lower than its girders)
@@ -114,12 +116,12 @@ export async function buildPierBYard({onStep, gates, root, add}) {
         const z = zs[Math.floor(rnd() * zs.length)];
         const rtg = buildToyRTG({number: String(rn++).padStart(2, '0'), span: PB.rtgSpan});
         const overLane = rnd() < 0.5;
-        rtg.setTrolley(overLane ? LANE : PB.rows[Math.floor(rnd() * 5)]);
+        rtg.setTrolley(overLane ? LANE : PB.rows[Math.floor(rnd() * PB.rows.length)]);
         rtg.setHoist(overLane ? 6.4 : 12.5);
         add(rtg.group, bx, z, PI / 2);
         pierB.rtgs.push({rtg, block: bi, section: si, x: bx, z});
         const n = PB.north(bi);
-        if (overLane) truck(bx + LANE, z + (n ? -9.8 : 9.8), n ? PI / 2 : -PI / 2, rnd() < 0.5 ? pick() : null, PB.outside.includes(si) ? 'road' : 'tractor');
+        if (overLane) truck(bx + LANE, z + (n ? -1 : 1) * boxOffset(PB.outside.includes(si) ? 'road' : 'tractor'), n ? PI / 2 : -PI / 2, rnd() < 0.5 ? pick() : null, PB.outside.includes(si) ? 'road' : 'tractor');
       }
     }));
     // trucks travelling the RTG lanes (with the lane) and the two-way cross aisles (keeping left)
@@ -137,7 +139,7 @@ export async function buildPierBYard({onStep, gates, root, add}) {
       eh.setLift(5.3);
       add(eh.group, ex - EMPTY_HANDLER_CARRY, -110, 0);
       ehs.push({eh, x: ex - EMPTY_HANDLER_CARRY, z: -110, ry: 0});
-      truck(ex, -110 - 9.9, PI / 2, CC.sky, 'road');
+      truck(ex, -110 - boxOffset('road'), PI / 2, CC.sky, 'road');
       const eh3 = buildToyEmptyHandler({number: '03'});
       eh3.setLift(12);
       add(eh3.group, ex + PB.emptyRows[2] - EMPTY_HANDLER_CARRY, -150, 0);
@@ -238,8 +240,8 @@ export async function buildPierBYard({onStep, gates, root, add}) {
           else straddle(lx, z - hz * 18, dir, 11.5);
         } else {
           crane.landing = {x: lx, z, y: 1.5, ry: PI / 2, mode: 'chassis', box: null};
-          crane.stop = {x: lx, z: z + hz * 9.8, ry: dir, who: 'tractor'};
-          truck(lx, z + hz * (k === 3 ? 9.8 : 24), dir, k === 2 || k === 3 ? pick() : null);
+          crane.stop = {x: lx, z: z + hz * boxOffset('tractor'), ry: dir, who: 'tractor'};
+          truck(lx, z + hz * (k === 3 ? boxOffset('tractor') : 24), dir, k === 2 || k === 3 ? pick() : null);
         }
         n++;
       }
@@ -271,9 +273,9 @@ export async function buildPierBYard({onStep, gates, root, add}) {
         rs.reach(rx, ryh);
         rss.push({rs, x, z, ry});
       };
-      truck(250, 80 + 9.9, -PI / 2, pick(), 'road');
+      truck(250, 80 + boxOffset('road'), -PI / 2, pick(), 'road');
       stacker('04', 237, 80, 0, 13, BOX.ON_CHASSIS);
-      truck(178, 63 - 9.9, PI / 2, pick(), 'road');
+      truck(178, 63 - boxOffset('road'), PI / 2, pick(), 'road');
       stacker('05', 191, 63, PI, 13, BOX.ON_CHASSIS);
       stacker('06', 191, 95, 0, 11.3, 11);
       pierB.reachStackers = rss;

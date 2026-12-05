@@ -32,7 +32,7 @@ export async function buildPierCAndRail({onStep, ticks, add, root}) {
     'B04-1 (Plate)': [390.6, -42.3], 'B04-2 (Plate)': [403.6, -42.3], 'B04-3 (Plate)': [390.6, -37.6], 'B04-4 (Plate)': [403.5, -37.7],
     'B05-1 (Plate)': [390.8, -32.9], 'B05-2 (Plate)': [403.6, -33.0], 'B05-3 (Plate)': [390.9, -28.2], 'B05-4 (Plate)': [403.5, -28.0],
     'B06-1 (Pipe)': [391.4, -17.5], 'B06-2 (Pipe)': [403.5, -23.2], 'B06-3 (Pipe)': [391.3, -23.0], 'B06-4 (Pipe)': [403.5, -17.5],
-    'B07-1 (HBeam)': [391.4, -13.6], 'B07-2 (HBeam)': [403.3, -13.7], 'B07-3 (HBeam)': [391.4, -10.0], 'B07-4 (HBeam)': [403.3, -9.8],
+    'B07-1 (HBeam)': [391.4, -13.6], 'B07-2 (HBeam)': [403.3, -13.7], 'B07-3 (HBeam)': [391.4, -10.0], 'B07-4 (HBeam)': [403.3, -9.8], // box-ok: cargo coordinates
   };
   const openYard = buildToyPierCOpenStorage();
   for (const item of openYard.items) {

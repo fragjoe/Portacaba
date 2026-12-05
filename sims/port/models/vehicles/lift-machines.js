@@ -13,6 +13,8 @@ import {pick} from '../../core/scale.js';
 
 /** how far ahead of the empty handler's centre a 20 ft box hangs when it carries one */
 export const EMPTY_HANDLER_CARRY = 5.1;
+/** half the straddle carrier's leg-to-leg width (the layout of its blocks depends on it) */
+export const straddleHalfWidth = () => 2.7 * pick(0.74, 1);
 import {spreaderGeo} from './parts.js';
 
 const PI = Math.PI;

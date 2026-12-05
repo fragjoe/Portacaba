@@ -10,7 +10,7 @@ export function buildToyReeferRack({bays = 5, pitch = 17} = {}) {
   const M = mats();
   const group = new THREE.Group();
   const L = bays * pitch;
-  tpl(`reefer|${bays}`, (P) => {
+  tpl(`reefer|${bays}|${pitch}`, (P) => {
     const steel = toyMat('#8fb0f7', {paint: true, rough: 0.5});
     for (let i = 0; i <= bays; i++) {
       const x = -L / 2 + i * pitch;

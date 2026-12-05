@@ -7,10 +7,25 @@
 // The berths: ships at x -+167 centred z -414 and -150; three cranes over each,
 // on hatches (ship-local bay x) clear of the deckhouse.
 import {BOX} from '../../models/props.js';
+import {buildToyTerminalTractor, buildToyPrimeMover, buildToyTerminalChassis, buildToySkeletalTrailer, straddleHalfWidth} from '../../models/vehicles.js';
+
+// The yard grid follows the container (core/scale.js): a bay is one 40 ft box plus 1 m along z, a row one box width plus 0.3 m
+// across x. Six rows fill the RTG span between its legs and the truck lane (the old 1.35x boxes left room for five), so the same
+// footprint holds more boxes.
+const BAY = BOX.L40 + 1.0;
+const ROW_P = BOX.W + 0.3;
+const ROWS_N = 6;
+const ROW_LAST = 6.7 - BOX.W / 2; // the row beside the truck lane (its edge 0.35 m short of the lane at +7.05)
+const ROWS = Array.from({length: ROWS_N}, (_, k) => ROW_LAST - (ROWS_N - 1 - k) * ROW_P);
+const SC_PITCH = 4.2; // straddle rows: the carrier's legs (+-straddleHalfWidth) clear the neighbouring boxes
 
 export const PB = {
   blocks: [-85, -51, -17, 17, 51, 85],
-  rows: [-2.5, -1.5, -0.5, 0.5, 1.5].map((k) => k * BOX.ROW), // five rows of boxes, one box width apart
+  bay: BAY,
+  rowPitch: ROW_P,
+  rows: ROWS,
+  rowsCenter: ROWS.reduce((a, b) => a + b, 0) / ROWS_N,
+  rowsWidth: ROWS_N * ROW_P,
   rtgSpan: 12.5,
   lane: 9.35,
   laneW: 4.6,
@@ -24,13 +39,14 @@ export const PB = {
   // the empty depot (block 5's place in section 0): two pairs of rows of 20 ft empties either side of a 21.6 m working
   // aisle centred on x 84, the outside trucks' lane down its middle
   emptyX: 84,
-  emptyRows: [-15.9, -12.5, 12.5, 15.9],
+  emptyRows: [-(12.5 + ROW_P), -12.5, 12.5, 12.5 + ROW_P],
+  emptyStep: BOX.L20 + 0.6, // 20 ft empties along z
   // the straddle carriers' three blocks: section 2 of blocks 0-2 (the west half by the berth; blocks 3-5 there stay RTG
   // blocks for the tractors). Each: 4 single rows of 40 ft boxes every 6.5 m about the block's centre (the carrier's
   // legs run in the gaps), 2 high (a carrier lifts 1 over 2), worked from both ends: the aisle at z -382 and the apron
   // loop's head lane; 8 m between the blocks. The carriers shuttle between them and the cranes of the north berth
   // (z -414); the south berth keeps the tractors.
-  sc: {section: 2, blocks: [0, 1, 2], offsets: [-9.75, -3.25, 3.25, 9.75], berth: -414},
+  sc: {section: 2, blocks: [0, 1, 2], pitch: SC_PITCH, offsets: [-1.5, -0.5, 0.5, 1.5].map((k) => k * SC_PITCH), legX: straddleHalfWidth(), berth: -414},
   // gate B's forecourt, between the ring's north side and the pier, all inside the fence. Gate B is two gates facing
   // east on a lane at z 132 alongside the ring: in at x -100 (2 lanes, the queue ±180 m back to where it leaves the ring
   // at x -330, room for ±14 trucks), out at x 110 (±3 trucks of queue before it, then onto the ring at x 210). Behind the
@@ -59,6 +75,17 @@ PB.sc.rows = PB.sc.blocks.flatMap((bi) => PB.sc.offsets.map((u) => PB.blocks[bi]
 /** the bay centres (z) of a yard section */
 export const pbBays = ([z0, z1]) => {
   const out = [];
-  for (let z = z0 - 8.5; z - 8.5 >= z1; z -= 17) out.push(z);
+  for (let z = z0 - BAY / 2; z - BAY / 2 >= z1; z -= BAY) out.push(z);
   return out;
 };
+
+let _off = null;
+/** how far the box's centre sits behind the tractor's centre on a coupled truck: 'tractor' (yard tractor + terminal chassis) or
+ *  'road' (prime mover + skeletal trailer); from the builders' own coupling data, so it follows the scale */
+export function boxOffset(kind) {
+  if (!_off) {
+    const f = (tt, ch) => -(tt.fifth.x - ch.kingpin + ch.boxX);
+    _off = {tractor: f(buildToyTerminalTractor(), buildToyTerminalChassis()), road: f(buildToyPrimeMover({livery: 'kestrel'}), buildToySkeletalTrailer())};
+  }
+  return _off[kind];
+}

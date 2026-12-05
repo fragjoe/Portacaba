@@ -441,13 +441,13 @@ export async function buildRoadLayout({onStep, pad, roads, hwyMat, add}) {
   {
     const [z0, z1] = PB.sections[PB.sc.section];
     for (const bi of PB.sc.blocks) {
-      const x0 = PB.blocks[bi] + PB.sc.offsets[0] - 3.25;
-      const x1 = PB.blocks[bi] + PB.sc.offsets[PB.sc.offsets.length - 1] + 3.25;
+      const x0 = PB.blocks[bi] + PB.sc.offsets[0] - PB.sc.pitch / 2;
+      const x1 = PB.blocks[bi] + PB.sc.offsets[PB.sc.offsets.length - 1] + PB.sc.pitch / 2;
       for (const z of [z0 + 4, z1 - 4]) marksY.push({x: (x0 + x1) / 2, z, l: x1 - x0, w: 0.4, ry: 0});
       for (const x of [x0, x1]) marksY.push({x, z: (z0 + z1) / 2, l: z0 - z1 + 8, w: 0.4, ry: PI / 2});
     }
     // the leg tracks: a short yellow line each side of every row at both ends
-    for (const x of PB.sc.rows) for (const sx of [-2.7, 2.7]) for (const z of [z0 + 1, z1 - 1]) marksY.push({x: x + sx, z, l: 6, w: 0.3, ry: PI / 2});
+    for (const x of PB.sc.rows) for (const sx of [-PB.sc.legX, PB.sc.legX]) for (const z of [z0 + 1, z1 - 1]) marksY.push({x: x + sx, z, l: 6, w: 0.3, ry: PI / 2});
     // each row both ways, from the aisle's centre to the head lane's: a carrier from a west crane comes off the head lane
     // south down a row and leaves west along the aisle; one from an east crane comes in off the aisle north up a row and
     // leaves east along the head lane (the head lane, the aisle and the apron loop link them to the crane lanes)

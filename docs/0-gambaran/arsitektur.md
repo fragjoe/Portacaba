@@ -53,7 +53,7 @@ semua   →  sims/kit/ (mesin netral: runtime, HUD, director)      tidak ada imp
 | Jadwal dan jalur film, `pose(t)`, benda untuk uji tabrakan | `world/world.js` |
 | Kamera, klik, UI produk film | `apps/3-release/port-film/film.js` |
 | Daftar model bench, panel, UI katalog | `apps/1-build/port-bench/` |
-| Konfigurasi kamera tersimpan untuk still (`--config`) | `apps/2-test/capture/*.json` |
+| Konfigurasi kamera tersimpan untuk still (`--config`) | `apps/2-test/capture/*.json` (`truck-*.json` menyorot kabin merah di `port-bench`) |
 | Build halaman, capture video, uji tabrakan headless | `sims/build.mjs`, `sims/capture.mjs`, `sims/run-collide.mjs` |
 
 Lampiran: sistem hulu dari kerangka `simulator` (Rampline, Plantline, Buildline, Stockline) hidup di

@@ -74,8 +74,9 @@ Urutan Fase 2 mengikuti ketergantungan: peti dulu karena semua alat angkat dihit
 | Spreader STS | selesai | mode 20/40/45 ft memakai jarak twistlock ISO (±2,93 / 5,99 / 6,70 m); lebar kontak mengikuti `BOX.W` |
 | Straddle carrier | selesai | rangka 15,6 m (13,2 m antar-kaki untuk peti 12,19 m), lebar 4,9 m, tinggi tetap (1-over-4) |
 | Reach stacker, empty handler | **dibiarkan, perlu referensi terkunci** | badan terukur ±1,0–1,2× (reach stacker 10,6 × 3,7 × 4,45 m hampir nyata; EH ±1,2×); spreader sudah ISO. Mengecilkannya tanpa referensi terkunci hanya menebak |
-| Fitur manusia crane dan gerbang (handrail, pintu, catwalk, rung) | **belum** | H 2,4 → 1,75 m |
-| Rel STS | **belum** | gauge 20 → 30,48 m |
+| Fitur manusia crane STS (handrail 1,05 m, pintu 2,0 m, rung 0,3 m, tangga 0,18 m) | selesai | `HUMAN` di `core/scale.js` menggantikan `H_TERM` / `RAIL_H`; semua file STS dan `crane/frame.js` memakainya; jumlah anak tangga mengikuti rise |
+| Gerbang | selesai (vertikal) | kanopi, kiosk, portal OCR, dan palang diturunkan (×0,75) ke kelonggaran truk nyata; lebar lajur tetap karena itu tata letak |
+| Rel STS | **default sudah nyata, peta ditahan** | default gauge 30,48 m (QC, Panamax, low-profile; Megamax sudah); peta pier B memasang `railGauge: 20` eksplisit karena apron-nya digambar untuk 20 m. Melebarkannya = Fase 3 (tata letak) |
 
 Yard peta kini berisi peti ISO di slot berpitch lama, jadi tampak renggang: itu pekerjaan Fase 3 (D4: lebih padat).
 

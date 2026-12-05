@@ -1,8 +1,8 @@
 // Reusable crane fittings: box-section beams, sheaves, handrail runs and catwalks.
 
 import * as THREE from 'three';
+import {HUMAN} from '../../../core/scale.js';
 import {rb} from '../../../core/parts.js';
-import {RAIL_H} from './spec.js';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -28,7 +28,7 @@ function addSheave(P, steelMat, darkMat, x, y, z, r = 0.48, w = 0.28) {
 }
 
 /** Add a handrail run between two 3D points (x0,y0,z0) -> (x1,y1,z1) at deck level. */
-function addHandrailRun(P, railMat, x0, z0, x1, z1, deckY, h = RAIL_H) {
+function addHandrailRun(P, railMat, x0, z0, x1, z1, deckY, h = HUMAN.RAIL) {
   const len = Math.hypot(x1 - x0, z1 - z0);
   if (len < 0.2) return;
   for (const ry of [deckY + h, deckY + h * 0.52]) {

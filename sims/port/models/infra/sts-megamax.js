@@ -2,12 +2,13 @@
 //
 //   buildToyMegamaxSTS({number, railGauge}) -> {group, setTrolley, setHoist, setBoom, setSpreaderMode, setFlippers, setTwistlock, head, tip, cabCam, workCam}
 import * as THREE from 'three';
+import {HUMAN} from '../../core/scale.js';
 import {toyMat} from '../../core/style.js';
 import {tpl, part, mats, cylG, decalMat} from '../../core/parts.js';
 import {buildToySTSSpreader} from './sts-spreader.js';
 import {logoPlate} from '../../core/logos.js';
 import {
-  STS_PAL, H_TERM, RAIL_H, claddingTex, louverTex,
+  STS_PAL, claddingTex, louverTex,
   addBoxBeam, addSheave, addHandrailRun, addCatwalk, buildSTSUndercarriage, buildSTSTrolley,
 } from './sts-parts.js';
 
@@ -107,7 +108,7 @@ export function buildToyMegamaxSTS({number = 'M1', railGauge = MEGAMAX_QC.rail *
     P.ext(steel, 0.3, 2.6, yRoof - 0.05, yRoof + 1.05, mhZ0 + 1.4, mhZ0 + 5.8, 0.1);
     P.ext(dark, -0.25, 0.25, yRoof + 1.45, yRoof + 1.9, mhZ0 + 7.2, mhZ1 + 2.2, 0.06);
     P.ext(safety, -0.36, 0.36, yRoof + 1.0, yRoof + 1.48, mhZ1 + 1.2, mhZ1 + 1.9, 0.05);
-    P.ext(deep, -3.1, -1.9, gird + 0.75, gird + 0.75 + 1.15 * H_TERM, mhZ0 - 0.06, mhZ0 + 0.04, 0.04);
+    P.ext(deep, -3.1, -1.9, gird + 0.75, gird + 0.75 + 1.15 * HUMAN.H, mhZ0 - 0.06, mhZ0 + 0.04, 0.04);
     P.ext(M.glass, -1.3, 0.9, gird + 2.1, gird + 3.4, mhZ0 - 0.05, mhZ0 + 0.04, 0.03);
     P.ext(steel, -1.3, 1.3, gird + 1.0, gird + 3.6, mhZ1 - 0.05, mhZ1 + 0.05, 0.04);
     P.print(louver, 2.3, 2.3, 0, gird + 2.3, mhZ1 + 0.06, 0);
@@ -143,8 +144,8 @@ export function buildToyMegamaxSTS({number = 'M1', railGauge = MEGAMAX_QC.rail *
     // Elevator cage tower along landside leg
     P.ext(steel, legX - 0.6, legX + 0.6, 3.6, gird + 0.6, rail + 0.65, rail + 1.75, 0.05);
     P.ext(crimson, legX - 0.5, legX + 0.5, 4.0, 7.2, rail + 0.75, rail + 1.65, 0.06);
-    for (const dz of [-0.3, 0.3]) P.bar(dark, [ladX(3.6), 3.6, ladZ + dz], [upX1, gird + 0.7 + RAIL_H, ladZ + dz], 0.055);
-    for (let y = 3.9; y <= gird + 0.6; y += 0.4) P.bar(safety, [ladX(y), y, ladZ - 0.3], [ladX(y), y, ladZ + 0.3], 0.04);
+    for (const dz of [-0.3, 0.3]) P.bar(dark, [ladX(3.6), 3.6, ladZ + dz], [upX1, gird + 0.7 + HUMAN.RAIL, ladZ + dz], 0.055);
+    for (let y = 3.9; y <= gird + 0.6; y += HUMAN.RUNG) P.bar(safety, [ladX(y), y, ladZ - 0.3], [ladX(y), y, ladZ + 0.3], 0.04);
   }, group);
 
   // 72 m Tapered Outreach Boom + Double Forestay Anchors (inner at 52% Lout, outer at tip)

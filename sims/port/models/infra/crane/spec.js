@@ -1,6 +1,7 @@
 // Quay crane spec: palette (by colour role), main dimensions QC and the human-scale constants (@scale terminal).
 
 import {PORT} from '../../../core/style.js';
+import {pick} from '../../../core/scale.js';
 
 
 const PAL = {
@@ -13,11 +14,9 @@ const PAL = {
   safety: PORT.signal.work, // signal (handrails, safety accents)
 };
 
-const QC = {top: 21, gird: 22.6, apex: 36, outreach: -56, back: 24, legX: 10.8, rail: 10};
+const QC = {top: 21, gird: 22.6, apex: 36, outreach: -56, back: 24, legX: 10.8, get rail() {return pick(15.24, 10);}}; // half the rail gauge: real 30.48 m
 
-// @scale terminal (H = 2.4 m): handrail = 1.44 m, catwalk = 1.2 m, door = 2.76 x 1.2 m, ladder rung = 0.4 m.
-const H_TERM = 2.4;
-const RAIL_H = 0.6 * H_TERM; // 1.44 m
+// Human-facing dimensions come from HUMAN (core/scale.js): handrail 0.6 H, door 1.15 H, rung 0.17 H.
 
 
-export {H_TERM, PAL, QC, RAIL_H};
+export {PAL, QC};

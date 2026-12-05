@@ -2,12 +2,13 @@
 //
 //   buildToyPanamaxSTS({number, railGauge}) -> {group, setTrolley, setHoist, setBoom, setSpreaderMode, setFlippers, setTwistlock, head, tip, cabCam, workCam}
 import * as THREE from 'three';
+import {HUMAN, pick} from '../../core/scale.js';
 import {toyMat} from '../../core/style.js';
 import {tpl, part, mats, cylG, decalMat} from '../../core/parts.js';
 import {buildToySTSSpreader} from './sts-spreader.js';
 import {logoPlate} from '../../core/logos.js';
 import {
-  STS_PAL, H_TERM, RAIL_H, claddingTex, louverTex,
+  STS_PAL, claddingTex, louverTex,
   addBoxBeam, addSheave, addHandrailRun, addCatwalk, buildSTSUndercarriage, buildSTSTrolley,
 } from './sts-parts.js';
 
@@ -17,7 +18,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const paint = (c, r = 0.54) => toyMat(c, {paint: true, rough: r});
 
-export const PANAMAX_QC = {top: 19.4, gird: 21.0, apex: 32.5, outreach: -46, back: 18, legX: 10.8, rail: 9.1};
+export const PANAMAX_QC = {top: 19.4, gird: 21.0, apex: 32.5, outreach: -46, back: 18, legX: 10.8, get rail() {return pick(15.24, 9.1);}};
 
 /**
  * ZPMC / Paceco-class Panamax STS Quay Crane (13-15 rows, ~37 m outreach past waterside rail).
@@ -117,7 +118,7 @@ export function buildToyPanamaxSTS({number = 'P1', lift = 0, railGauge = PANAMAX
     for (const mz of [mhZ0 + 4.4, mhZ1 - 0.3]) P.ext(steel, -1.1, 1.1, yRoof + 1.48, yRoof + 1.68, mz - 0.12, mz + 0.12, 0.03);
     for (const sx of [-1, 1]) P.ext(steel, sx * 1.0 - 0.1, sx * 1.0 + 0.1, yRoof - 0.05, yRoof + 1.55, mhZ1 - 0.42, mhZ1 - 0.18, 0.03);
     P.ext(safety, -0.3, 0.3, yRoof + 0.78, yRoof + 1.18, mhZ1 + 0.7, mhZ1 + 1.3, 0.04);
-    P.ext(deep, -2.8, -1.6, gird + 0.6, gird + 0.6 + 1.15 * H_TERM, mhZ0 - 0.06, mhZ0 + 0.04, 0.04);
+    P.ext(deep, -2.8, -1.6, gird + 0.6, gird + 0.6 + 1.15 * HUMAN.H, mhZ0 - 0.06, mhZ0 + 0.04, 0.04);
     P.ext(M.glass, -1.1, 0.8, gird + 1.75, gird + 2.95, mhZ0 - 0.05, mhZ0 + 0.04, 0.03);
     P.ext(steel, -1.1, 1.1, gird + 0.85, gird + 3.0, mhZ1 - 0.05, mhZ1 + 0.05, 0.04);
     P.print(louver, 1.9, 1.9, 0, gird + 1.9, mhZ1 + 0.06, 0);
@@ -149,7 +150,7 @@ export function buildToyPanamaxSTS({number = 'P1', lift = 0, railGauge = PANAMAX
     const stX = legX + 1.75, sz0 = rail + 2.65, sz1 = rail + 0.85, sy1 = 2.55;
     for (const dx of [-0.5, 0.5]) {
       P.bar(dark, [stX + dx, 0.05, sz0], [stX + dx, sy1, sz1], 0.065);
-      P.bar(safety, [stX + dx, 0.9, sz0], [stX + dx, sy1 + RAIL_H, sz1], 0.05);
+      P.bar(safety, [stX + dx, 0.9, sz0], [stX + dx, sy1 + HUMAN.RAIL, sz1], 0.05);
     }
     for (let i = 1; i <= 8; i++) {
       const t = i / 9;
@@ -160,8 +161,8 @@ export function buildToyPanamaxSTS({number = 'P1', lift = 0, railGauge = PANAMAX
     P.ext(steel, 4.25, upX1 + 0.15, gird + 0.45, gird + 0.6, ladZ - 0.7, ladZ + 0.7, 0.04);
     addHandrailRun(P, safety, 4.25, ladZ - 0.64, upX1 + 0.1, ladZ - 0.64, gird + 0.52);
     addHandrailRun(P, safety, 4.25, ladZ + 0.64, upX1 + 0.1, ladZ + 0.64, gird + 0.52);
-    for (const dz of [-0.3, 0.3]) P.bar(dark, [ladX(2.55), 2.55, ladZ + dz], [upX1, gird + 0.52 + RAIL_H, ladZ + dz], 0.05);
-    for (let y = 2.8; y <= gird + 0.45; y += 0.4) P.bar(safety, [ladX(y), y, ladZ - 0.3], [ladX(y), y, ladZ + 0.3], 0.035);
+    for (const dz of [-0.3, 0.3]) P.bar(dark, [ladX(2.55), 2.55, ladZ + dz], [upX1, gird + 0.52 + HUMAN.RAIL, ladZ + dz], 0.05);
+    for (let y = 2.8; y <= gird + 0.45; y += HUMAN.RUNG) P.bar(safety, [ladX(y), y, ladZ - 0.3], [ladX(y), y, ladZ + 0.3], 0.035);
   }, group);
 
   // Outreach boom (tapered, shorter Panamax span)

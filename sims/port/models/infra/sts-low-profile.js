@@ -2,12 +2,13 @@
 //
 //   buildToyLowProfileSTS({number, railGauge}) -> {group, setTrolley, setHoist, setBoom, setSpreaderMode, setFlippers, setTwistlock, head, tip, cabCam, workCam}
 import * as THREE from 'three';
+import {HUMAN, pick} from '../../core/scale.js';
 import {toyMat} from '../../core/style.js';
 import {tpl, part, mats, cylG} from '../../core/parts.js';
 import {buildToySTSSpreader} from './sts-spreader.js';
 import {logoPlate} from '../../core/logos.js';
 import {
-  STS_PAL, H_TERM, RAIL_H, claddingTex,
+  STS_PAL, claddingTex,
   addBoxBeam, addHandrailRun, addCatwalk, buildSTSUndercarriage, buildSTSTrolley,
 } from './sts-parts.js';
 
@@ -17,7 +18,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const paint = (c, r = 0.54) => toyMat(c, {paint: true, rough: r});
 
-export const LOW_PROFILE_QC = {top: 21.0, gird: 22.6, maxY: 31.5, outreach: -52, back: 26, legX: 10.8, rail: 10.0, stowSlide: 40.0};
+export const LOW_PROFILE_QC = {top: 21.0, gird: 22.6, maxY: 31.5, outreach: -52, back: 26, legX: 10.8, get rail() {return pick(15.24, 10.0);}, stowSlide: 40.0};
 
 /**
  * Low-Profile Shuttle-Boom STS Crane (NO A-frame, NO forestays; flat Warren-truss bridge + sliding boom).
@@ -111,8 +112,8 @@ export function buildToyLowProfileSTS({number = 'L1', lift = 0, railGauge = LOW_
     P.ext(steel, 4.0, upX1 + 0.15, gird + 0.42, gird + 0.58, ladZ - 0.65, ladZ + 0.65, 0.04);
     addHandrailRun(P, safety, 4.0, ladZ - 0.6, upX1 + 0.1, ladZ - 0.6, gird + 0.5);
     addHandrailRun(P, safety, 4.0, ladZ + 0.6, upX1 + 0.1, ladZ + 0.6, gird + 0.5);
-    for (const dz of [-0.3, 0.3]) P.bar(dark, [ladX(2.75), 2.75, ladZ + dz], [upX1, gird + 0.5 + RAIL_H, ladZ + dz], 0.05);
-    for (let y = 3.0; y <= gird + 0.4; y += 0.4) P.bar(safety, [ladX(y), y, ladZ - 0.3], [ladX(y), y, ladZ + 0.3], 0.035);
+    for (const dz of [-0.3, 0.3]) P.bar(dark, [ladX(2.75), 2.75, ladZ + dz], [upX1, gird + 0.5 + HUMAN.RAIL, ladZ + dz], 0.05);
+    for (let y = 3.0; y <= gird + 0.4; y += HUMAN.RUNG) P.bar(safety, [ladX(y), y, ladZ - 0.3], [ladX(y), y, ladZ + 0.3], 0.035);
   }, group);
 
   // Sliding Shuttle Boom (translates horizontally along +Z by k * 40 m; >= 26 m overlap inside bridge!)

@@ -1,10 +1,10 @@
 // The quay crane's static frame (merged once per key by tpl): undercarriage bogies, legs, portal and sill beams, machinery house, cab, catwalks, stairs and ladders.
 
 import {addBoxBeam, addCatwalk, addHandrailRun, addSheave} from './fittings.js';
+import {HUMAN, pick} from '../../../core/scale.js';
 import {decalMat} from '../../../core/parts.js';
 import {louverTex, claddingTex} from './textures.js';
 import * as THREE from 'three';
-import {H_TERM, RAIL_H} from './spec.js';
 import {logoPlate} from '../../../core/logos.js';
 
 const PI = Math.PI;
@@ -165,8 +165,8 @@ export function buildQuayCraneFrame({gird, top, P, white, legTopX, rail, back, s
   P.add(steel, new THREE.TubeGeometry(hCurve, 10, 0.045, 8, false), 0, 0, 0);
   // Roof access ladder on front-right wall (x = +2.6, clear of door & boom hoist fairleads) + open safety cage hoops
   const rlX = 2.6, rlZ = mhZ0 - 0.18;
-  for (const dx of [-0.26, 0.26]) P.bar(dark, [rlX + dx, gird + 0.6, rlZ], [rlX + dx, yRoof + RAIL_H, rlZ], 0.045);
-  for (let y = gird + 0.9; y <= yRoof + 0.1; y += 0.4) P.bar(safety, [rlX - 0.26, y, rlZ], [rlX + 0.26, y, rlZ], 0.035);
+  for (const dx of [-0.26, 0.26]) P.bar(dark, [rlX + dx, gird + 0.6, rlZ], [rlX + dx, yRoof + HUMAN.RAIL, rlZ], 0.045);
+  for (let y = gird + 0.9; y <= yRoof + 0.1; y += HUMAN.RUNG) P.bar(safety, [rlX - 0.26, y, rlZ], [rlX + 0.26, y, rlZ], 0.035);
   for (let y = gird + 2.8; y <= yRoof - 0.2; y += 1.8) {
     P.bar(dark, [rlX - 0.36, y, rlZ], [rlX - 0.36, y, rlZ - 0.52], 0.03);
     P.bar(dark, [rlX + 0.36, y, rlZ], [rlX + 0.36, y, rlZ - 0.52], 0.03);
@@ -185,7 +185,7 @@ export function buildQuayCraneFrame({gird, top, P, white, legTopX, rail, back, s
     P.ext(floodMat, fx - 0.18, fx + 0.18, gird + 4.85, gird + 5.0, mhZ1 + 0.16, mhZ1 + 0.21, 0.01);
   }
   // Machinery house front door (with peep window & rain hood) + front window next to door + rear roll-up service door
-  P.ext(deep, -3.0, -1.8, gird + 0.65, gird + 0.65 + 1.15 * H_TERM, mhZ0 - 0.06, mhZ0 + 0.04, 0.04);
+  P.ext(deep, -3.0, -1.8, gird + 0.65, gird + 0.65 + 1.15 * HUMAN.H, mhZ0 - 0.06, mhZ0 + 0.04, 0.04);
   P.ext(M.glass, -2.62, -2.18, gird + 2.1, gird + 2.65, mhZ0 - 0.08, mhZ0 - 0.02, 0.01);
   P.ext(steel, -3.15, -1.65, gird + 3.4, gird + 3.55, mhZ0 - 0.45, mhZ0 + 0.02, 0.03);
   // Front control window beside door (no side louvers next to koneksea logo!)
@@ -229,9 +229,9 @@ export function buildQuayCraneFrame({gird, top, P, white, legTopX, rail, back, s
   const afZ = (t) => lerp(afBaseZ, apexZ + 0.65, t);
   for (const dz of [-0.32, 0.32]) {
     P.bar(dark, [afX(0), afY(0), afZ(0) + dz], [afX(1), afY(1), afZ(1) + dz], 0.055);
-    P.bar(safety, [afX(0), afY(0) + RAIL_H, afZ(0) + dz], [afX(1), afY(1) + RAIL_H, afZ(1) + dz], 0.045);
+    P.bar(safety, [afX(0), afY(0) + HUMAN.RAIL, afZ(0) + dz], [afX(1), afY(1) + HUMAN.RAIL, afZ(1) + dz], 0.045);
     for (const t of [0, 0.33, 0.66, 1]) {
-      P.bar(safety, [afX(t), afY(t), afZ(t) + dz], [afX(t), afY(t) + RAIL_H, afZ(t) + dz], 0.045);
+      P.bar(safety, [afX(t), afY(t), afZ(t) + dz], [afX(t), afY(t) + HUMAN.RAIL, afZ(t) + dz], 0.045);
     }
   }
   for (let i = 1; i <= 24; i++) {
@@ -251,12 +251,13 @@ export function buildQuayCraneFrame({gird, top, P, white, legTopX, rail, back, s
   const stX = legX + 1.75, sz0 = rail + 2.85, sz1 = rail + 0.85, sy1 = 2.75;
   for (const dx of [-0.55, 0.55]) {
     P.bar(dark, [stX + dx, 0.05, sz0], [stX + dx, sy1, sz1], 0.07);
-    P.bar(safety, [stX + dx, 0.9, sz0], [stX + dx, sy1 + RAIL_H, sz1], 0.055);
+    P.bar(safety, [stX + dx, 0.9, sz0], [stX + dx, sy1 + HUMAN.RAIL, sz1], 0.055);
     P.bar(safety, [stX + dx, 0.05, sz0], [stX + dx, 0.9, sz0], 0.055);
-    P.bar(safety, [stX + dx, sy1, sz1], [stX + dx, sy1 + RAIL_H, sz1], 0.055);
+    P.bar(safety, [stX + dx, sy1, sz1], [stX + dx, sy1 + HUMAN.RAIL, sz1], 0.055);
   }
-  for (let i = 1; i <= 9; i++) {
-    const t = i / 10;
+  const nStep = pick(Math.round(sy1 / HUMAN.RISE), 10); // treads: one per stair rise (legacy: 10)
+  for (let i = 1; i < nStep; i++) {
+    const t = i / nStep;
     P.ext(steel, stX - 0.52, stX + 0.52, lerp(0, sy1, t) - 0.04, lerp(0, sy1, t) + 0.04, lerp(sz0, sz1, t) - 0.16, lerp(sz0, sz1, t) + 0.16, 0.02);
   }
   // Sill-top fenced walkway from stair top (x = stX) to ladder base (x = legX + 0.95)
@@ -268,8 +269,8 @@ export function buildQuayCraneFrame({gird, top, P, white, legTopX, rail, back, s
   P.ext(dark, legTopX - 4.85, legTopX - 0.9, 14.18, 14.35, ladZ - 1.54, ladZ + 1.54, 0.05);
   P.ext(whiteClad, legTopX - 4.8, legTopX - 0.95, 14.3, 17.55, ladZ - 1.5, ladZ + 1.5, 0.22);
   P.ext(blue, legTopX - 4.95, legTopX - 0.8, 17.25, 17.75, ladZ - 1.6, ladZ + 1.6, 0.12);
-  P.ext(deep, legTopX - 3.2, legTopX - 2.0, 14.35, 14.35 + 1.15 * H_TERM, ladZ + 1.46, ladZ + 1.56, 0.03);
-  P.ext(steel, legTopX - 3.35, legTopX - 1.85, 14.35 + 1.15 * H_TERM, 14.5 + 1.15 * H_TERM, ladZ + 1.48, ladZ + 1.95, 0.03);
+  P.ext(deep, legTopX - 3.2, legTopX - 2.0, 14.35, 14.35 + 1.15 * HUMAN.H, ladZ + 1.46, ladZ + 1.56, 0.03);
+  P.ext(steel, legTopX - 3.35, legTopX - 1.85, 14.35 + 1.15 * HUMAN.H, 14.5 + 1.15 * HUMAN.H, ladZ + 1.48, ladZ + 1.95, 0.03);
   // Framed panoramic dark glass windows + sun visor on -Z (quay/ship view) + outdoor AC unit on -X
   P.ext(M.glass, legTopX - 4.3, legTopX - 1.4, 15.35, 16.85, ladZ - 1.54, ladZ - 1.44, 0.04);
   P.ext(steel, legTopX - 4.4, legTopX - 1.3, 16.85, 16.96, ladZ - 1.88, ladZ - 1.48, 0.03); // sun visor
@@ -291,12 +292,12 @@ export function buildQuayCraneFrame({gird, top, P, white, legTopX, rail, back, s
   addHandrailRun(P, safety, 4.45, ladZ + 0.66, upX1 + 0.1, ladZ + 0.66, gird + 0.6);
   // Tapered surface-conforming vertical ladder along leg outer face + standoff brackets + closed-top safety cage
   for (const dz of [-0.32, 0.32]) {
-    P.bar(dark, [ladX(2.75), 2.75, ladZ + dz], [upX1, gird + 0.6 + RAIL_H, ladZ + dz], 0.055);
+    P.bar(dark, [ladX(2.75), 2.75, ladZ + dz], [upX1, gird + 0.6 + HUMAN.RAIL, ladZ + dz], 0.055);
   }
-  for (let y = 3.0; y <= gird + 0.5; y += 0.4) {
+  for (let y = 3.0; y <= gird + 0.5; y += HUMAN.RUNG) {
     const lx = ladX(y);
     P.bar(safety, [lx, y, ladZ - 0.32], [lx, y, ladZ + 0.32], 0.04);
-    if (Math.round((y - 3.0) / 0.4) % 6 === 0) {
+    if (Math.round((y - 3.0) / HUMAN.RUNG) % 6 === 0) {
       for (const dz of [-0.3, 0.3]) P.bar(dark, [legAtY(y) + 0.65, y, ladZ + dz], [lx, y, ladZ + dz], 0.045);
     }
   }

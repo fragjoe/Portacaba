@@ -1,7 +1,7 @@
 # Migrasi skala: semua objek ke skala nyata (k = 1)
 
 > **Tahap:** gambaran (pekerjaan lintas tahap) · **Untuk:** pembuat model dan pemilik keputusan · **Diperbarui:** 2026-12-05
-> **Status:** Fase 0 selesai (keputusan dan baseline). Fase 1–4 belum dimulai.
+> **Status:** Fase 0 selesai (keputusan dan baseline); D4 diputuskan, D5 terbuka. Fase 1–4 belum dimulai.
 > **Terkait:** [Status](status.md), [AGENTS.md](../../AGENTS.md) §1 dan §1b, [Aturan kapal §5](../../reports/Aturan%20kapal%2C%20dermaga%2C%20dan%20alat.md), [Uji](../2-uji/uji.md)
 > **Isi:** apa yang membesar sekarang, target, rencana per fase, kriteria selesai, dan keputusan yang masih terbuka.
 
@@ -33,11 +33,13 @@ Keterbatasan data: nilai nyata di `reference.json` bertanda `confidence`. Hanya 
 | D1 | **Target: satu skala nyata (k = 1)**; kelas `terminal` dan `gse` dihapus, manusia 1,75 m | disetujui (arah) |
 | D2 | Yang diubah hanya kelompok yang terbukti membesar; kapal, bangunan, dermaga, pohon, RTG, alat berat tidak disentuh | disetujui (arah) |
 | D3 | Struktur crane tetap; hanya fitur manusia dan gauge rel yang diturunkan ke nilai nyata | usulan |
-| D4 | **Kebijakan tata letak:** footprint dermaga tetap, yard diisi lebih padat dengan peti nyata (bukan footprint menyusut) | **terbuka** (usulan: footprint tetap) |
+| D4 | **Kebijakan tata letak:** footprint dermaga, jalan, dan zona **tetap** (denah v3 sudah dalam meter nyata); yard diisi **lebih padat** dengan peti nyata, jadi jumlah slot dan TEU naik | **disetujui 2026-12-05** |
 | D5 | **Film:** retime sekarang, atau biarkan film dan konversi dunia peta dulu | **terbuka** (usulan: konversi `port-map` dulu) |
 | D6 | Aturan di AGENTS.md (MUST skala, §1b) **belum diubah**; diubah di akhir Fase 2 agar aturan tidak bertentangan dengan kode di tengah migrasi | disetujui |
 
-Sampai D4 dan D5 diputuskan, Fase 3 tidak boleh dimulai. Fase 1–2 tidak bergantung padanya.
+D4 sudah diputuskan. Sampai D5 (film) diputuskan, jadwal film tidak boleh disentuh; Fase 3 untuk `port-map` bisa jalan lebih dulu. Fase 1–2 tidak bergantung pada D5.
+
+Akibat D4 untuk Fase 3: lebar lajur, jarak antar-baris RTG, dan jarak crane dihitung ulang dari peti nyata di dalam footprint yang sama; jumlah bay dan slot di `pb-layout.js` naik (kira-kira × 1,3 per baris dan × 1,3 per bay); angka kapasitas yang tampil di UI mengikuti hitungan baru.
 
 ## 3. Rencana
 
@@ -46,7 +48,7 @@ Sampai D4 dan D5 diputuskan, Fase 3 tidak boleh dimulai. Fase 1–2 tidak bergan
 | **0 · Keputusan dan beku** | cabang, alat ukur, baseline angka dan render, dokumen ini | `port:scale` jalan; `baseline.json` ada; render baseline disimpan |
 | **1 · Satu sumber ukuran** | `BOX` menjadi ISO nyata; ukuran peti dan alat yang menyentuh peti dihitung dari `BOX`; ±136 literal 3,6 / 3,4 / 16,0 / 5,1 dipetakan lalu diganti; `port:check` menolak literal ukuran peti | `grep` literal kosong; `port:check` hijau |
 | **2 · Konversi objek** (hulu → hilir) | props (peti) → sasis dan trailer → traktor → reach stacker, straddle, empty handler → forklift, mobil patroli → fitur manusia crane dan gerbang → rel STS 30,48 m; kapal tidak diubah, baris peti di kapal dihitung dari `B / BOX.W` | `port:scale --check` hijau untuk semua yang punya referensi; penggaris manusia 1,75 m cocok |
-| **3 · Tata letak dan film** | `pb-layout`, `pier-b-yard`, `world.js`: lajur, bay, slot, lebar jalan, span RTG; jadwal film (D4, D5) | `port-collide` bersih; QA 4 close-up lolos |
+| **3 · Tata letak dan film** | `pb-layout`, `pier-b-yard`, `world.js`: lajur, bay, slot (lebih padat di footprint tetap, D4), lebar jalan, span RTG; jadwal film (D5) | `port-collide` bersih; QA 4 close-up lolos |
 | **4 · Verifikasi dan aturan** | ubah AGENTS.md §1 dan §1b menjadi satu skala; hapus `SCALE_CLASS` selain `real`; perbarui SOP dan dokumen | `port:test` dan `port:release` lulus; dokumen sinkron |
 
 Urutan Fase 2 mengikuti ketergantungan: peti dulu karena semua alat angkat dihitung dari ukurannya.

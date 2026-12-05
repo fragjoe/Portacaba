@@ -19,7 +19,7 @@
 ## Hutang teknis yang diketahui
 
 - `portmap/sections/*` menerima banyak argumen (hasil pemecahan mekanis); bisa dikelompokkan jadi satu objek konteks.
-- **Skala `terminal` (k ≈ 1,35) membesarkan keluarga peti dan alat pengangkatnya.** Migrasi ke skala nyata sedang direncanakan: Fase 0 selesai, keputusan D4 (tata letak) dan D5 (film) masih terbuka. Lihat [Migrasi skala](migrasi-skala.md).
+- **Skala `terminal` (k ≈ 1,35) membesarkan keluarga peti dan alat pengangkatnya.** Migrasi ke skala nyata sedang direncanakan: Fase 0 selesai, D4 (tata letak: footprint tetap, yard lebih padat) sudah diputuskan, D5 (film) masih terbuka. Lihat [Migrasi skala](migrasi-skala.md).
 - `TOY.blue` (48 pemakaian), `orange` (20), `white`, `yellow`, `teal` masih dipakai langsung di model. Dibolehkan untuk livery dan sinyal (area kecil), tetapi belum diaudit satu per satu apakah ada yang menjadi area luas.
 - `M.glass` default masih berlapis clearcoat (`M.glassMatte` sudah tersedia); cat `paint: true` default masih clearcoat 0,35 (bisa diubah per material lewat `clearcoat`). Model lama belum dipindah ke finish yang lebih matte.
 - `look: 'world'` (latar lavender untuk peta dan film) dipertahankan karena UI film dirancang di atasnya; `port-look` memakainya juga.

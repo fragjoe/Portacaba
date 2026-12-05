@@ -2,6 +2,7 @@
 // Dimensions: 5.15 x 1.72 x 1.96 m (L x H x W), origin at ground center, facing +x, +z right side.
 import * as THREE from 'three';
 import {toyMat, SCALE_CLASS} from '../../core/style.js';
+import {pick} from '../../core/scale.js';
 import {tpl, roller, steerer, mats, extrude, rb, sphere, canvasTex, decalMat} from '../../core/parts.js';
 
 const PI = Math.PI;
@@ -383,11 +384,11 @@ function makePoliceWheel(r, w, M) {
 
 /**
  * Toy-scale 1980s American full-size Highway Patrol police cruiser (5.15 x 1.72 x 1.96 m).
- * Origin at ground center (y = 0), facing +x (nose forward, +z right/passenger side). @scale terminal: built at real
- * size and scaled by `scale` (default the terminal class, 1.35) so it holds its own beside the containers and machines.
+ * Origin at ground center (y = 0), facing +x (nose forward, +z right/passenger side). @scale real: built at real
+ * size; `scale` defaults to 1 (the legacy 1.35x terminal class on a page that called useLegacyScale()).
  * @returns {{group: THREE.Group, roll: (d: number) => void, setSteer: (a: number) => void, length: number, width: number}}
  */
-export function buildToyPoliceCruiser({unit = '479', scale = SCALE_CLASS.terminal.k} = {}) {
+export function buildToyPoliceCruiser({unit = '479', scale = pick(1, SCALE_CLASS.terminal.k)} = {}) {
   const M = policeMats();
   const group = new THREE.Group();
   tpl(`police-cruiser-v2|${unit}`, (P) => {

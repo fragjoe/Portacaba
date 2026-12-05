@@ -3,7 +3,8 @@
 
 import * as THREE from 'three';
 import {TOY} from '../../core/style.js';
-import {mats, tpl, cg, extrude, profile, rb, axle, roller, steerer, canvasTex, decalMat, GSE_COLORS} from '../../core/parts.js';
+import {mats, tpl, cg, extrude, profile, rb, axle, roller, steerer, canvasTex, decalMat, GSE_COLORS, rescale} from '../../core/parts.js';
+import {SCALE} from '../../core/scale.js';
 
 const C = GSE_COLORS;
 const PI = Math.PI;
@@ -11,7 +12,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const FONT = 'Inter, "Segoe UI", system-ui, sans-serif';
 
 // ================================================================ the reference's forklift
-function buildToyForklift() {
+function forkliftRaw() {
   const M = mats();
   const group = new THREE.Group();
   const body = new THREE.Group();
@@ -77,7 +78,7 @@ function buildToyForklift() {
 }
 
 // ================================================================ follow-me car
-function buildToyFollowMe() {
+function followMeRaw() {
   const M = mats();
   const group = new THREE.Group();
   const W = 2.8;
@@ -124,4 +125,15 @@ function buildToyFollowMe() {
 }
 
 
-export {buildToyForklift, buildToyFollowMe};
+
+/** buildToyForklift at the page's scale (real size shrinks the 1.35x-built model by 0.75) */
+export function buildToyForklift(o = {}) {
+  const r = forkliftRaw(o);
+  return SCALE.legacy ? r : rescale(r, 0.75, {args: {setForks: [0]}});
+}
+
+/** buildToyFollowMe at the page's scale (real size shrinks the 1.35x-built model by 0.75) */
+export function buildToyFollowMe(o = {}) {
+  const r = followMeRaw(o);
+  return SCALE.legacy ? r : rescale(r, 0.75);
+}

@@ -6,7 +6,8 @@
 //   buildToyRedCabTractor({color, number}) -> {group, roll, setSteer, fifth} road tractor, 8.3 m
 import * as THREE from 'three';
 import {TOY, toyMat} from '../../core/style.js';
-import {tpl, mats, axle, roller, steerer, cab, extrude, profile, rb, cylG, LIVERY} from '../../core/parts.js';
+import {tpl, mats, axle, roller, steerer, cab, extrude, profile, rb, cylG, LIVERY, rescale} from '../../core/parts.js';
+import {SCALE} from '../../core/scale.js';
 
 const PI = Math.PI;
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -15,7 +16,7 @@ const paint = (c, r = 0.5) => toyMat(c, {paint: true, rough: r});
 // ================================================================ terminal tractor (yard truck)
 /** the single-seat yard tractor: a short chassis, an offset cab on the left, a lifting fifth wheel, a beacon, an
  *  exhaust stack behind the cab. Fleet blue with a white cab. */
-export function buildToyTerminalTractor({number = '07'} = {}) {
+function terminalTractorRaw({number = '07'} = {}) {
   const M = mats();
   const group = new THREE.Group();
   const R = 0.62;
@@ -54,7 +55,7 @@ export function buildToyTerminalTractor({number = '07'} = {}) {
 
 // ================================================================ road truck: prime mover
 /** a cab-over road tractor in the box truck's cab, a long chassis with a fifth wheel, 3 axles (6x4) */
-export function buildToyPrimeMover({livery = 'kestrel', number = '8812'} = {}) {
+function primeMoverRaw({livery = 'kestrel', number = '8812'} = {}) {
   const L = LIVERY[livery] ?? LIVERY.kestrel;
   const M = mats();
   const group = new THREE.Group();
@@ -84,7 +85,7 @@ export function buildToyPrimeMover({livery = 'kestrel', number = '8812'} = {}) {
  *  windshield, a chrome grille with horizontal slats, a grey lower body with the front wheel arch, a deep grey bumper
  *  with square lamps, a grey chassis with a side tank, 3 axles (6x4). Same fifth wheel as buildToyPrimeMover, so it
  *  drops onto the skeletal trailer unchanged. */
-export function buildToyRedCabTractor({color = '#d8392f', number = '8812'} = {}) {
+function redCabRaw({color = '#d8392f', number = '8812'} = {}) {
   const M = mats();
   const group = new THREE.Group();
   const R = 0.8;
@@ -152,4 +153,22 @@ export function buildToyRedCabTractor({color = '#d8392f', number = '8812'} = {})
   axle(group, wheels, R, 0.66, -1.6, 1.5);
   axle(group, wheels, R, 0.66, -3.0, 1.5);
   return {group, roll: roller(wheels), setSteer: steerer(steer), fifth: V3(-2.3, 1.7, 0), length: 8.3};
+}
+
+/** buildToyTerminalTractor at the page's scale: real size shrinks the 1.35x-built model by 0.78 (see core/parts/rescale.js) */
+export function buildToyTerminalTractor(o = {}) {
+  const r = terminalTractorRaw(o);
+  return SCALE.legacy ? r : rescale(r, 0.78, {vecs: ['fifth']});
+}
+
+/** buildToyPrimeMover at the page's scale: real size shrinks the 1.35x-built model by 0.78 (see core/parts/rescale.js) */
+export function buildToyPrimeMover(o = {}) {
+  const r = primeMoverRaw(o);
+  return SCALE.legacy ? r : rescale(r, 0.78, {vecs: ['fifth']});
+}
+
+/** buildToyRedCabTractor at the page's scale: real size shrinks the 1.35x-built model by 0.72 (see core/parts/rescale.js) */
+export function buildToyRedCabTractor(o = {}) {
+  const r = redCabRaw(o);
+  return SCALE.legacy ? r : rescale(r, 0.72, {vecs: ['fifth']});
 }

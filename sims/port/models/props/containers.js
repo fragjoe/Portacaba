@@ -55,6 +55,7 @@ export function buildToyContainer({len = BOX.L40, color = TOY.blue, id = 'AURU 4
   const W = BOX.W;
   const hl = len / 2;
   const hw = W / 2;
+  const zk = hw / 1.7; // z positions below were drawn for the legacy 3.4 m width; they follow BOX.W
   const body = paint(color, 0.58);
   const deep = paint(new THREE.Color(color).multiplyScalar(0.78).getStyle(), 0.6);
   tpl(`box|${type}|${len}|${color}|${id}|${line}|${logo}|${reefer}`, (P) => {
@@ -103,24 +104,24 @@ export function buildToyContainer({len = BOX.L40, color = TOY.blue, id = 'AURU 4
     for (const xs of [-1, 1]) for (const s of [-1, 1]) for (const y of [0.14, H - 0.14]) P.ext(M.chassis, ...xin(xs, 0.42, 0.02), y - 0.14, y + 0.14, ...zin(s, 0.42, 0.02), 0.04);
     // doors at -x: two leaves, 4 lock rods with handles
     P.ext(deep, -hl - 0.04, -hl + 0.1, 0.26, H - 0.24, -hw + 0.18, hw - 0.18, 0.04);
-    for (const z of [-1.2, -0.42, 0.42, 1.2]) {
+    for (const z of [-1.2, -0.42, 0.42, 1.2].map((v) => v * zk)) {
       P.cyl(M.steel, 0.05, 0.05, H - 0.6, -hl - 0.09, H / 2, z, 'y', 8);
-      P.ext(M.steel, -hl - 0.14, -hl - 0.06, 1.25, 1.33, z - 0.02, z + 0.3, 0.02);
+      P.ext(M.steel, -hl - 0.14, -hl - 0.06, 1.25, 1.33, z - 0.02, z + 0.3 * zk, 0.02);
     }
     P.ext(M.chassis, -hl - 0.06, -hl + 0.05, 0.3, H - 0.3, -0.03, 0.03, 0.01);
     // the reefer's machinery end at +x
     if (reefer) {
       P.ext(M.white, hl - 0.1, hl + 0.06, 0.26, H - 0.24, -hw + 0.18, hw - 0.18, 0.05);
-      P.ext(M.chassis, hl + 0.04, hl + 0.1, 1.9, 3.0, -1.2, 0.2, 0.06);
-      P.ext(M.ink, hl + 0.04, hl + 0.1, 0.6, 1.5, -1.2, 1.2, 0.06);
-      P.ext(toyMat('#22b35f', {emissive: '#22b35f'}), hl + 0.06, hl + 0.12, 2.3, 2.5, 0.6, 1.0, 0.03);
+      P.ext(M.chassis, hl + 0.04, hl + 0.1, 1.9, 3.0, -1.2 * zk, 0.2 * zk, 0.06);
+      P.ext(M.ink, hl + 0.04, hl + 0.1, 0.6, 1.5, -1.2 * zk, 1.2 * zk, 0.06);
+      P.ext(toyMat('#22b35f', {emissive: '#22b35f'}), hl + 0.06, hl + 0.12, 2.3, 2.5, 0.6 * zk, 1.0 * zk, 0.03);
     }
     // prints: the line on both sides, the BIC code top right on the sides and on the doors
     if (logo) for (const s of [-1, 1]) logoPlate(P, logo, Math.min(0.75, len * 0.05), s > 0 ? -len * 0.08 : len * 0.08, H * 0.52, s * (hw + 0.035), s > 0 ? 0 : PI);
     else if (line) for (const s of [-1, 1]) P.text(line, {fg: '#ffffff', px: 110}, Math.min(0.9, len * 0.06), s > 0 ? -len * 0.08 : len * 0.08, H * 0.52, s * (hw + 0.035), s > 0 ? 0 : PI);
     for (const s of [-1, 1]) P.text(id, {fg: '#ffffff', px: 80}, 0.34, s > 0 ? hl - 2.0 : -hl + 2.0, H - 0.55, s * (hw + 0.035), s > 0 ? 0 : PI);
-    P.text(id, {fg: '#ffffff', px: 80}, 0.3, -hl - 0.15, H - 0.6, 0.7, -PI / 2);
-    P.text(reefer ? '45R1' : len > 10 ? '45G1' : '22G1', {fg: '#ffffff', px: 80}, 0.26, -hl - 0.15, H - 0.95, 0.7, -PI / 2);
+    P.text(id, {fg: '#ffffff', px: 80}, 0.3, -hl - 0.15, H - 0.6, 0.7 * zk, -PI / 2);
+    P.text(reefer ? '45R1' : len > 10 ? '45G1' : '22G1', {fg: '#ffffff', px: 80}, 0.26, -hl - 0.15, H - 0.95, 0.7 * zk, -PI / 2);
   }, group);
   return {group, len, H, W, roll() {}};
 }

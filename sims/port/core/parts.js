@@ -10,3 +10,4 @@ export {textTex, decalMat, canvasTex} from './parts/textures.js';
 export {sideTex, drawMark, LIVERY} from './parts/livery.js';
 export {GSE_COLORS} from './parts/colors.js';
 export {ropeTangent, spanBetween, ramStrokeCheck} from './parts/linkage.js';
+export {rescale} from './parts/rescale.js';

@@ -138,8 +138,8 @@ export function buildToyStraddleCarrier({number = '11'} = {}) {
     P.beacon(-1.8 * kx, top + 1.6, 0, 0.16);
     // hoist sheaves
     for (const x of [-3.2, 3.2]) P.cyl(M.steel, 0.32, 0.32, 0.5, x, top - 0.5, 0, 'z', 16);
-    P.text(`SC-${number}`, {fg: '#1d2748', px: 110}, 0.6, 0, 1.4, hw + 0.47);
-    P.text(`SC-${number}`, {fg: '#1d2748', px: 110}, 0.6, 0, 1.4, -hw - 0.47, PI);
+    P.text(`SC-${number}`, {fg: '#1d2748', px: 110}, 0.6, 0, 1.4, hw * kz + 0.47);
+    P.text(`SC-${number}`, {fg: '#1d2748', px: 110}, 0.6, 0, 1.4, -hw * kz - 0.47, PI);
   }, group);
   const wheels = [];
   for (const x of [-4.2, -1.4, 1.4, 4.2]) axle(group, wheels, 0.65, 0.55, x * kx, hw * kz);

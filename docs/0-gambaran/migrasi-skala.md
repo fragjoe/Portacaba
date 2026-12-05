@@ -70,7 +70,10 @@ Urutan Fase 2 mengikuti ketergantungan: peti dulu karena semua alat angkat dihit
 | Traktor terminal, prime mover, kabin merah | selesai | `rescale` 0,78 / 0,78 / 0,72; `fifth` ikut |
 | Forklift, follow-me | selesai | `rescale` 0,75 |
 | Mobil patroli | selesai | `scale` default 1 (sudah dibangun nyata) |
-| Reach stacker, straddle, empty handler | **belum** | spreader sudah ISO lewat `BOX`; badan mesin masih 1,3× dan **tidak bisa dikecilkan seragam**: panjang straddle (rangka 10,4 m) harus tetap cukup untuk peti 12,19 m, jadi perlu perancangan ulang per mesin dari referensi terkunci |
+| Spreader (reach stacker, straddle, EH, RTG) | selesai | lebar end-beam dan twistlock mengikuti `BOX.W` |
+| Spreader STS | selesai | mode 20/40/45 ft memakai jarak twistlock ISO (±2,93 / 5,99 / 6,70 m); lebar kontak mengikuti `BOX.W` |
+| Straddle carrier | selesai | rangka 15,6 m (13,2 m antar-kaki untuk peti 12,19 m), lebar 4,9 m, tinggi tetap (1-over-4) |
+| Reach stacker, empty handler | **dibiarkan, perlu referensi terkunci** | badan terukur ±1,0–1,2× (reach stacker 10,6 × 3,7 × 4,45 m hampir nyata; EH ±1,2×); spreader sudah ISO. Mengecilkannya tanpa referensi terkunci hanya menebak |
 | Fitur manusia crane dan gerbang (handrail, pintu, catwalk, rung) | **belum** | H 2,4 → 1,75 m |
 | Rel STS | **belum** | gauge 20 → 30,48 m |
 

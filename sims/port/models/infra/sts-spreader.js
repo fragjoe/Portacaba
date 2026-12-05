@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import {PORT, TOY, toyMat} from '../../core/style.js';
 import {tpl, part, mats, cylG, canvasTex, decalMat} from '../../core/parts.js';
 import {BOX} from '../props.js';
+import {pick} from '../../core/scale.js';
 
 const PI = Math.PI;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -125,7 +126,10 @@ export function buildToySTSSpreader({color = PAL.spreader} = {}) {
   // At mode 20 ft: teleX = 0 -> end-beam centre at +-4.0 m (outer +-4.25 -> 8.5 m, twistlocks at +-3.80 m)
   // At mode 40 ft: teleX = 4.0 -> twistlocks at +-7.80 m (BOX.L40 = 16.0 m)
   // At mode 45 ft: teleX = 5.0 -> twistlocks at +-8.80 m (18.0 m)
-  const teleX = {20: 0.0, 40: 4.0, 45: 5.0};
+  // real: the corner-casting spacing is 5.853 / 11.985 / 13.4 m (twistlocks at +-2.93 / 5.99 / 6.70 m) and the twistlock sits
+  // 3.85 m from the arm's origin; legacy: the old 1.35x boxes (8 / 16 / 18 m)
+  const teleX = pick({20: -0.92, 40: 2.14, 45: 2.85}, {20: 0.0, 40: 4.0, 45: 5.0});
+  const zk = BOX.W / 3.4; // box-contact widths below were drawn for the legacy 3.4 m box
   const twistlockGroups = [];
   const landingPinMeshes = [];
   const flipperGroups = [];
@@ -141,13 +145,13 @@ export function buildToySTSSpreader({color = PAL.spreader} = {}) {
       // Sliding telescopic beam (6.2 m long)
       P.ext(yellow, xInner, xOuter, 0.26, 0.86, zOff - 0.34, zOff + 0.34, 0.08);
       // Transverse end-beam (3.46 m wide along Z)
-      P.ext(yellow, sign * 3.65, sign * 4.25, 0.08, 0.72, -1.73, 1.73, 0.1);
+      P.ext(yellow, sign * 3.65, sign * 4.25, 0.08, 0.72, -1.73 * zk, 1.73 * zk, 0.1);
     }, arm);
 
     // 2 twistlocks + 2 landing pins + 2 curved flipper arms per end-beam
     for (const sz of [-1, 1]) {
       const tl = new THREE.Group();
-      tl.position.set(sign * 3.85, 0.0, sz * 1.5);
+      tl.position.set(sign * 3.85, 0.0, sz * 1.5 * zk);
       arm.add(tl);
       tpl('sts-twistlock', (P) => {
         P.cyl(M.ink, 0.1, 0.1, 0.22, 0, -0.04, 0, 'y', 10);
@@ -156,11 +160,11 @@ export function buildToySTSSpreader({color = PAL.spreader} = {}) {
       twistlockGroups.push(tl);
 
       const lp = part(cylG(0.055, 0.055, 0.18, 8), steel, arm);
-      lp.position.set(sign * 3.85, -0.02, sz * 1.28);
+      lp.position.set(sign * 3.85, -0.02, sz * 1.28 * zk);
       landingPinMeshes.push(lp);
 
       const fl = new THREE.Group();
-      fl.position.set(sign * 4.05, 0.38, sz * 1.74);
+      fl.position.set(sign * 4.05, 0.38, sz * 1.74 * zk);
       if (sign < 0) fl.rotation.y = PI;
       arm.add(fl);
       const fm = part(flipperGeo, dark, fl);

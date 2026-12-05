@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import {toyMat} from '../../core/style.js';
 import {Parts, tpl, part, axle, roller, steerer, mats, extrude, profile, cylG, ram} from '../../core/parts.js';
 import {BOX} from '../props.js';
+import {pick} from '../../core/scale.js';
 
 /** how far ahead of the empty handler's centre a 20 ft box hangs when it carries one */
 export const EMPTY_HANDLER_CARRY = 5.1;
@@ -113,29 +114,35 @@ export function buildToyStraddleCarrier({number = '11'} = {}) {
   const group = new THREE.Group();
   const top = 12.6;
   const hw = 2.7;
-  tpl(`sc|${number}`, (P) => {
+  // real size: the frame is lengthened to straddle a 12.19 m box (legs 13.2 m apart) and narrowed to 4.9 m overall; the height
+  // (a 1-over-4 carrier) and the members' thickness are kept. Legacy page: kx = kz = 1.
+  const kx = pick(1.5, 1);
+  const kz = pick(0.74, 1);
+  tpl(`sc|${number}|${kx}`, (P) => {
+    const ext = (mat, x0, x1, y0, y1, z0, z1, r) => P.ext(mat, x0 * kx, x1 * kx, y0, y1, z0 * kz, z1 * kz, r);
+    const bar = (mat, p, q, t) => P.bar(mat, [p[0] * kx, p[1], p[2] * kz], [q[0] * kx, q[1], q[2] * kz], t);
     for (const s of [-1, 1]) {
       // the bottom beams with their wheel spats
-      P.ext(M.yellow, -5.2, 5.2, 0.9, 1.9, s * hw - 0.45, s * hw + 0.45, 0.25);
+      ext(M.yellow, -5.2, 5.2, 0.9, 1.9, s * hw - 0.45, s * hw + 0.45, 0.25);
       // legs: two per side, leaning in a touch
-      for (const x of [-4.4, 4.4]) P.bar(M.yellow, [x, 1.6, s * hw], [x * 0.92, top - 0.6, s * (hw - 0.15)], 0.7);
-      P.bar(M.yellow, [-4.4, 4.5, s * hw], [4.4, 4.5, s * hw], 0.32);
-      P.ext(M.yellow, -4.6, 4.6, top - 1.0, top, s * (hw - 0.1) - 0.35, s * (hw - 0.1) + 0.35, 0.18);
+      for (const x of [-4.4, 4.4]) bar(M.yellow, [x, 1.6, s * hw], [x * 0.92, top - 0.6, s * (hw - 0.15)], 0.7);
+      bar(M.yellow, [-4.4, 4.5, s * hw], [4.4, 4.5, s * hw], 0.32);
+      ext(M.yellow, -4.6, 4.6, top - 1.0, top, s * (hw - 0.1) - 0.35, s * (hw - 0.1) + 0.35, 0.18);
     }
-    for (const x of [-4.3, 4.3]) P.ext(M.yellow, x - 0.35, x + 0.35, top - 0.95, top - 0.1, -hw, hw, 0.15);
+    for (const x of [-4.3, 4.3]) ext(M.yellow, x - 0.35, x + 0.35, top - 0.95, top - 0.1, -hw, hw, 0.15);
     // the engine house and the cab (front, right side, up high)
-    P.ext(M.white, -4.0, 0.4, top, top + 1.6, -hw + 0.1, hw - 0.1, 0.3);
-    P.ext(M.ink, -3.9, -3.6, top + 0.3, top + 1.3, -1.5, 1.5, 0.05);
-    P.ext(M.yellow, 3.0, 5.2, top - 2.6, top + 0.6, hw - 1.2, hw + 0.6, 0.25);
-    P.ext(M.glass, 4.0, 5.28, top - 2.2, top + 0.2, hw - 1.05, hw + 0.45, 0.1);
-    P.beacon(-1.8, top + 1.6, 0, 0.16);
+    ext(M.white, -4.0, 0.4, top, top + 1.6, -hw + 0.1, hw - 0.1, 0.3);
+    ext(M.ink, -3.9, -3.6, top + 0.3, top + 1.3, -1.5, 1.5, 0.05);
+    ext(M.yellow, 3.0, 5.2, top - 2.6, top + 0.6, hw - 1.2, hw + 0.6, 0.25);
+    ext(M.glass, 4.0, 5.28, top - 2.2, top + 0.2, hw - 1.05, hw + 0.45, 0.1);
+    P.beacon(-1.8 * kx, top + 1.6, 0, 0.16);
     // hoist sheaves
     for (const x of [-3.2, 3.2]) P.cyl(M.steel, 0.32, 0.32, 0.5, x, top - 0.5, 0, 'z', 16);
     P.text(`SC-${number}`, {fg: '#1d2748', px: 110}, 0.6, 0, 1.4, hw + 0.47);
     P.text(`SC-${number}`, {fg: '#1d2748', px: 110}, 0.6, 0, 1.4, -hw - 0.47, PI);
   }, group);
   const wheels = [];
-  for (const x of [-4.2, -1.4, 1.4, 4.2]) axle(group, wheels, 0.65, 0.55, x, hw);
+  for (const x of [-4.2, -1.4, 1.4, 4.2]) axle(group, wheels, 0.65, 0.55, x * kx, hw * kz);
   // the spreader along x here (the box lies along the carrier)
   const spr = new THREE.Group();
   group.add(spr);
@@ -158,7 +165,7 @@ export function buildToyStraddleCarrier({number = '11'} = {}) {
     }
   };
   setLift(5.6);
-  return {group, roll: roller(wheels), setLift, length: 10.4};
+  return {group, roll: roller(wheels), setLift, length: 10.4 * kx};
 }
 
 // ================================================================ empty container handler

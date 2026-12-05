@@ -38,7 +38,7 @@ D6, a jet is pushed back and taxis out, a catering truck lifts its box to a door
 | `airport-shared/film.js` | The camera keys, the clicks, the dropdown, every card. |
 | `airport-shared/score.py` | Action sounds on the timetable. |
 | `airport-film/` | The film's entry. `airport-collide/`: the collision sweep. `airport-look/`: a free camera for checks. |
-| `docs/BRIEF.md` | The brief the 2 subagents worked from, as a template. |
+| `docs/1-bangun/brief-model.md` | The brief the 2 subagents worked from, as a template. |
 
 ```
 node "$SKILL_DIR/sims/build.mjs" airport-film      # → simulator-out/dist/airport-film.html, offline
@@ -67,7 +67,7 @@ the frames, not the work. Choose systems whose action happens on the ground, or 
    its angle, how it travels), sample the colours with ffmpeg (`crop` 6x6 at a point, `scale=1:1`, `rawvideo rgb24`),
    list the UI panels with positions and sizes as a share of the frame, list what a selected object gets. Rules only,
    no opinions.
-2. **Write the brief** from `docs/BRIEF.md`: the frames, the palette in `style.js`, a scale contract both kits meet
+2. **Write the brief** from `docs/1-bangun/brief-model.md`: the frames, the palette in `style.js`, a scale contract both kits meet
    (door sills, deck heights), the split between 2 subagents. One of them starts by matching the reference's own
    vehicle side by side.
 3. **Fix the light.** `createToyStage` uses Neutral tone mapping: ACES greys pale grounds out. Sample the ground in a

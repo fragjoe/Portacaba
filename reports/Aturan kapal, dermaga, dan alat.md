@@ -1,5 +1,7 @@
 # Aturan kapal, dermaga, dan alat untuk Portline
 
+> **Posisi:** turunan laporan induk. **Status:** §9 (usulan aturan untuk AGENTS.md) masih **draf, belum diterapkan**. Peta semua laporan: [docs/4-referensi](../docs/4-referensi/README.md).
+
 Tambahan untuk [Rancangan pelabuhan multi terminal.md](Rancangan%20pelabuhan%20multi%20terminal.md). Laporan itu sudah merangkum deck SPMT (TCK Batubara Kijing) dan FS Tahap 2 Kijing (8 terminal, 32 tambatan, fase 2026–2087). Laporan ini menambah empat hal yang belum ada:
 
 1. **Kelas ukuran kapal per jenis**, dengan LOA, lebar, draft, dan muatan. Kelas ini dipakai untuk mencocokkan kapal dengan dermaga.
@@ -43,7 +45,7 @@ Sumber gambar: infografis *Overview of Ship Dimensions*. Definisinya sesuai prak
 
 ## 3. Kelas ukuran kapal per jenis
 
-Semua rentang adalah ukuran nyata dalam meter. Kolom **Portline** menunjukkan kapal yang sudah ada di kode (`sims/port-shared/ships/`) dan kelas yang diwakilinya.
+Semua rentang adalah ukuran nyata dalam meter. Kolom **Portline** menunjukkan kapal yang sudah ada di kode (`sims/port/models/ships/`) dan kelas yang diwakilinya.
 
 ### 3.1 Kapal peti kemas
 
@@ -194,13 +196,13 @@ Kapal kosong (ballast) naik ±40–60 % dari draft penuhnya dan biasanya trim bu
 
 ## 6. Matriks kapal → dermaga → alat → kendaraan → props
 
-Status: **Ada** = builder sudah ada; **Perlu** = belum dibuat. Nama builder mengikuti `sims/port-shared/`, kecuali yang ditandai *airport* (kit lama `airport-shared/gse.js`).
+Status: **Ada** = builder sudah ada; **Perlu** = belum dibuat. Nama builder mengikuti `sims/port/models/`, kecuali yang ditandai *airport* (kit lama `airport-shared/gse.js`).
 
 | Terminal | Kelas kapal | Dermaga (`infra/`) | Alat di dermaga (`infra/`) | Kendaraan (`vehicles/`) | Props (`props/`) |
 |---|---|---|---|---|---|
 | **Petikemas** | Feeder, Feedermax, Panamax | Dermaga menerus `buildToyQuay` (Ada), slot 150–260 m, bollard + fender | STS `buildToyQuayCrane` (Ada) | Terminal tractor + chassis, RTG, reach stacker, straddle, empty handler (semua Ada); skeletal trailer, prime mover (Ada) | Kontainer 20/40, reefer (Ada); open top, flat rack, tank, tunnel, bulk, half height (Perlu, lihat 7.2) |
 | **General cargo / MPT** | GC/MPP 5.000–20.000 DWT, heavy-lift | Dermaga menerus, apron 20–30 m (Perlu marka) | HMC (Perlu), deck crane kapal (Ada, `deckCrane`) | Forklift (*airport*, Ada), reach stacker (Ada), low-loader, SPMT, roll trailer Mafi (Perlu) | Jumbo bag, coil baja, pipa, palet, project cargo (Perlu); spreader bar 2/4/7 m (Perlu) |
-| **Curah kering PLTU / Dirty** | Tongkang 300 ft (Perlu), mini bulker | Jetty 120 m/slot di atas trestle (Perlu) | Level-luffing portal crane + grab + hopper, conveyor dermaga, telescopic conveyor, transfer tower, tripper, stacker-reclaimer (semua Perlu) | Excavator PC200 di palka, wheel loader, dump truck (Perlu di port-shared) | Stockpile batubara (prisma, tinggi 6 m menurut FS), grab 6,5–20 CBM (Perlu) |
+| **Curah kering PLTU / Dirty** | Tongkang 300 ft (Perlu), mini bulker | Jetty 120 m/slot di atas trestle (Perlu) | Level-luffing portal crane + grab + hopper, conveyor dermaga, telescopic conveyor, transfer tower, tripper, stacker-reclaimer (semua Perlu) | Excavator PC200 di palka, wheel loader, dump truck (Perlu di sims/port/models) | Stockpile batubara (prisma, tinggi 6 m menurut FS), grab 6,5–20 CBM (Perlu) |
 | **Curah kering Alumina** | Handysize 18.000 t | Slot ganda 2 × 120 m | Hopper tertutup, booster blower, kompresor, silo (Perlu) | Truk curah tertutup (Perlu) | Flexible hose (Perlu) |
 | **Curah kering Umum** | Mini bulker 6.700 t, Supramax (Ada) | Dermaga 120–230 m | Material handler + grab, hopper (Perlu) | Excavator, wheel loader, truk pemilik (Perlu) | Tumpukan pupuk/semen di palka (Perlu) |
 | **Curah cair Finger** | Tongkang CPO 4.500 t (Perlu) + tug | Finger pier 120 m/slot | Flexible hose, manifold, pipa tenant (Perlu) | Forklift (*airport*, Ada) | Drum, ISO tank (Perlu) |
@@ -322,4 +324,4 @@ Draf ini bisa menjadi **§9 Ships & Berths** di AGENTS.md setelah disetujui.
 - [DredgeBrokers: 300 ft deck barge](https://dredgebrokers.com/dredging-equipment/300-feet-91-44-m-8000-tonne-dwt-deck-barge/): tongkang 91,44 m, ±8.000 t.
 - Triatmodjo, *Perencanaan Pelabuhan*, dikutip di [Neliti](https://media.neliti.com/media/publications/271815-perencanaan-fender-dermaga-jetty-kapal-d-51a9414b.pdf), [core.ac.uk](https://core.ac.uk/download/429338794.pdf), dan [UGM](https://etd.repository.ugm.ac.id/home/detail_pencarian_downloadfiles/525078): rumus panjang dermaga dan kedalaman 1,1 T.
 - [Clarksons: bulk vessel sizes](https://www.clarksons.com/home/glossary/v/a-guide-to-bulk-vessel-sizes/) (via laporan induk).
-- Kode Portline: `sims/port-shared/ships/*.js`, `infra/crane.js`, `infra/quay.js`, `vehicles/lift-machines.js`, `props/containers.js`, `kit/style.js`.
+- Kode Portline: `sims/port/models/ships/*.js`, `infra/crane.js`, `infra/quay.js`, `vehicles/lift-machines.js`, `props/containers.js`, `kit/style.js`.

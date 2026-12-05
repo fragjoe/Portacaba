@@ -131,9 +131,9 @@ Classify every new prop, vehicle, vessel, or structure by its **physical role**,
   - Big modules are split semantically into a folder next to a barrel of the same name (`core/parts.js` → `core/parts/`, `infra/crane.js` → `infra/crane/`, `portmap/index.js` → `portmap/sections/`, `port-bench/catalog.js` → `catalog/`); import from the barrel. `sims/port/check.mjs` warns above ~500 lines.
   - `assets/` – brand artwork bundled into the pages (Koneksea logos).
   - Sim names (`port-bench`, `port-map`, …) are the folder names and stay unchanged; `sims/find-sim.mjs` finds them wherever they are nested, so `node sims/build.mjs port-map` and `node sims/capture.mjs port-map` work as before.
-- **Port core (`sims/port/core/`).** The single door to the shared helpers (palette, materials, geometry, textures, stage), owned by the port (originally derived from the toy airport kit, now independent):
+- **Port core (`sims/port/core/`).** The single door to the shared helpers (palette, materials, geometry, textures, stage), owned by the port (originally derived from a toy airport kit that has since been removed from the repo; now independent):
   - **MUST:** files under `models/` and `world/` import helpers from `core/`; no file under `sims/port/` imports from `airport-*`. `sims/kit/` (runtime, HUD, director) is the neutral engine shared by all sims and is fine to import.
-  - **SHOULD:** to change a helper for the port (e.g. a different material finish), edit it in `core/` directly; the airport sims have their own copy.
+  - **SHOULD:** to change a helper for the port (e.g. a different material finish), edit it in `core/` directly.
   - **SHOULD:** a colour used by 2+ port files is added to `PORT` (or `SHIP_COLORS` for ships) in the matching role group; vehicles' `LIVERY`/`GSE_COLORS` stay with the vehicles.
 
 ## 4. File Size, Splitting & Barrel Exports

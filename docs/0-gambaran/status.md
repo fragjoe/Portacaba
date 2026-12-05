@@ -8,6 +8,7 @@
 
 | Hal | Keterangan |
 |---|---|
+| Sistem hulu dihapus | `sims/airport-*`, `plant-*`, `site-*`, `warehouse-*`, gif demo hulu, dan `SKILL.md` hulu dihapus; `port:check` tetap menolak import `airport-*` agar tidak ada yang menyalinnya kembali |
 | Lepas dari kit airport | Tidak ada import dari `sims/port/` ke `airport-*`; kode yang dipakai disalin ke `core/` dan `models/` |
 | Struktur `sims/port/` | `core`, `models`, `world`, tiga tahap di `apps/` |
 | Tahap kerja | `npm run port:build`, `port:test`, `port:release` dengan gerbang (lihat [Rilis](../3-rilis/rilis.md)) |

@@ -56,8 +56,7 @@ semua   →  sims/kit/ (mesin netral: runtime, HUD, director)      tidak ada imp
 | Konfigurasi kamera tersimpan untuk still (`--config`) | `apps/2-test/capture/*.json` (`truck-*.json` menyorot kabin merah di `port-bench`) |
 | Build halaman, capture video, uji tabrakan headless | `sims/build.mjs`, `sims/capture.mjs`, `sims/run-collide.mjs` |
 
-Lampiran: sistem hulu dari kerangka `simulator` (Rampline, Plantline, Buildline, Stockline) hidup di
-`sims/airport-*`, `plant-*`, `site-*`, `warehouse-*` dan tidak dipakai Portline.
+Catatan: sistem contoh dari kerangka hulu `simulator` (bandara, pabrik, konstruksi, gudang) sudah dihapus dari repo; riwayatnya ada di git.
 
 ## Gaya visual
 

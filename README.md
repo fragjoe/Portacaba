@@ -11,7 +11,7 @@ Every vessel, crane, vehicle, terminal, and frame is procedural code — no runt
 
 ## Overview
 
-**Portacaba** extends the procedural `simulator` framework with **Portline** — a realistic-toy 3D multi-terminal port simulator covering container terminals, liquid &amp; LNG jetties, dry bulk &amp; general cargo berths, passenger/Ro-Ro terminals, and harbour craft, alongside the four original upstream systems (`Rampline`, `Plantline`, `Buildline`, and `Stockline`). Portline is self-contained: it has no dependency on the upstream systems.
+**Portacaba** is **Portline**: a 3D multi-terminal port simulator built from procedural Three.js code, covering container terminals, liquid & LNG jetties, dry bulk & general cargo berths, passenger/Ro-Ro terminals, and harbour craft. It is self-contained, built on the render engine in `sims/kit/` (a base inherited from the open-source `simulator` project, see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)).
 
 ### Workflow: build → test → release
 
@@ -66,7 +66,6 @@ Or build any simulator target into `simulator-out/dist/<name>.html`:
 ```bash
 node sims/build.mjs port-map
 node sims/build.mjs port-bench port-look port-film
-node sims/build.mjs airport-film plant-film site-film warehouse-film
 ```
 
 Run collision checks or capture frames / video:
@@ -85,14 +84,9 @@ Start at [`docs/README.md`](docs/README.md): a map by stage and a "what do I wan
 - [`docs/0-gambaran/status.md`](docs/0-gambaran/status.md) — what is done, known debt, what is next.
 - [`docs/4-referensi/README.md`](docs/4-referensi/README.md) — design reports (`reports/`) and research notes (`research_notes/`).
 
-## Upstream Systems
+## Credits
 
-Built on top of [`simulator`](https://github.com/Nyxera0x/simulator). They live beside Portline and are not used by it:
-
-- **Rampline** (`sims/airport-*`) — Airport ground support operations
-- **Plantline** (`sims/plant-*`) — Automotive assembly plant with IK robot arms
-- **Buildline** (`sims/site-*`) — Construction site earthworks and foundation pour
-- **Stockline** (`sims/warehouse-*`) — Multi-site warehouse &amp; cross-dock network
+The render engine and build tools started from [`simulator`](https://github.com/Nyxera0x/simulator) (MIT; notice in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)). The airport, plant, construction-site and warehouse example systems it shipped with were removed once Portline stopped using them; they remain in git history and in that project.
 
 ## Contributors
 

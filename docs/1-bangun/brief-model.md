@@ -4,8 +4,8 @@
 > **Untuk Portline pakai:** [SOP objek 3D](sop-objek-3d.md) dan "Object Brief" di [AGENTS.md](../../AGENTS.md) §8b. Dokumen ini tetap berguna sebagai
 > contoh brief untuk subagen yang membangun model dari video referensi.
 
-Give this file to the 2 subagents that build the models. Swap everything in [brackets] for your system. The airport in
-`sims/airport-shared/` was built from exactly this brief (that kit is no longer used by the port).
+Give this file to the 2 subagents that build the models. Swap everything in [brackets] for your system. The airport kit
+it came from (`sims/airport-shared/`, now removed from this repo; see git history) was built from exactly this brief.
 
 ## What this is
 

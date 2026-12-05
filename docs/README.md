@@ -42,7 +42,7 @@
 | 3 Rilis | [rilis.md](3-rilis/rilis.md) | Gerbang, build rilis, manifest |
 | 4 Referensi | [README.md](4-referensi/README.md) | Peta `reports/` dan `research_notes/` |
 
-Berkas non-teks di folder ini (`*.gif`, logo `*.webp`, `music_plan.json`) milik sistem hulu dan README; jangan dipindah.
+Berkas non-teks di folder ini (logo `*.webp` yang disalin ke `sims/port/assets/`, dan `music_plan.json` rencana musik dari sistem hulu untuk `tools/music.py`) jangan dipindah.
 
 ## Cara merevisi dokumen
 

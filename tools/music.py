@@ -1,6 +1,6 @@
 """Put the sound under a rendered film: a music track, the film's own action sounds and real ambience, mixed and muxed.
 
-    python tools/music.py --film simulator-out/airport-film.mp4 --score sims/airport-shared/score.py --out simulator-out/airport-final.mp4
+    python tools/music.py --film simulator-out/<name>.mp4 --score sims/<system>/score.py --out simulator-out/<name>-final.mp4
         [--ambience apron.wav --ambience jets.wav] [--music track.mp3] [--plan docs/music_plan.json] [--style "..."] [--offset 0]
 
 Where the music comes from, first match wins:

@@ -17,7 +17,7 @@ const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /**
  * ZPMC-style Box-Girder Ship-to-Shore (STS) Quay Crane (Post-Panamax, 65 t twin-lift class).
- * @scale terminal (H = 2.4 m)
+ * @scale real (H = 1.75 m; HUMAN in core/scale.js)
  * @reference ZPMC 65t-50m Post-Panamax Box-Girder STS General Arrangement
  *
  * Dimensions: box-section legs at x +-9 m, rails at z +-railGauge/2 (default 20 m, supports 30.48 m),

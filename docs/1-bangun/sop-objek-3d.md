@@ -103,7 +103,7 @@ Setelah referensi terkunci, terjemahkan data tersebut menjadi spesifikasi teknis
   - Infrastruktur tetap/dermaga/crane tambat → `sims/port/models/infra/`
   - Muatan lepas/prop portabel & figur pekerja → `sims/port/models/props/`
   - Jika satu objek beserta sub-sistemnya melebihi `~450–500` baris, pecah secara semantik (misal bodi utama + modul attachment terpisah), dan ekspor ulang melalui file barrel (`ships.js`, `vehicles.js`, `infra.js`, `props.js`).
-- **Kelas Skala & Koordinat:** Tetapkan `@scale` (`real` `k = 1.0`, `terminal` `k = 1.35`, atau `gse` `k = 1.5`) sesuai [AGENTS.md §1b](../../AGENTS.md). Permukaan tumpuan berada di `y = 0` (atau garis air `WATER = -4.2` untuk kapal), arah hadap utama ke **`+X`**, sisi kanan (*starboard*) ke **`+Z`**.
+- **Kelas Skala & Koordinat:** Satu skala nyata (`@scale real`, `k = 1.0`, 1 unit = 1 m, manusia 1,75 m) sesuai [AGENTS.md §1b](../../AGENTS.md); kelas `terminal` dan `gse` sudah dihapus (hanya film family yang masih memakainya). Permukaan tumpuan berada di `y = 0` (atau garis air `WATER = -4.2` untuk kapal), arah hadap utama ke **`+X`**, sisi kanan (*starboard*) ke **`+Z`**.
 - **Swept Volume Maksimum:** Hitung amplop ruang maksimum saat diam, melaju, maupun berputar penuh (`R_tail`, `R_sweep` diagonal, `R_max_outreach`, lebar *stowed* vs *deployed*) agar penempatan di `port-bench` maupun `port-map` bebas senggolan.
 
 ### Pilar 2 — Palet Warna & Material Sesuai Aturan Luas (*Colour Role & Area Rule*)
@@ -124,7 +124,7 @@ Setelah referensi terkunci, terjemahkan data tersebut menjadi spesifikasi teknis
 - **Batang Penghubung 2-Engsel (*4-Bar Linkage / Stay*):** Wajib dihitung secara vektor dinamis antar dua titik engsel, dilarang menjadi *child* statis dari salah satu komponen putar.
 
 ### Pilar 5 — Ergonomi Akses Manusia (*Human Walkthrough*) & Anchor Modular
-- Semua dimensi fitur manusia mengacu pada tinggi manusia kelas skala objek ($H = 1.75\text{ m}$ untuk `real`, $2.40\text{ m}$ untuk `terminal`, $2.60\text{ m}$ untuk `gse`):
+- Semua dimensi fitur manusia mengacu pada tinggi manusia $H = 1.75\text{ m}$ dan diambil dari `HUMAN` (`core/scale.js`), bukan angka tetap:
   - Tinggi *handrail* `0.6 H` (`~1.05–1.45 m`), lebar *catwalk* `≥ 0.5 H` (`~0.90–1.20 m`), *rise* anak tangga `0.1 H` (`~0.18–0.24 m`), jarak anak tangga vertikal `0.17 H` (`~0.30–0.40 m`), tinggi pintu `1.15 H` (`~2.00–2.75 m`).
 - **Audit Jejak Jalan Manusia (*Human Walkthrough*):** Harus ada jalur fisik yang logis dan tidak terputus dari tanah (`y = 0`) → tangga chassis → dek atas → tangga menara/struktur → balkon/*landing* → pintu setiap kabin.
 - **Anchor Points Modular:** Sediakan objek `THREE.Object3D` khusus untuk:
@@ -316,7 +316,7 @@ Target Objek: [NAMA OBJEK] — Acuan OEM Nyata: [MEREK & SERI SPESIFIK]
    - Cari & kunci 4 lapis referensi model OEM acuan: 4-view (stowed & deployed), detail sendi/kurva/rigging/akses manusia, tabel dimensi & batas sudut spec sheet, serta urutan gerak & interlock.
 
 2. [Tahap 2 — Blueprint & 5 Pilar Spesifikasi]
-   - Domain folder & barrel export, `@scale [real|terminal|gse]`, y-up, tumpuan di `y = 0` (`WATER` untuk kapal), hadap `+x`, palet `PAL` sesuai Rule of Area.
+   - Domain folder & barrel export, `@scale real`, y-up, tumpuan di `y = 0` (`WATER` untuk kapal), hadap `+x`, palet `PAL` sesuai Rule of Area.
    - Tabel dimensi `<OBJ>_SPEC`, radius sapuan `R_sweep`, hierarki `tpl(cacheKey)` statis vs `THREE.Group` animasi (koordinat pivot lokal & dunia).
    - Invarian langkah silinder (`L_max/L_min <= 1.80`, overlap `>= 0.25 m`), overlap teleskopik (`>= 0.30 m`), jalur tali singgung puli, linkage 2-titik, serta rute Human Walkthrough dari `y = 0` ke pintu kabin + anchor modular.
 

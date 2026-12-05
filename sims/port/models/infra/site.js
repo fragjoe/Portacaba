@@ -40,7 +40,7 @@ export const LIGHT_MAST_SPEC = {
 /**
  * Port terminal high-mast lighting tower with raising & lowering luminaire carriage.
  * @reference CU Phosco HMA9250 / HMA9300 (25-30m Port High-Mast with Lowering Carriage)
- * @scale terminal (k = 1.35, H = 2.4 m); origin (0, 0, 0) at ground y = 0, winch door facing +X.
+ * @scale real (a real-spec high-mast tower); origin (0, 0, 0) at ground y = 0, winch door facing +X.
  * @returns {{group: THREE.Group, height: number, radius: number, setCarriage: Function, setDoor: Function, setLit: Function}}
  */
 export function buildToyLightMast({h = LIGHT_MAST_SPEC.defaultHeight, count = LIGHT_MAST_SPEC.defaultCount, tilt = LIGHT_MAST_SPEC.defaultTiltDeg, bollards = false} = {}) {

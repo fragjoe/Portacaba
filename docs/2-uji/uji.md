@@ -18,6 +18,7 @@ npm run port:test
 | 1b. Self-test helper | `core/parts/linkage.selftest.mjs` | `ropeTangent`, `spanBetween`, `ramStrokeCheck` menyimpang dari nilai hitung tangan |
 | 2. Build semua sim | `sims/build.mjs` | salah satu dari lima sim gagal dibangun |
 | 3. Smoke langsung | `sims/port/smoke.mjs` | halaman melempar error, error console, atau macet di layar loading > 40 detik. Menekan tombol seperti pengguna (bench: `m` `]` `r`; map: `l` `]` `0`; look: `2` `5`) |
+| 3b. Audit skala | `sims/port/scale/measure-scale.mjs --check` (`npm run port:scale -- --check`) | model berreferensi menyimpang > ±15 % dari ukuran nyata (`scale/reference.json`) |
 | 4. Uji tabrakan | `sims/run-collide.mjs port-collide` | keluarannya bukan `no collisions` |
 | 5. Still QA | `sims/capture.mjs` | gagal merender; gambar ada di `simulator-out/qa/` |
 

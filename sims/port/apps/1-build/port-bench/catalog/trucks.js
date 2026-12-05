@@ -12,7 +12,7 @@ const E_TRUCKS = [
     id: 'terminal-tractor',
     cat: 'Trucks & Trailers',
     name: 'Terminal Tractor + Yard Chassis',
-    scaleClass: 'terminal',
+    scaleClass: 'real',
     tags: ['tractor', 'truck', 'chassis', 'trailer', 'container'],
     cam: {y: 2, d: 42},
     build: () => {
@@ -31,7 +31,7 @@ const E_TRUCKS = [
     id: 'prime-mover',
     cat: 'Trucks & Trailers',
     name: 'Prime Mover (6x4) + Skeletal',
-    scaleClass: 'terminal',
+    scaleClass: 'real',
     tags: ['prime mover', 'truck', 'skeletal', 'reefer'],
     cam: {y: 2, d: 42},
     build: () => {
@@ -50,7 +50,7 @@ const E_TRUCKS = [
     id: 'cab-over-tractor',
     cat: 'Trucks & Trailers',
     name: 'Cab-Over Road Tractor + Skeletal',
-    scaleClass: 'terminal',
+    scaleClass: 'real',
     tags: ['cab-over', 'road tractor', 'truck', 'skeletal'],
     cam: {y: 2, d: 42},
     build: () => {
@@ -69,7 +69,7 @@ const E_TRUCKS = [
     id: 'police-cruiser',
     cat: 'Trucks & Trailers',
     name: 'Highway Patrol Cruiser (479)',
-    scaleClass: 'terminal',
+    scaleClass: 'real',
     tags: ['police', 'car', 'patrol', 'cruiser'],
     cam: {y: 1, d: 18},
     build: () => V.buildToyPoliceCruiser(),
@@ -78,7 +78,7 @@ const E_TRUCKS = [
     id: 'dump-truck',
     cat: 'Trucks & Trailers',
     name: 'Bulk Dump Truck (10-Wheeler)',
-    scaleClass: 'terminal',
+    scaleClass: 'real',
     tags: ['dump', 'truck', 'bulk', '10-wheeler'],
     cam: {y: 2.5, d: 22},
     build: () => V.buildToyDumpTruck(),
@@ -87,7 +87,7 @@ const E_TRUCKS = [
     id: 'mafi-spmt',
     cat: 'Trucks & Trailers',
     name: 'Mafi Roll Trailer + SPMT',
-    scaleClass: 'terminal',
+    scaleClass: 'real',
     tags: ['mafi', 'roll trailer', 'spmt', 'iso tank', 'flat rack'],
     cam: {y: 2.5, d: 34},
     build: () => {

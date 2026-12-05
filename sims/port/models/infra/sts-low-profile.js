@@ -22,7 +22,7 @@ export const LOW_PROFILE_QC = {top: 21.0, gird: 22.6, maxY: 31.5, outreach: -52,
 
 /**
  * Low-Profile Shuttle-Boom STS Crane (NO A-frame, NO forestays; flat Warren-truss bridge + sliding boom).
- * @scale terminal (H = 2.4 m)
+ * @scale real (H = 1.75 m; HUMAN in core/scale.js)
  * @reference Paceco Portainer / ZPMC Low-Profile Shuttle-Boom STS General Arrangement
  *
  * Max roof height stays flat at y = 31.5 m in both deployed (k = 0) and stowed (k = 1, boom slid +40 m back).

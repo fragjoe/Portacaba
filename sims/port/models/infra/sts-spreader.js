@@ -52,7 +52,7 @@ function makeFlipperGeo() {
 
 /**
  * Bromma STS45 / STS45E-class Telescopic Twin-Lift Spreader & 4-Sheave Headblock.
- * @scale terminal (H = 2.4 m; BOX 20 ft = 8.0 m, 40 ft = 16.0 m, 45 ft = 18.0 m, W = 3.4 m)
+ * @scale real (ISO boxes: 20 ft = 6.1 m, 40 ft = 12.19 m, 45 ft = 13.72 m, W = 2.44 m; twistlocks at the corner castings)
  * @reference Bromma STS45 All-Electric Twin-Lift Spreader & ZPMC 4-Sheave Headblock
  *
  * Origin at spreader underside centre (y = 0 = container roof contact), container length along X, width along Z.

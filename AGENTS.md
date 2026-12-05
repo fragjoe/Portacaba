@@ -22,7 +22,7 @@ When a rule conflicts with making a model look correct, SHOULD and FREE yield; M
 **MUST**
 - Procedural only: all 3D models are Three.js code. No external 3D asset downloads, no new npm packages, no GLB/FBX loaded at runtime. Files in `3D/` are *reference only* (see §7).
 - Coordinate convention: `y` up, forward/bow toward `+x`, starboard/right toward `+z`. Vehicles rest on `y = 0`; ships have origin at design waterline (`WATER = -4.2` below quay top `y = 0`); trees, fences and props sit on `y = 0`.
-- Scale contract: ISO 40 ft `16.0 × 3.6 × 3.4` (`L × H × W`), 20 ft `8.0 × 3.6 × 3.4` (`BOX` in `vehicles.js`); chassis deck `y = 1.5` (container tops at `5.1`).
+- Scale contract: one real scale, 1 unit = 1 m (§1b). ISO 40 ft `12.192 × 2.591 × 2.438` (`L × H × W`), 20 ft `6.096 × 2.591 × 2.438` (`BOX` in `models/props/containers.js`); chassis deck `y = 1.5` (`BOX.DECK`), a box on a chassis tops out at `4.09` (`BOX.ON_CHASSIS`).
 - Dark glass (`M.glass`), no people.
 
 **SHOULD**
@@ -40,47 +40,42 @@ When a rule conflicts with making a model look correct, SHOULD and FREE yield; M
 The port is **not required to look like a toy**. Build each object as faithfully as its reference allows; the kit's helpers are tools, not a style.
 
 - Edges: use the radius the real edge has. `rb(w, h, d, 0)`, `P.sharp(...)`, `P.bar(..., t, 0)` and `box()` give sharp steel; a generous `rb` radius is one option among others, never a default to defend. Where you do bevel, the SOP's collar rule (Aturan Emas 2) applies.
-- Proportions: real proportions inside the object's scale class (§1b). No chunking, no oversize handles or rails unless the reference has them.
+- Proportions: real proportions at real scale (§1b). No chunking, no oversize handles or rails unless the reference has them.
 - Detail: panel lines, rivets, weld seams, weathering, wear and decals are welcome (canvas textures ≤ 512 px, geometry through `tpl`/instancing; far-away objects may omit fine detail).
 - Finish: matte, satin or coated paint, bare or painted metal, per surface. Dark glass stays opaque (`M.glass` coated, `M.glassMatte` uncoated).
 - Stage: `createPortStage(canvas, {look: 'neutral', near: 0.5})` shows colour and form without a tint (the bench uses it); `look: 'world'` is the map/film look. `st.setShadowSpan(half)` fits crisp shadows to a small object.
 - The only fixed constraints are the MUST lists: procedural code, coordinate convention, the scale contract, dark glass, no people.
 
-## 1b. Proportions & Human Scale (people will be added)
+## 1b. Scale & Human Proportions
 
-> **Migration in progress:** the port is moving to a single real scale (k = 1). Until Phase 4 of [docs/0-gambaran/migrasi-skala.md](docs/0-gambaran/migrasi-skala.md) lands, the classes below stay the rule for existing objects; measured sizes (`npm run port:scale`) show the table's labels are looser than it claims.
-
-The port is not at one scale. Measured from existing code: containers are `3.6 m` high against a real ISO `2.59 m` (k ≈ 1.35), ground equipment (forklift, follow-me) is ≈ 1.5, and cars (`4.6 × 2.0`), the police cruiser (`5.15 × 1.96`), ship decks (tier `2.75 m`), trees and fences are ≈ 1. So a car beside a 40 ft box looks ~25 % too small. Every object therefore declares a **scale class**, and a person is placed per class.
-
-| Class (`SCALE_CLASS` in `core/style.js`) | Objects | k | Human height (toy m) |
-|---|---|---|---|
-| `terminal` | containers, chassis, terminal tractors, reach stackers, straddle carriers, RTG, quay cranes, gates | ≈ 1.35 | 2.4 |
-| `gse` | ground equipment (forklift, follow-me in `core/parts.js`) | ≈ 1.5 | 2.6 |
-| `real` | cars, police, ship decks and houses, trees, fences, buildings | 1.0 | 1.75 |
+**One scale: real (k = 1).** 1 unit is 1 m and a person is 1.75 m, for every object: ships, cranes, machines, containers, buildings, trees. There are no scale classes to choose between any more. (Until 2026-12 the port mixed a real class with a 1.35x "terminal" class; `docs/0-gambaran/migrasi-skala.md` records the measured before/after.)
 
 **MUST**
-- State the scale class in the builder's JSDoc (`@scale terminal`). Do not mix classes inside one object.
-- Objects that share a lane or yard with another class (a car among terminal tractors) take a `scale` option, or are built at the neighbouring class, so they read right side by side. Check this on the bench (§8).
+- Build in real metres. A size comes from the real object or from `BOX` (the ISO container) and what follows from it (`BOX.DECK`, `BOX.ON_CHASSIS`, `BOX.ROW`); layout code in `world/` never hard-codes a container dimension (`npm run port:check` rejects 3.4 / 3.6 / 5.1 / 9.8 / 9.9 / 16.0 there unless marked `// box-ok`).
+- State `@scale real` in the builder's JSDoc and give the real source (`@reference`). A model whose size you are unsure of gets an entry in `sims/port/scale/reference.json` (real size, confidence, source); `npm run port:scale -- --check` fails when a referenced model is more than ±15 % off, and `npm run port:test` runs it.
+- Human-facing features come from `HUMAN` (`core/scale.js`), i.e. fractions of H = 1.75 m (table below). Do not hard-code handrail, door, rung or stair numbers.
 
-**SHOULD** – human-facing features are a **fraction of the human height H** of the object's class, so they stay right in any class (H = 1.75 / 2.4 / 2.6):
+**SHOULD** – human-facing features are a **fraction of the human height H**:
 
-| Feature | Fraction of H | At H = 1.75 | At H = 2.4 |
-|---|---|---|---|
-| Door / man-door height | 1.15 H | 2.0 | 2.75 |
-| Door width | 0.5 H | 0.9 | 1.2 |
-| Handrail height | 0.6 H | 1.05 | 1.45 |
-| Stair rise (per step) | 0.1 H | 0.18 | 0.24 |
-| Walkway / catwalk width | 0.5 H | 0.9 | 1.2 |
-| Cab floor to seat eye | 0.85 H | 1.5 | 2.0 |
-| Ladder rung spacing | 0.17 H | 0.3 | 0.4 |
-| Bollard / bitt height | 0.3 H | 0.5 | 0.7 |
-| Working platform to ceiling | ≥ 1.15 H | 2.0 | 2.75 |
+| Feature | Fraction of H | At H = 1.75 |
+|---|---|---|
+| Door / man-door height | 1.15 H | 2.0 (`HUMAN.DOOR`) |
+| Door width | 0.5 H | 0.9 |
+| Handrail height | 0.6 H | 1.05 (`HUMAN.RAIL`) |
+| Stair rise (per step) | 0.1 H | 0.18 (`HUMAN.RISE`) |
+| Walkway / catwalk width | 0.5 H | 0.9 |
+| Cab floor to seat eye | 0.85 H | 1.5 |
+| Ladder rung spacing | 0.17 H | 0.3 (`HUMAN.RUNG`) |
+| Bollard / bitt height | 0.3 H | 0.5 |
+| Working platform to ceiling | ≥ 1.15 H | 2.0 |
 
-Known mismatches to fix when touched: ship rails use `rh = 1.05` and tiers `2.75` (class `real`, fine) but the quay and gates beside them are `terminal`; check where a person would cross between classes.
+**Legacy exception (temporary, do not copy).** `core/scale.js` has a per-page switch: the film family (`port-film`, `port-look`, `port-collide`) calls `useLegacyScale()` and keeps the old 1.35x sizes (`SCALE_CLASS.terminal` / `gse`, `BOX` 16 × 3.6 × 3.4) because its timetable in `world/world.js` is tuned to them. It goes away when the film is retimed. New code is written for real scale only; a builder that must still support the legacy page does it through `pick(real, legacy)`, `BOX` or `HUMAN`, never with new literals.
 
-**Person (future).** Put it in `props/` (or `vehicles/` if it moves on its own) as `buildToyPerson({role, scale})`: chunky toy figure, head ≈ 1/5 of H, no face detail, matte clothing in the *signal* palette (hi-vis orange/yellow vest, white helmet) on small areas, built at 1.75 m and scaled by `SCALE_CLASS[class].human / 1.75`. Origin at the feet (`y = 0`), facing `+x`. Rigged groups only for limbs that animate (`legL/legR`, `armL/armR`).
+**Pending review (still built at the old size, listed so nobody trusts their numbers):** reach stacker and empty handler bodies (≈ 1.0–1.2x), `vehicles/gc-vehicles.js` (Mafi trailer, SPMT), `infra/site.js` (light mast is a real-spec tower, fine) and the rack of `infra/reefer.js` (height drawn for 3.6 m boxes). Fix them when touched, with a locked reference (SOP Tahap 1).
 
-**FREE** – stylise inside the ±10 % band of a fraction (chunky rails, oversize handles) as long as a person would still fit.
+**Person (future).** Put it in `props/` (or `vehicles/` if it moves on its own) as `buildToyPerson({role})`: head ≈ 1/5 of H, no face detail, matte clothing in the *signal* palette (hi-vis orange/yellow vest, white helmet) on small areas, built at 1.75 m, origin at the feet (`y = 0`), facing `+x`. Rigged groups only for limbs that animate (`legL/legR`, `armL/armR`).
+
+**FREE** – stylise inside the ±10 % band of a fraction (a slightly wider rail, a larger handle) as long as a person would still fit.
 
 ## 2. Colour System (realistic first)
 
@@ -196,7 +191,7 @@ Classify every new prop, vehicle, vessel, or structure by its **physical role**,
 Write this short brief in the first message or in the builder's JSDoc before coding (see **Tahap 2 & Tahap 3** of [`docs/1-bangun/sop-objek-3d.md`](docs/1-bangun/sop-objek-3d.md) for the full 5-pillar checklist and 10 Golden Rules); it is what makes a model easy to build in phases and to review. It adapts a generic "describe this object for Three.js" prompt to Portline's conventions.
 
 1. **Hierarchy.** Name the main parts and sub-groups. Mark each **static** (merged in `tpl`) or **animated/interactive** (own `Group`: wheels, boom, door, ramp, light). Name the **anchor points** other code needs (`hitch`, `deckY`, `bitts`, `kingpin`).
-2. **Dimensions.** Real size in metres in the object's scale class (§1b); origin, facing `+x`, resting on `y = 0` (or the waterline). Not "height = 2 units". For each part, the closest builder: `rb` (rounded box), `cylG`, `extrude`/`profile` (bodies with wheel arches), `Parts.rod/bar`, canvas `print`/`text` for decals, raw `LatheGeometry`/`BufferGeometry` only when none fits; give ratios and positions relative to the object's length.
+2. **Dimensions.** Real size in metres (§1b); origin, facing `+x`, resting on `y = 0` (or the waterline). Not "height = 2 units". For each part, the closest builder: `rb` (rounded box), `cylG`, `extrude`/`profile` (bodies with wheel arches), `Parts.rod/bar`, canvas `print`/`text` for decals, raw `LatheGeometry`/`BufferGeometry` only when none fits; give ratios and positions relative to the object's length.
 3. **Colour & material.** One hex per part, each placed in a colour role (§2); `toyMat`/`paint` with `rough`, `metal` (steel only), `emissive` for lamps. Glass is dark opaque `M.glass`, not `transmission`. Surface detail: bevels, seams, ribs, decals, as canvas textures ≤ 512 px.
 4. **Staging.** Do not add lights or cameras inside builders; the bench stage owns them. For a reference match, give the camera angle as the catalog entry's `cam` (`{y, d}`).
 5. **Build phases.** (a) *Blocking*: bounding boxes at the right size and class; (b) *Silhouette*: main bodies, bevels, wheels/hull; (c) *Detail*: fittings, glass, lamps, rails, decals; (d) *Life*: animated groups, variants (`seed`, `number`, `livery`), cache key. Check on the bench after each phase.
@@ -217,7 +212,7 @@ After adding or modifying any object or map layout (execute alongside **Tahap 4 
 1. **Register on bench + full-range dummy animation:** an entry in `sims/port/apps/1-build/port-bench/catalog/<family>.js` (`id`, `cat`, `scaleClass`, `cam`, `build`, `animate`; ships via `shipEntry`) at safe swept clearance, driving all animated joints across `min/mid/max` and `stowed/deployed` from the first commit.
 2. **Build:** `npm run port:build` while working (bench only), `npm run props` for bench + look + map, or `node sims/build.mjs <sim names>`.
 3. **Visual check:** inspect 4 mandatory close-up renders (full multi-time shot, peak/cab/boom joints, undercarriage stowed vs deployed + slew, load attachment min vs max; plus bow/stern/keel for vessels) via `sims/capture.mjs` + `read_file`. Never rely on coordinates alone.
-3b. **Scale ruler:** next to the object on the bench, show a reference person (`buildToyPerson` or capsule of `SCALE_CLASS[class].human` height); doors, rails, stairs and cab seats must fit it (§1b).
+3b. **Scale ruler:** next to the object on the bench, show a reference person (`buildToyPerson` or a 1.75 m capsule); doors, rails, stairs and cab seats must fit it (§1b).
 4. **Colour check:** one overview shot on `port-look`/`port-map`; no unintended saturated large area (§2). Compare against the reference when there is one.
 5. **Collision check:** `node sims/run-collide.mjs port-collide` whenever paths or terminal footprints change.
 6. **CodeGraph sync:** if `.codegraph/` exists, run `codegraph sync` after creating, moving, or refactoring files.

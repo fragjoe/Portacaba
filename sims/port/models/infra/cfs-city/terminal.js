@@ -1,4 +1,4 @@
-// The CFS warehouse: sawtooth roof, ribbed walls, dock doors with rolling shutters, pallets and the sign. @scale terminal
+// The CFS warehouse: sawtooth roof, ribbed walls, dock doors with rolling shutters, pallets and the sign. @scale real
 
 import * as THREE from 'three';
 import {rbox, TOY} from '../../../core/style.js';

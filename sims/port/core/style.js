@@ -143,13 +143,11 @@ export const PORT = {
 };
 
 /**
- * Scale classes and the person who fits each (toy metres). `k` is the class's size against the real thing, measured from
- * what the port already has: containers 3.6 m high vs ISO 2.59 m (k ~ 1.35), GSE ~ 1.5, cars/ships/houses ~ 1.
- * A person is built at 1.75 m and placed with scale = human/1.75; every human-facing feature is a fraction of the
- * human height (see AGENTS.md section 1b), so it stays right in any class.
+ * Human height per scale class (toy m). `real` (1.75 m) is the only class new code uses (AGENTS.md 1b). `terminal` and `gse` are the old
+ * 1.35x / 1.5x classes, kept only for the legacy film family (core/scale.js); the police cruiser's legacy scale reads `terminal.k`.
  */
 export const SCALE_CLASS = {
-  terminal: {k: 1.35, human: 2.4}, // containers, chassis, terminal tractors, reach stackers, gates, quay cranes
-  gse: {k: 1.5, human: 2.6}, // ground equipment (forklift, follow-me) in kit/parts.js
-  real: {k: 1.0, human: 1.75}, // cars, police cruiser, ships' decks and houses, trees, fences
+  terminal: {k: 1.35, human: 2.4}, // legacy only (film family)
+  gse: {k: 1.5, human: 2.6}, // legacy only (film family)
+  real: {k: 1.0, human: 1.75}, // everything
 };

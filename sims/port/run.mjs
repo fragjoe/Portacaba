@@ -74,6 +74,9 @@ const commands = {
     step('2-test: live smoke (pages opened like a person would, keys pressed, errors fail)');
     if (run('port/smoke.mjs').status) fail('a page throws at runtime (see above)');
 
+    step('2-test: scale audit (referenced models within tolerance of real size)');
+    if (run('port/scale/measure-scale.mjs', ['--check']).status) fail('a model is off its real size (see the table above)');
+
     step('2-test: collision sweep');
     const col = run('run-collide.mjs', ['port-collide'], {capture: true});
     const line = (col.stdout || '').trim();

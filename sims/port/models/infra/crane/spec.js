@@ -1,4 +1,4 @@
-// Quay crane spec: palette (by colour role), main dimensions QC and the human-scale constants (@scale terminal).
+// Quay crane spec: palette (by colour role), main dimensions QC and the human-scale constants (@scale real).
 
 import {PORT} from '../../../core/style.js';
 import {pick} from '../../../core/scale.js';

@@ -1,5 +1,5 @@
 // General Cargo & Ro-Ro specialized movers: Mafi roll trailer and Self-Propelled Modular Transporter (SPMT).
-// @scale terminal (matches tractors, reach stackers and container chassis).
+// @scale real, PENDING REVIEW: still built at the old 1.35x size (AGENTS.md 1b); fix with a locked reference.
 import * as THREE from 'three';
 import {PORT, toyMat} from '../../core/style.js';
 import {tpl, rb, cylG} from '../../core/parts.js';
@@ -17,7 +17,7 @@ const PAL = {
 
 /**
  * 40 ft Mafi roll trailer for heavy steel coils, timber, and project cargo on MPT/Ro-Ro piers.
- * @scale terminal
+ * @scale real (pending review, see the file header)
  * @returns {{group: THREE.Group, roll: Function, length: number, width: number}}
  */
 export function buildToyMafiTrailer({length = 16.0, width = 3.4, cargo = 'coils'} = {}) {
@@ -55,7 +55,7 @@ export function buildToyMafiTrailer({length = 16.0, width = 3.4, cargo = 'coils'
 
 /**
  * Self-Propelled Modular Transporter (6 axle-line SPMT with power pack) for heavy project cargo.
- * @scale terminal
+ * @scale real (pending review, see the file header)
  * @returns {{group: THREE.Group, roll: Function, axles: number}}
  */
 export function buildToySPMT({axles = 6} = {}) {

@@ -22,7 +22,7 @@ export const PANAMAX_QC = {top: 19.4, gird: 21.0, apex: 32.5, outreach: -46, bac
 
 /**
  * ZPMC / Paceco-class Panamax STS Quay Crane (13-15 rows, ~37 m outreach past waterside rail).
- * @scale terminal (H = 2.4 m)
+ * @scale real (H = 1.75 m; HUMAN in core/scale.js)
  * @reference Panamax 45t-38m Box-Girder STS General Arrangement
  *
  * Dimensions: legs at x +-10.8 m (18.55 m clear width for 40/45 ft containers), railGauge 18.2 m (supports 20 m),

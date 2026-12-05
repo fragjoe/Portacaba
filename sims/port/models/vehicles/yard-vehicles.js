@@ -1,5 +1,5 @@
 // The forklift and the follow-me car the port parks on its map and in its first scenario (toy metres, y up, nose +x).
-// @scale gse. Returns {group, roll(d), ...} like every vehicle.
+// @scale real (shrunk 0.73-0.75x from the old build on real pages). Returns {group, roll(d), ...} like every vehicle.
 
 import * as THREE from 'three';
 import {TOY} from '../../core/style.js';
@@ -126,13 +126,13 @@ function followMeRaw() {
 
 
 
-/** buildToyForklift at the page's scale (real size shrinks the 1.35x-built model by 0.75) */
+/** buildToyForklift at the page's scale (real size shrinks the 1.35x-built model by 0.73) */
 export function buildToyForklift(o = {}) {
   const r = forkliftRaw(o);
-  return SCALE.legacy ? r : rescale(r, 0.75, {args: {setForks: [0]}});
+  return SCALE.legacy ? r : rescale(r, 0.73, {args: {setForks: [0]}});
 }
 
-/** buildToyFollowMe at the page's scale (real size shrinks the 1.35x-built model by 0.75) */
+/** buildToyFollowMe at the page's scale (real size shrinks the 1.35x-built model by 0.73) */
 export function buildToyFollowMe(o = {}) {
   const r = followMeRaw(o);
   return SCALE.legacy ? r : rescale(r, 0.75);

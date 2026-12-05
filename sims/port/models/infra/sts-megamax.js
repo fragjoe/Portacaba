@@ -22,7 +22,7 @@ export const MEGAMAX_QC = {top: 40.0, gird: 42.0, apex: 66.0, outreach: -88, bac
 
 /**
  * ZPMC Megamax 65t-72m Super Post-Panamax STS Crane (24+ rows, ULCV 18,000-24,000 TEU class).
- * @scale terminal (H = 2.4 m)
+ * @scale real (H = 1.75 m; HUMAN in core/scale.js)
  * @reference ZPMC Megamax 65t-72m Outreach Double-Forestay STS General Arrangement
  *
  * Dimensions: legs at x +-11.4 m (19.2 m clear width), railGauge 30.48 m (supports 35 m),

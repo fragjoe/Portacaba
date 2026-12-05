@@ -1,7 +1,7 @@
 # Migrasi skala: semua objek ke skala nyata (k = 1)
 
 > **Tahap:** gambaran (pekerjaan lintas tahap) · **Untuk:** pembuat model dan pemilik keputusan · **Diperbarui:** 2026-12-05
-> **Status:** Fase 0, 1, 2, 3 selesai untuk `port-map` dan `port-bench`; film family tetap di skala lama (D5). Fase 4 (aturan dan penutupan) belum.
+> **Status:** Fase 0–4 selesai. Aturan di AGENTS.md sudah satu skala nyata. Tersisa hutang kecil (§6) dan retime film (D5).
 > **Terkait:** [Status](status.md), [AGENTS.md](../../AGENTS.md) §1 dan §1b, [Aturan kapal §5](../../reports/Aturan%20kapal%2C%20dermaga%2C%20dan%20alat.md), [Uji](../2-uji/uji.md)
 > **Isi:** apa yang membesar sekarang, target, rencana per fase, kriteria selesai, dan keputusan yang masih terbuka.
 
@@ -95,6 +95,13 @@ Urutan Fase 2 mengikuti ketergantungan: peti dulu karena semua alat angkat dihit
 
 Belum: tinggi rack reefer (dirancang untuk peti 3,6 m), apron loop yang kini rapat dengan kaki darat crane, dan film (D5).
 
+## 3e. Hasil Fase 4 (aturan dan penutupan)
+
+- AGENTS.md §1 dan §1b ditulis ulang: satu skala nyata, tanpa kelas; ukuran peti ISO; `HUMAN` untuk fitur manusia; pengecualian legacy (film family) dan daftar "pending review" dinyatakan terang-terangan.
+- Tag `@scale terminal` / `gse` di kode menjadi `@scale real`; semua entri katalog bench `scaleClass: 'real'` (penggaris manusia kini 1,75 m untuk semuanya).
+- `SCALE_CLASS.terminal` dan `gse` tinggal untuk film family (`core/scale.js`); `real` satu-satunya kelas untuk kode baru.
+- **Penjaga:** `npm run port:scale -- --check` kini bagian dari `port:test`: model yang punya referensi tidak boleh menyimpang lebih dari ±15 % dari ukuran nyata. Forklift disetel ke 0,73 agar ketiga sumbunya masuk toleransi; referensi kapal pandu (rendah keyakinannya) dilepas.
+
 ## 4. Cara memeriksa
 
 ```
@@ -108,6 +115,15 @@ prime mover, reach stacker, straddle, forklift, RTG, STS Panamax dan mobil patro
 
 ## 5. Risiko
 
-- Fase 3 saling bergantung: jalur, jarak, dan waktu film dihitung untuk ukuran lama.
-- Sebagian nilai referensi masih perkiraan; konversi tanpa referensi terkunci hanya memindahkan kesalahan.
-- Label `terminal` yang menyesatkan: jangan mengonversi berdasarkan label, tetapi berdasarkan tabel terukur.
+- Referensi masih sedikit (4 entri; hanya ISO dan lebar Panamax berkeyakinan tinggi). Penjaga skala baru sekuat daftar referensinya: tambahkan entri saat mengunci referensi sebuah model.
+- Film family masih di skala lama; dua kode skala hidup berdampingan sampai film disetel ulang.
+
+## 6. Hutang yang tersisa
+
+| Hal | Catatan |
+|---|---|
+| Reach stacker, empty handler | badan ±1,0–1,2×; butuh referensi terkunci |
+| `vehicles/gc-vehicles.js` (Mafi, SPMT) | masih ukuran lama |
+| Rack reefer (`infra/reefer.js`) | tinggi digambar untuk peti 3,6 m |
+| Apron loop pier B | rapat dengan kaki darat crane; periksa di peta |
+| Retime film (D5) | menghapus `useLegacyScale()` dan `SCALE_CLASS.terminal/gse` |

@@ -48,6 +48,8 @@ The port is **not required to look like a toy**. Build each object as faithfully
 
 ## 1b. Proportions & Human Scale (people will be added)
 
+> **Migration in progress:** the port is moving to a single real scale (k = 1). Until Phase 4 of [docs/0-gambaran/migrasi-skala.md](docs/0-gambaran/migrasi-skala.md) lands, the classes below stay the rule for existing objects; measured sizes (`npm run port:scale`) show the table's labels are looser than it claims.
+
 The port is not at one scale. Measured from existing code: containers are `3.6 m` high against a real ISO `2.59 m` (k ≈ 1.35), ground equipment (forklift, follow-me) is ≈ 1.5, and cars (`4.6 × 2.0`), the police cruiser (`5.15 × 1.96`), ship decks (tier `2.75 m`), trees and fences are ≈ 1. So a car beside a 40 ft box looks ~25 % too small. Every object therefore declares a **scale class**, and a person is placed per class.
 
 | Class (`SCALE_CLASS` in `core/style.js`) | Objects | k | Human height (toy m) |

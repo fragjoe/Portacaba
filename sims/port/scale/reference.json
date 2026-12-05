@@ -1,0 +1,14 @@
+{
+  "note": "Real-world sizes (m) used to judge scale. L = along x, H = y, W = z of the built group. 'confidence': high = standard (ISO, published spec), medium = typical catalogue value, low = rough industry figure to be replaced by a locked reference (SOP Tahap 1) before the object is converted. group: real | inflated | review (my reading of the baseline, not a decision).",
+  "tolerance": 0.15,
+  "consts": {
+    "BOX": {"L40": 12.192, "H": 2.591, "W": 2.438, "source": "ISO 668, 40 ft general-purpose container (standard height 8 ft 6 in)", "confidence": "high"}
+  },
+  "entries": {
+    "forklift": {"real": {"L": 3.9, "H": 2.2, "W": 1.25}, "group": "inflated", "confidence": "medium", "source": "2.5 t counterbalance forklift, forks included, overhead guard height"},
+    "police-cruiser": {"real": {"L": 4.9, "H": 1.55, "W": 1.9}, "group": "inflated", "confidence": "medium", "source": "mid-size sedan with lightbar; tagged terminal in the catalog although AGENTS.md 1b lists cars as real"},
+    "rtg-crane": {"real": {"H": 18.5, "W": 24.5}, "group": "real", "confidence": "low", "source": "RTG 1-over-5, span for 6 rows + truck lane (reports/Aturan kapal 5.1: 23.6 m)"},
+    "ship-gearless": {"real": {"W": 32.3}, "group": "real", "confidence": "high", "source": "Panamax beam 32.31 m"},
+    "pilot-boat": {"real": {"L": 18}, "group": "review", "confidence": "low", "source": "pilot launch 15-20 m"}
+  }
+}

@@ -23,6 +23,7 @@
 | Mencari angka, alasan desain, atau sumber | [4 · Referensi](4-referensi/README.md) |
 | Mengubah air, lambung, haluan bulbous | [Air dan lambung](0-gambaran/air-dan-lambung.md) |
 | Menyentuh film atau `world.js` | [Cerita film](0-gambaran/cerita-film.md) |
+| Mengerjakan atau menilai skala objek | [Migrasi skala](0-gambaran/migrasi-skala.md) (`npm run port:scale`) |
 | Merevisi aturan itu sendiri | bagian [Cara merevisi dokumen](#cara-merevisi-dokumen) di bawah |
 
 ## Daftar dokumen
@@ -31,6 +32,7 @@
 |---|---|---|
 | 0 Gambaran | [arsitektur.md](0-gambaran/arsitektur.md) | Peta folder `sims/port/`, arah ketergantungan, di mana apa |
 | 0 Gambaran | [status.md](0-gambaran/status.md) | Sudah selesai, hutang teknis, belum dikerjakan |
+| 0 Gambaran | [migrasi-skala.md](0-gambaran/migrasi-skala.md) | Skala terukur, target k = 1, keputusan, rencana lima fase |
 | 0 Gambaran | [cerita-film.md](0-gambaran/cerita-film.md) | Alur 47,3 detik film dan aturan kerjanya |
 | 0 Gambaran | [air-dan-lambung.md](0-gambaran/air-dan-lambung.md) | Air berlapis, kapal di air, haluan bulbous |
 | 1 Bangun | [sop-objek-3d.md](1-bangun/sop-objek-3d.md) | SOP 5 tahap: referensi, blueprint, kode, QA, regresi |

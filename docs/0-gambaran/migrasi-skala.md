@@ -1,0 +1,69 @@
+# Migrasi skala: semua objek ke skala nyata (k = 1)
+
+> **Tahap:** gambaran (pekerjaan lintas tahap) · **Untuk:** pembuat model dan pemilik keputusan · **Diperbarui:** 2026-12-05
+> **Status:** Fase 0 selesai (keputusan dan baseline). Fase 1–4 belum dimulai.
+> **Terkait:** [Status](status.md), [AGENTS.md](../../AGENTS.md) §1 dan §1b, [Aturan kapal §5](../../reports/Aturan%20kapal%2C%20dermaga%2C%20dan%20alat.md), [Uji](../2-uji/uji.md)
+> **Isi:** apa yang membesar sekarang, target, rencana per fase, kriteria selesai, dan keputusan yang masih terbuka.
+
+## 1. Keadaan sekarang (diukur, bukan diklaim)
+
+Alat ukur: `npm run port:scale` membangun semua model katalog, mengukur kotak batas sebenarnya, dan membandingkannya dengan
+`sims/port/scale/reference.json`. Angka beku sebelum migrasi ada di `sims/port/scale/baseline.json` (2026-12-05).
+
+| Kelompok | Jumlah (dari 56 entri katalog) | Skala terukur | Catatan |
+|---|---|---|---|
+| Nyata | 33 | ≈ 1,0 | semua kapal, bangunan, dermaga, pohon, tug, MHC |
+| Membesar | ±9 | 1,3–1,5 | peti dan sasis, traktor, reach stacker, straddle, forklift, mobil patroli |
+| Berlabel `terminal` tetapi nyaris nyata | ±12 | 0,9–1,2 | RTG, ekskavator, loader, dump truck, tiang lampu, reefer rack |
+| Bercampur | 4 | 0,55–1,0 | STS: outreach nyata, tetapi gauge rel 20 m (nyata 30,48 m) dan tinggi lebih rendah |
+
+Konstanta `BOX` (peti 40 ft): kode 16,0 × 3,6 × 3,4 vs ISO 668 12,192 × 2,591 × 2,438, jadi k = 1,31 / 1,39 / 1,39.
+Sebab kapal sudah nyata, kapal Panamax 32 m hanya memuat ±9 baris peti (nyata 13).
+
+Koreksi atas dokumen lama: label `@scale terminal` tidak menunjukkan skala sebenarnya (hanya ±9 dari 22 yang membesar),
+dan AGENTS.md §1b menyebut mobil `real` padahal mobil patroli terukur 1,44–1,49×.
+
+Keterbatasan data: nilai nyata di `reference.json` bertanda `confidence`. Hanya ISO 668 dan lebar Panamax berstatus
+`high`; sisanya `medium` atau `low` dan **harus diganti referensi terkunci (SOP Tahap 1) sebelum objek itu dikonversi**.
+
+## 2. Keputusan (Fase 0)
+
+| # | Keputusan | Status |
+|---|---|---|
+| D1 | **Target: satu skala nyata (k = 1)**; kelas `terminal` dan `gse` dihapus, manusia 1,75 m | disetujui (arah) |
+| D2 | Yang diubah hanya kelompok yang terbukti membesar; kapal, bangunan, dermaga, pohon, RTG, alat berat tidak disentuh | disetujui (arah) |
+| D3 | Struktur crane tetap; hanya fitur manusia dan gauge rel yang diturunkan ke nilai nyata | usulan |
+| D4 | **Kebijakan tata letak:** footprint dermaga tetap, yard diisi lebih padat dengan peti nyata (bukan footprint menyusut) | **terbuka** (usulan: footprint tetap) |
+| D5 | **Film:** retime sekarang, atau biarkan film dan konversi dunia peta dulu | **terbuka** (usulan: konversi `port-map` dulu) |
+| D6 | Aturan di AGENTS.md (MUST skala, §1b) **belum diubah**; diubah di akhir Fase 2 agar aturan tidak bertentangan dengan kode di tengah migrasi | disetujui |
+
+Sampai D4 dan D5 diputuskan, Fase 3 tidak boleh dimulai. Fase 1–2 tidak bergantung padanya.
+
+## 3. Rencana
+
+| Fase | Isi | Selesai bila |
+|---|---|---|
+| **0 · Keputusan dan beku** | cabang, alat ukur, baseline angka dan render, dokumen ini | `port:scale` jalan; `baseline.json` ada; render baseline disimpan |
+| **1 · Satu sumber ukuran** | `BOX` menjadi ISO nyata; ukuran peti dan alat yang menyentuh peti dihitung dari `BOX`; ±136 literal 3,6 / 3,4 / 16,0 / 5,1 dipetakan lalu diganti; `port:check` menolak literal ukuran peti | `grep` literal kosong; `port:check` hijau |
+| **2 · Konversi objek** (hulu → hilir) | props (peti) → sasis dan trailer → traktor → reach stacker, straddle, empty handler → forklift, mobil patroli → fitur manusia crane dan gerbang → rel STS 30,48 m; kapal tidak diubah, baris peti di kapal dihitung dari `B / BOX.W` | `port:scale --check` hijau untuk semua yang punya referensi; penggaris manusia 1,75 m cocok |
+| **3 · Tata letak dan film** | `pb-layout`, `pier-b-yard`, `world.js`: lajur, bay, slot, lebar jalan, span RTG; jadwal film (D4, D5) | `port-collide` bersih; QA 4 close-up lolos |
+| **4 · Verifikasi dan aturan** | ubah AGENTS.md §1 dan §1b menjadi satu skala; hapus `SCALE_CLASS` selain `real`; perbarui SOP dan dokumen | `port:test` dan `port:release` lulus; dokumen sinkron |
+
+Urutan Fase 2 mengikuti ketergantungan: peti dulu karena semua alat angkat dihitung dari ukurannya.
+
+## 4. Cara memeriksa
+
+```
+npm run port:scale                 # tabel terukur vs referensi, k per sumbu
+npm run port:scale -- --check      # gagal bila ada entri berreferensi di luar 1,00 ± 0,15
+```
+
+Render baseline sebelum migrasi ada di `simulator-out/baseline-scale/` (tidak ikut git): bench untuk traktor terminal,
+prime mover, reach stacker, straddle, forklift, RTG, STS Panamax dan mobil patroli; juga `port-look`, `port-map` dan
+`port-film` (t = 20 dan 40). Bandingkan dengan `node sims/capture.mjs <sim> --still <t> --config <cfg>`.
+
+## 5. Risiko
+
+- Fase 3 saling bergantung: jalur, jarak, dan waktu film dihitung untuk ukuran lama.
+- Sebagian nilai referensi masih perkiraan; konversi tanpa referensi terkunci hanya memindahkan kesalahan.
+- Label `terminal` yang menyesatkan: jangan mengonversi berdasarkan label, tetapi berdasarkan tabel terukur.

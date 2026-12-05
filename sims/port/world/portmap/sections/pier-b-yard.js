@@ -198,15 +198,14 @@ export async function buildPierBYard({onStep, gates, root, add}) {
       const bays = isMegamaxBerth ? [104.5, 68.5, 32.5, -3.5, -39.5] : PB.craneBays;
       for (const bay of bays) {
         const num = String(n).padStart(2, '0');
-        // railGauge 20: pier B's apron is laid out for 20 m rails; the real 30.48 m is a layout change (migrasi-skala.md, phase 3)
-        // 4 distinct STS classes across Pier B's 20 m quay rails (x +-126..+-146); Megamax berth has 5 parked cranes (no ship)
+        // 4 distinct STS classes across Pier B's quay rails (PB.rail, 30.48 m apart); Megamax berth has 5 parked cranes (no ship)
         const qc = isMegamaxBerth
-          ? buildToyMegamaxSTS({number: `M${num}`, railGauge: 20})
+          ? buildToyMegamaxSTS({number: `M${num}`, railGauge: PB.gauge})
           : side > 0 && zc === PB.sc.berth
-            ? buildToyLowProfileSTS({number: `L${num}`, lift: 12, railGauge: 20})
+            ? buildToyLowProfileSTS({number: `L${num}`, lift: 12, railGauge: PB.gauge})
             : side < 0
-              ? buildToyPanamaxSTS({number: `P${num}`, lift: 12, railGauge: 20})
-              : buildToyQuayCrane({number: num, lift: 12, railGauge: 20});
+              ? buildToyPanamaxSTS({number: `P${num}`, lift: 12, railGauge: PB.gauge})
+              : buildToyQuayCrane({number: num, lift: 12, railGauge: PB.gauge});
         const k = n % 4;
         if (isMegamaxBerth) {
           qc.setBoom(0.88);
@@ -248,7 +247,7 @@ export async function buildPierBYard({onStep, gates, root, add}) {
     }
     // 3 extra parked Post-Panamax STS cranes at the unused south-east corner (z = -96, -60, -24)
     for (const zp of [-96, -60, -24]) {
-      const qc = buildToyQuayCrane({number: String(n++).padStart(2, '0'), lift: 12, railGauge: 20});
+      const qc = buildToyQuayCrane({number: String(n++).padStart(2, '0'), lift: 12, railGauge: PB.gauge});
       qc.setBoom(0.88);
       qc.setTrolley(-4);
       qc.setHoist(24);

@@ -19,7 +19,7 @@
 ## Hutang teknis yang diketahui
 
 - `portmap/sections/*` menerima banyak argumen (hasil pemecahan mekanis); bisa dikelompokkan jadi satu objek konteks.
-- **Skala `terminal` (k ≈ 1,35) membesarkan keluarga peti dan alat pengangkatnya.** Migrasi ke skala nyata berjalan: peti, sasis, trailer, traktor, forklift, mobil sudah nyata di peta dan bench; film family dibekukan di skala lama lewat `core/scale.js`; reach stacker, straddle, empty handler, fitur manusia crane, dan rel STS belum. Lihat [Migrasi skala](migrasi-skala.md).
+- **Skala:** migrasi ke skala nyata selesai untuk `port-map` dan `port-bench` (peti, kendaraan, spreader, crane, gerbang, yard pier B yang lebih padat, gauge 30,48 m). Film family dibekukan di skala lama lewat `core/scale.js` (D5). Sisa: reach stacker dan empty handler (butuh referensi terkunci), tinggi rack reefer, retime film, dan Fase 4 (ubah aturan AGENTS.md). Lihat [Migrasi skala](migrasi-skala.md).
 - `TOY.blue` (48 pemakaian), `orange` (20), `white`, `yellow`, `teal` masih dipakai langsung di model. Dibolehkan untuk livery dan sinyal (area kecil), tetapi belum diaudit satu per satu apakah ada yang menjadi area luas.
 - `M.glass` default masih berlapis clearcoat (`M.glassMatte` sudah tersedia); cat `paint: true` default masih clearcoat 0,35 (bisa diubah per material lewat `clearcoat`). Model lama belum dipindah ke finish yang lebih matte.
 - `look: 'world'` (latar lavender untuk peta dan film) dipertahankan karena UI film dirancang di atasnya; `port-look` memakainya juga.

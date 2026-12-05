@@ -1,7 +1,7 @@
 # Migrasi skala: semua objek ke skala nyata (k = 1)
 
 > **Tahap:** gambaran (pekerjaan lintas tahap) · **Untuk:** pembuat model dan pemilik keputusan · **Diperbarui:** 2026-12-05
-> **Status:** Fase 0 dan 1 selesai; Fase 2 berjalan (lihat §3c); D4 diputuskan; D5 ditangani secara teknis lewat sakelar skala (§3c). Fase 3–4 belum dimulai.
+> **Status:** Fase 0, 1, 2, 3 selesai untuk `port-map` dan `port-bench`; film family tetap di skala lama (D5). Fase 4 (aturan dan penutupan) belum.
 > **Terkait:** [Status](status.md), [AGENTS.md](../../AGENTS.md) §1 dan §1b, [Aturan kapal §5](../../reports/Aturan%20kapal%2C%20dermaga%2C%20dan%20alat.md), [Uji](../2-uji/uji.md)
 > **Isi:** apa yang membesar sekarang, target, rencana per fase, kriteria selesai, dan keputusan yang masih terbuka.
 
@@ -76,9 +76,24 @@ Urutan Fase 2 mengikuti ketergantungan: peti dulu karena semua alat angkat dihit
 | Reach stacker, empty handler | **dibiarkan, perlu referensi terkunci** | badan terukur ±1,0–1,2× (reach stacker 10,6 × 3,7 × 4,45 m hampir nyata; EH ±1,2×); spreader sudah ISO. Mengecilkannya tanpa referensi terkunci hanya menebak |
 | Fitur manusia crane STS (handrail 1,05 m, pintu 2,0 m, rung 0,3 m, tangga 0,18 m) | selesai | `HUMAN` di `core/scale.js` menggantikan `H_TERM` / `RAIL_H`; semua file STS dan `crane/frame.js` memakainya; jumlah anak tangga mengikuti rise |
 | Gerbang | selesai (vertikal) | kanopi, kiosk, portal OCR, dan palang diturunkan (×0,75) ke kelonggaran truk nyata; lebar lajur tetap karena itu tata letak |
-| Rel STS | **default sudah nyata, peta ditahan** | default gauge 30,48 m (QC, Panamax, low-profile; Megamax sudah); peta pier B memasang `railGauge: 20` eksplisit karena apron-nya digambar untuk 20 m. Melebarkannya = Fase 3 (tata letak) |
+| Rel STS | selesai | default 30,48 m; pier B di peta memakai `PB.gauge` (rel air tetap di x 146, rel darat di 115,5; crane di tengah, lajur kerja 4 m ke darat). Koordinat rel, garis aman, dan lajur di bawah crane semua turun dari `PB.rail` |
 
-Yard peta kini berisi peti ISO di slot berpitch lama, jadi tampak renggang: itu pekerjaan Fase 3 (D4: lebih padat).
+## 3d. Hasil Fase 3 (tata letak pier B, footprint tetap, yard lebih padat)
+
+| Aspek | Sebelum | Sesudah |
+|---|---|---|
+| Bay (sepanjang z) | 17 m (peti 16 + 1) | 13,2 m (peti 12,19 + 1) |
+| Baris per blok RTG | 5, pitch 3,4 m | 6, pitch 2,74 m (peti 2,44 + 0,3), rapat ke lajur truk |
+| Slot standar per blok | 5 × 7 bay (bagian 0) | 6 × 9 bay: kira-kira ×1,5 |
+| Depot kosong | pitch 8,6 m (20 ft) | 6,7 m; baris berpasangan 2,74 m |
+| Baris straddle | 6,5 m | 4,2 m (kaki straddle dari `straddleHalfWidth()`) |
+| Rack reefer | bay 17 m | bay 13,2 m; baris di sekeliling rack |
+| Jarak peti di belakang traktor | 9,8 / 9,9 m (literal) | `boxOffset(kind)` dari data kopling builder (±7,5 m) |
+| Rel crane | 20 m, literal 126 / 146 di 4 file | 30,48 m, satu sumber `PB.rail` |
+
+`port:check` kini menolak literal 3,4 / 3,6 / 5,1 / 9,8 / 9,9 / 16,0 di `world/` kecuali bertanda `// box-ok`.
+
+Belum: tinggi rack reefer (dirancang untuk peti 3,6 m), apron loop yang kini rapat dengan kaki darat crane, dan film (D5).
 
 ## 4. Cara memeriksa
 

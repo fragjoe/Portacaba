@@ -17,6 +17,7 @@ const ROW_P = BOX.W + 0.3;
 const ROWS_N = 6;
 const ROW_LAST = 6.7 - BOX.W / 2; // the row beside the truck lane (its edge 0.35 m short of the lane at +7.05)
 const ROWS = Array.from({length: ROWS_N}, (_, k) => ROW_LAST - (ROWS_N - 1 - k) * ROW_P);
+const GAUGE = 30.48; // STS rail gauge, m
 const SC_PITCH = 4.2; // straddle rows: the carrier's legs (+-straddleHalfWidth) clear the neighbouring boxes
 
 export const PB = {
@@ -64,8 +65,13 @@ export const PB = {
   cfsYard: {x0: 37, x1: 258, z0: 30, z1: 120},
   head: -540,
   apronX: 112,
-  qcX: 136,
-  qcLane: 132,
+  // the quay-crane rails (x, mirrored): the waterside rail stays 4 m inside the quay edge, the landside one is one gauge in
+  // (real 30.48 m; the old layout had 20 m). The cranes stand midway; their working lane runs 4 m landward of centre and the
+  // pass lane 1 m seaward.
+  rail: {water: 146, land: 146 - GAUGE},
+  gauge: GAUGE,
+  qcX: 146 - GAUGE / 2,
+  qcLane: 146 - GAUGE / 2 - 4,
   shipX: 167,
   berths: [-414, -150],
   craneBays: [68.5, 32.5, -3.5],

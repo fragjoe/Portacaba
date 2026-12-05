@@ -333,8 +333,8 @@ export async function buildRoadLayout({onStep, pad, roads, hwyMat, add}) {
   {
     const R = PB.root;
     const A = PB.apronX;
-    // no paint over the crane rails (landside x -+126, waterside x -+146): the connectors cross the landside one
-    for (const s of [-1, 1]) for (const x of [126, 146]) quiet.push([s * x - 1.2, -600, s * x + 1.2, 0]);
+    // no paint over the crane rails (landside PB.rail.land, waterside PB.rail.water): the connectors cross the landside one
+    for (const s of [-1, 1]) for (const x of [PB.rail.land, PB.rail.water]) quiet.push([s * x - 1.2, -600, s * x + 1.2, 0]);
     // in: off the ring's north side on a long taper, the queue (2 lanes) to the in gate, east, a wide left turn (r 24)
     // north and straight up to the root aisle. Out: from the root aisle straight south, a wide left turn east, the out
     // gate, a taper onto the ring. The turn-back east at z 10

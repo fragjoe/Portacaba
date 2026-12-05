@@ -156,14 +156,14 @@ export async function buildTerminalSite({add, root, onStep, RN, RS, roadMat, roa
     const Z0 = -568;
     const Z1 = -2;
     for (const sx of [-1, 1]) {
-      for (const x of [126, 146]) {
+      for (const x of [PB.rail.land, PB.rail.water]) {
         Pp.ext(beam, sx * x - 0.9, sx * x + 0.9, 0, 0.14, Z0, Z1, 0.02);
         Pp.ext(rail, sx * x - 0.15, sx * x + 0.15, 0.14, 0.32, Z0, Z1, 0.03);
       }
       // inner weathered crane/safety boundary lines
-      for (const x of [124, 148]) Pp.ext(cope, sx * x - 0.15, sx * x + 0.15, 0, 0.02, Z0, Z1, 0.01);
+      for (const x of [PB.rail.land - 2, PB.rail.water + 2]) Pp.ext(cope, sx * x - 0.15, sx * x + 0.15, 0, 0.02, Z0, Z1, 0.01);
       // flush truck lane dashes under the cranes
-      for (const x of [129.5, 134.5, 139.5]) for (let z = Z0 + 2; z < Z1 - 6; z += 12) Pp.ext(white, sx * x - 0.15, sx * x + 0.15, 0, 0.022, z, z + 6, 0.01);
+      for (const x of [-6.5, -1.5, 3.5].map((d) => PB.qcX + d)) for (let z = Z0 + 2; z < Z1 - 6; z += 12) Pp.ext(white, sx * x - 0.15, sx * x + 0.15, 0, 0.022, z, z + 6, 0.01);
       for (let z = Z0 + 6; z < Z1; z += 15) {
         Pp.cyl(ink, 0.45, 0.55, 1.0, sx * 149.2, 0.5, z, 'y', 14);
         Pp.cyl(ink, 0.65, 0.65, 0.2, sx * 149.2, 1.05, z, 'y', 14);

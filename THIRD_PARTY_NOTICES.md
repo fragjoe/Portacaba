@@ -3,7 +3,10 @@
 Portacaba / Portline incorporates upstream base framework files from the
 `simulator` project (`sims/kit/`, `sims/airport-shared/`, `sims/plant-shared/`,
 `sims/build-shared/`, `sims/stock-shared/`, `sims/build.mjs`, `sims/capture.mjs`),
-which are licensed under the MIT License:
+which are licensed under the MIT License. (The example systems `airport-*`, `plant-*`,
+`site-*` and `warehouse-*` named above were removed from this repository in 2026-12;
+code derived from them remains in `sims/port/core/` and `sims/port/models/`, and this
+notice continues to apply to it.)
 
 ```text
 MIT License

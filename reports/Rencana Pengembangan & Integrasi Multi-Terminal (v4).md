@@ -1,5 +1,7 @@
 # Rencana Pengembangan & Integrasi Pelabuhan Multi-Terminal (Denah v4)
 
+> **Posisi:** rencana kerja **terkini**. **Status:** Tahap 0 (pecah `portmap/index.js`) selesai: sekarang `portmap/sections/*`. Catatan: kode `forklift` dan `follow-me` yang dulu dari `airport-shared` kini milik port (`models/vehicles/yard-vehicles.js`); port tidak lagi bergantung pada kit airport. Peta semua laporan: [docs/4-referensi](../docs/4-referensi/README.md).
+
 Dokumen ini adalah rencana induk lanjutan untuk Portline yang menggabungkan tiga sumber utama:
 1. [Rancangan pelabuhan multi terminal.md](Rancangan%20pelabuhan%20multi%20terminal.md) (Denah v3: tanjung energi, 3 dermaga jari A/B/C, teluk kota, depo kereta terpusat).
 2. [Aturan kapal, dermaga, dan alat.md](Aturan%20kapal%2C%20dermaga%2C%20dan%20alat.md) (kelas ukuran kapal, rumus dermaga, jembatan skala `real` vs `terminal`, katalog 15 infografis).
@@ -11,7 +13,7 @@ Dokumen ini adalah rencana induk lanjutan untuk Portline yang menggabungkan tiga
 
 ## 1. Mengapa Denah v3 Perlu Diperbarui ke v4?
 
-Pada Denah v3 (`sims/port-shared/portmap/index.js`), pelabuhan sudah memiliki tanjung energi di barat, kolam layanan, 3 dermaga jari (A: curah + silo + ternak; B: petikemas; C: multipurpose), Ro-Ro/Ro-Pax/Cruise di timur, dan 1 depo kereta terpusat.
+Pada Denah v3 (`sims/port/world/portmap/index.js`), pelabuhan sudah memiliki tanjung energi di barat, kolam layanan, 3 dermaga jari (A: curah + silo + ternak; B: petikemas; C: multipurpose), Ro-Ro/Ro-Pax/Cruise di timur, dan 1 depo kereta terpusat.
 
 Namun ketika **alur operasi 8 terminal dari FS Kijing** dimasukkan, muncul 3 masalah struktural di Denah v3:
 
@@ -28,10 +30,10 @@ Namun ketika **alur operasi 8 terminal dari FS Kijing** dimasukkan, muncul 3 mas
 
 Untuk mengatur alur bila terjadi banyak perubahan dari rencana sebelumnya, Denah v4 memakai pendekatan **Anchor & Extend** (Jangkar Terkunci, Ekstensi Modular):
 
-![Usulan denah v4](img/denah_v4.svg)
+*(Gambar usulan denah v4 belum dibuat: `reports/img/` hanya berisi `denah_v3.svg` dan `denah_darat_rel.svg`; folder itu tidak ikut git.)*
 
 ### 2.1 Zona Terkunci (*Frozen / Anchor*) — Jangan Digeser
-Agar investasi kode di `sims/port-shared/portmap/pb-layout.js`, `index.js`, dan animasi film tidak rusak:
+Agar investasi kode di `sims/port/world/portmap/pb-layout.js`, `index.js`, dan animasi film tidak rusak:
 - **Jari B (Peti Kemas, X −150..+150, Z −570..0):** Tetap menjadi pusat petikemas (STS/QCC, 6 blok RTG, 3 blok Straddle Carrier, Reefer, Empty Depot).
 - **Gate B, Parkir Pra-Gate, CFS, dan Jalan Lingkar Utama:** Tetap di posisinya.
 - **Depo Kereta Terpusat & Jalan Tol Selatan:** Tetap menjadi tulang punggung darat.
@@ -59,7 +61,7 @@ Agar penempatan kapal di setiap jari tidak asal taruh, seluruh kapal dan tambata
 
 ### 3.1 Kategori & Dimensi Kapal (`ships/classes.js`)
 
-| Kategori | Kelas | Kapasitas | LOA (m) | Beam (m) | Draft (m) | Status Builder (`port-shared/ships/`) |
+| Kategori | Kelas | Kapasitas | LOA (m) | Beam (m) | Draft (m) | Status Builder (`sims/port/models/ships/`) |
 |---|---|---|---|---|---|---|
 | **Peti Kemas** | Feeder | < 1.000 TEU | 100–150 | 18–23 | 6–8 | **Perlu dibuat** (target Kijing: 1.000 TEU) |
 | | Feedermax | 1.000–3.000 TEU | 150–200 | 23–30 | 8–10 | Ada (`buildToyGearedContainerShip` 145×27×8) |
@@ -117,7 +119,7 @@ Tabel berikut menghubungkan seluruh rantai operasional tiap terminal dari laut k
 |---|---|---|---|---|---|---|
 | **Peti Kemas** *(Jari B — Anchor)* | Feeder 1.000 TEU *(Perlu)*, Feedermax *(Ada)*, Panamax *(Ada)* | `buildToyQuay` 570 m *(Ada)*, bollard + fender *(Ada)* | `buildToyQuayCrane` / QCC *(Ada)* | `TerminalTractor` + `Chassis`, `RTG`, `StraddleCarrier`, `ReachStacker`, `EmptyHandler`, `SkeletalTrailer` *(Semua Ada)* | `Container` 20/40, Reefer *(Ada)*; **Flat Rack, Open Top, ISO Tank** *(Perlu)* | Yard Isi & Kosong terpisah (`pb-layout.js`), Reefer Rack, CFS, Gate B, ke **Depo Kereta** |
 | **Curah Kering Kotor** *(Jari A1)* | **Tongkang 300 ft** *(Perlu)*, Mini Bulker 8.100 t *(Perlu)* | Pier/Jetty 120 m/slot *(Kit quay)* | **Level-Luffing Crane + Grab + Hopper**, **Conveyor tertutup + Transfer Tower + Tripper** *(Perlu)* | **Excavator PC200** (trimming palka, `@scale real`), **Wheel Loader**, **Dump Truck** *(Adaptasi dari `site-shared/machines.js`)* | **Stockpile batubara/kapur** (prisma tinggi 6 m), **Grab bucket 6,5–20 CBM** *(Perlu)* | **Stockpile Pelindo** + **Stacker-Reclaimer**; conveyor ke PLTU atau silo **Depo Kereta** |
-| **Curah Kering Bersih** *(Jari A2)* | Handysize 18.000 t *(Variasi `BulkCarrier`)*, Mini Bulker 6.700 t *(Perlu)* | Pier 120 m/slot *(2 slot untuk Handysize)* | **Hopper tertutup + Pompa Pneumatik / Blower** *(Alumina/Semen)*; **Material Handler + Grab** *(Pupuk/PKE)* *(Perlu)* | **Truk Curah Tertutup** *(Alumina)*, **Dump Truck / Truk Pemilik**, Excavator + Wheel Loader *(Perlu di `port-shared`)* | **Silo Tertutup** *(Alumina/Semen)*, **Jumbo Bag**, **Flexible Hose** *(Perlu)* | *Zero stockpile* untuk Alumina/Semen (langsung silo); Gudang tertutup bebas debu untuk Pupuk |
+| **Curah Kering Bersih** *(Jari A2)* | Handysize 18.000 t *(Variasi `BulkCarrier`)*, Mini Bulker 6.700 t *(Perlu)* | Pier 120 m/slot *(2 slot untuk Handysize)* | **Hopper tertutup + Pompa Pneumatik / Blower** *(Alumina/Semen)*; **Material Handler + Grab** *(Pupuk/PKE)* *(Perlu)* | **Truk Curah Tertutup** *(Alumina)*, **Dump Truck / Truk Pemilik**, Excavator + Wheel Loader *(Perlu di `sims/port/models`)* | **Silo Tertutup** *(Alumina/Semen)*, **Jumbo Bag**, **Flexible Hose** *(Perlu)* | *Zero stockpile* untuk Alumina/Semen (langsung silo); Gudang tertutup bebas debu untuk Pupuk |
 | **General Cargo / MPT** *(Jari C)* | `buildToyCargoShip` 140 m *(Ada)*, Heavy-lift *(Opsional)* | Dermaga seragam + apron 20–30 m *(Ada + marka)* | **HMC (Mobile Harbour Crane)** *(Perlu)*, `deckCrane` kapal *(Ada)* | `Forklift` *(dari `airport-shared`)*, `ReachStacker` *(Ada)*; **Mafi Roll Trailer**, **SPMT**, **Low-Loader** *(Perlu)* | **Jumbo Bag**, **Coil Baja**, **Pipa**, **Project Cargo**, **Spreader Bar 2/4/7 m** *(Perlu)* | **Gudang Transit**, Lapangan Baja/Kayu terbuka, Peron **Depo Kereta** |
 | **Curah Cair Finger** *(CC Finger)* | **Tongkang CPO 4.500 t** *(Perlu)* + **Tug Tongkang** *(Perlu)* | Finger pier 42 m lebar, slot 120 m *(Baru di `portmap`)* | **Manifold + Flexible Hose + Pipa Tenant** *(Perlu)* | `Forklift` *(dari `airport-shared`)* | **Drum**, **ISO Tank**, **Flexible Hose** *(Perlu)* | Pipa langsung ke **Tangki Tenant** di darat (tanpa yard Pelindo) |
 | **Curah Cair Umum & Gas** *(Tanjung Luar)* | `OilTanker` *(Ada)*, **Small Tanker 15.000 t** *(Perlu)*, `LNGCarrier` *(Ada)*, **LPG** *(Perlu)* | **Jetty + Breasting & Mooring Dolphin + Catwalk + Trestle** *(Kit baru)* | **Marine Loading Arm** (cair & cryogenic), **Menara Gangway**, **Fire Monitor** *(Perlu)* | **Truk Tangki** *(adaptasi `FuelTruck`)*, **Mobil Pemadam Foam** *(Perlu)* | **Buoy Kuning Zona Larangan**, **Oil Boom** *(Perlu)* | **Tank Farm** (bund 110%), **Tangki LNG Ø 86 m + Bola LPG**; pipa ke Rak KA Tangki BBM |
@@ -130,14 +132,14 @@ Tabel berikut menghubungkan seluruh rantai operasional tiap terminal dari laut k
 
 Untuk mencegah proyek berantakan ketika ada perubahan rencana di tengah jalan:
 1. **Pisahkan Geometri Builder vs Data Penempatan:**
-   - Semua model 3D tetap di `sims/port-shared/{ships,infra,vehicles,props}/` sesuai `AGENTS.md §3`.
-   - Koordinat dermaga dan slot dideklarasikan sebagai **data konfigurasi** di `sims/port-shared/portmap/berths.js` (berisi `{id, pier, terminal, x, z, ry, length, depth, kind, maxLOA}`), bukan angka lepas di dalam fungsi `buildPortMap()`.
+   - Semua model 3D tetap di `sims/port/models/{ships,infra,vehicles,props}/` sesuai `AGENTS.md §3`.
+   - Koordinat dermaga dan slot dideklarasikan sebagai **data konfigurasi** di `sims/port/world/portmap/berths.js` (berisi `{id, pier, terminal, x, z, ry, length, depth, kind, maxLOA}`), bukan angka lepas di dalam fungsi `buildPortMap()`.
 2. **Validasi Otomatis Kapal–Dermaga:**
    - Saat menempatkan kapal, sistem memeriksa `slot.length >= 1.2 * ship.length` dan `slot.depth >= 1.1 * ship.draft`. Jika melebihi 1 slot, ia memesan 2 slot bersebelahan secara eksplisit.
 3. **Pemisahan File `portmap/index.js`:**
    - `portmap/index.js` saat ini ~1.835 baris (*known debt* di `AGENTS.md §4`). Saat mulai menambahkan Jari A1 dan CC Finger, pecah secara semantik menjadi `portmap/{land,roads,piers,berths,energy,city}.js` dengan tetap menjaga `pb-layout.js` utuh.
 4. **Aturan Adaptasi Aset dari Kit Lain:**
-   - `excavator`, `wheelLoader`, dan `dumpTruck` sudah ada di `sims/site-shared/machines.js`, sedangkan `forklift` dan `fuelTruck` ada di `sims/airport-shared/gse.js`. Sesuai `AGENTS.md §3`, **jangan mengimpor langsung dari `site-shared` atau `airport-shared/gse.js` ke `port-shared`**; bungkus atau salin-adaptasi ke `sims/port-shared/vehicles/` dengan konstanta `@scale` yang benar (`real` untuk excavator palka tongkang, `terminal` untuk forklift yard).
+   - `excavator`, `wheelLoader`, dan `dumpTruck` sudah ada di `sims/site-shared/machines.js`, sedangkan `forklift` dan `fuelTruck` ada di `sims/airport-shared/gse.js`. Sesuai `AGENTS.md §3`, **jangan mengimpor langsung dari `site-shared` atau `airport-shared/gse.js` ke `sims/port/models`**; bungkus atau salin-adaptasi ke `sims/port/models/vehicles/` dengan konstanta `@scale` yang benar (`real` untuk excavator palka tongkang, `terminal` untuk forklift yard).
 
 ---
 
@@ -146,12 +148,12 @@ Untuk mencegah proyek berantakan ketika ada perubahan rencana di tengah jalan:
 Urutan eksekusi disusun berdasarkan dampak visual tertinggi, pemakaian ulang lintas terminal, dan ketergantungan rantai operasi:
 
 - **Tahap 0 — Fondasi Data & Pemecahan `portmap` (Tanpa Mengubah Visual):**
-  1. Buat `sims/port-shared/ships/classes.js` (`VESSEL_CLASS` + aturan tug PM 57/2015) dan tambahkan `cls` serta `freeboard` pada metadata return setiap builder kapal.
-  2. Buat `sims/port-shared/portmap/berths.js` untuk deklarasi slot di semua jari, dan pecah `portmap/index.js` secara semantik.
+  1. Buat `sims/port/models/ships/classes.js` (`VESSEL_CLASS` + aturan tug PM 57/2015) dan tambahkan `cls` serta `freeboard` pada metadata return setiap builder kapal.
+  2. Buat `sims/port/world/portmap/berths.js` untuk deklarasi slot di semua jari, dan pecah `portmap/index.js` secara semantik.
 - **Tahap 1 — Rantai Curah Kering Kotor (Jari A1) & Tongkang (Prioritas Kijing):**
   1. `ships/`: `buildToyCoalBarge` (300 ft, 91,4×24,4×5 m) dan `buildToyTugBarge`.
   2. `infra/`: `buildToyLevelLuffingCrane` + `hopper`, `buildToyConveyor` + `transferTower` + `tripper`, `buildToyStockpile` (tinggi 6 m), dan `buildToyStackerReclaimer`.
-  3. `vehicles/`: Adaptasi `excavator` (palka tongkang, `@scale real`), `wheelLoader`, `dumpTruck` ke `port-shared/vehicles/`.
+  3. `vehicles/`: Adaptasi `excavator` (palka tongkang, `@scale real`), `wheelLoader`, `dumpTruck` ke `sims/port/models/vehicles/`.
 - **Tahap 2 — Curah Cair Finger & Kit Jetty Energi:**
   1. `ships/`: `buildToyCPOBarge` (4.500 t) dan `buildToySmallTanker` (15.000 t).
   2. `infra/`: Kit Jetty (`breastingDolphin`, `mooringDolphin`, `catwalk`, `trestle`) + `buildToyLoadingArm` + `flexibleHoseManifold`.
@@ -161,4 +163,4 @@ Urutan eksekusi disusun berdasarkan dampak visual tertinggi, pemakaian ulang lin
   2. `vehicles/` & `props/`: `materialHandler`, `mafiTrailer`, `spmt`, serta varian `buildToyContainer` (`flatRack`, `isoTank`, `openTop`) dan `jumboBag` / `steelCoil`.
 - **Tahap 4 — Pelengkap Multi-Terminal & Verifikasi Menyeluruh:**
   1. `ships/` & `infra/`: `buildToyFeeder1000`, `buildToyLivestockCarrier`, `buildToyLinkspan` (Ro-Pax), `buildToyPBB` (Cruise), dan mobil penumpang untuk Ro-Ro.
-  2. **Verifikasi Wajib (`AGENTS.md §8`):** Daftarkan setiap objek baru di `sims/port-bench/main.js` dengan penggaris skala manusia (`SCALE_CLASS`), jalankan `npm run props`, ambil render close-up via `sims/capture.mjs`, cek palet area di `port-map`, dan jalankan `node sims/run-collide.mjs port-collide` setelah perubahan jalur/footprint.
+  2. **Verifikasi Wajib (`AGENTS.md §8`):** Daftarkan setiap objek baru di `sims/port/apps/1-build/port-bench/main.js` dengan penggaris skala manusia (`SCALE_CLASS`), jalankan `npm run props`, ambil render close-up via `sims/capture.mjs`, cek palet area di `port-map`, dan jalankan `node sims/run-collide.mjs port-collide` setelah perubahan jalur/footprint.

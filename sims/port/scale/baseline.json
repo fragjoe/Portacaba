@@ -1,0 +1,405 @@
+{
+ "measuredAt": "2026-12-05",
+ "consts": {
+  "BOX": {
+   "L40": 16,
+   "L20": 8,
+   "H": 3.6,
+   "W": 3.4
+  }
+ },
+ "entries": [
+  {
+   "id": "sts-quay-crane",
+   "cls": "terminal",
+   "L": 29.04,
+   "H": 37.36,
+   "W": 82.23
+  },
+  {
+   "id": "sts-panamax",
+   "cls": "terminal",
+   "L": 29.04,
+   "H": 33.73,
+   "W": 65.8
+  },
+  {
+   "id": "sts-low-profile",
+   "cls": "terminal",
+   "L": 29.04,
+   "H": 31.25,
+   "W": 78.84
+  },
+  {
+   "id": "sts-megamax",
+   "cls": "terminal",
+   "L": 30.24,
+   "H": 67.54,
+   "W": 118.45
+  },
+  {
+   "id": "level-luffing-crane",
+   "cls": "terminal",
+   "L": 14.5,
+   "H": 33.89,
+   "W": 36.46
+  },
+  {
+   "id": "stacker-reclaimer",
+   "cls": "terminal",
+   "L": 12,
+   "H": 22.42,
+   "W": 65.54
+  },
+  {
+   "id": "hmc",
+   "cls": "real",
+   "L": 53.42,
+   "H": 54.06,
+   "W": 17.45
+  },
+  {
+   "id": "hmc-cradle",
+   "cls": "real",
+   "L": 5.4,
+   "H": 4.05,
+   "W": 28
+  },
+  {
+   "id": "rtg-crane",
+   "cls": "terminal",
+   "L": 16.4,
+   "H": 19,
+   "W": 24.2
+  },
+  {
+   "id": "reach-stacker",
+   "cls": "terminal",
+   "L": 18.73,
+   "H": 7.4,
+   "W": 16
+  },
+  {
+   "id": "straddle-carrier",
+   "cls": "terminal",
+   "L": 16.17,
+   "H": 14.44,
+   "W": 6.47
+  },
+  {
+   "id": "empty-handler",
+   "cls": "terminal",
+   "L": 11.08,
+   "H": 16,
+   "W": 8
+  },
+  {
+   "id": "forklift",
+   "cls": "gse",
+   "L": 4.6,
+   "H": 3.38,
+   "W": 1.92
+  },
+  {
+   "id": "excavator",
+   "cls": "terminal",
+   "L": 7.95,
+   "H": 4.96,
+   "W": 3.02
+  },
+  {
+   "id": "wheel-loader",
+   "cls": "terminal",
+   "L": 7.39,
+   "H": 2.89,
+   "W": 2.75
+  },
+  {
+   "id": "terminal-tractor",
+   "cls": "terminal",
+   "L": 21.4,
+   "H": 5.1,
+   "W": 3.64
+  },
+  {
+   "id": "prime-mover",
+   "cls": "terminal",
+   "L": 22.59,
+   "H": 5.1,
+   "W": 4.34
+  },
+  {
+   "id": "cab-over-tractor",
+   "cls": "terminal",
+   "L": 23.2,
+   "H": 5.75,
+   "W": 4.64
+  },
+  {
+   "id": "police-cruiser",
+   "cls": "terminal",
+   "L": 7.07,
+   "H": 2.31,
+   "W": 2.78
+  },
+  {
+   "id": "dump-truck",
+   "cls": "terminal",
+   "L": 8.45,
+   "H": 2.57,
+   "W": 2.45
+  },
+  {
+   "id": "mafi-spmt",
+   "cls": "terminal",
+   "L": 38.2,
+   "H": 3.7,
+   "W": 11.52
+  },
+  {
+   "id": "truck-gate",
+   "cls": "terminal",
+   "L": 40.87,
+   "H": 9.57,
+   "W": 22.6
+  },
+  {
+   "id": "reefer-rack",
+   "cls": "terminal",
+   "L": 34.89,
+   "H": 8.9,
+   "W": 3.16
+  },
+  {
+   "id": "terminal-office",
+   "cls": "real",
+   "L": 28.4,
+   "H": 15.4,
+   "W": 18.8
+  },
+  {
+   "id": "light-mast",
+   "cls": "terminal",
+   "L": 4.2,
+   "H": 28,
+   "W": 4.2
+  },
+  {
+   "id": "security-fence",
+   "cls": "real",
+   "L": 24.36,
+   "H": 3.09,
+   "W": 0.69
+  },
+  {
+   "id": "bulk-conveyor",
+   "cls": "terminal",
+   "L": 100.11,
+   "H": 18.36,
+   "W": 37.49
+  },
+  {
+   "id": "jetty-dolphin",
+   "cls": "real",
+   "L": 39.1,
+   "H": 20.93,
+   "W": 16.07
+  },
+  {
+   "id": "pneumatic-silos",
+   "cls": "real",
+   "L": 37.05,
+   "H": 33.5,
+   "W": 61.7
+  },
+  {
+   "id": "transit-shed",
+   "cls": "real",
+   "L": 102.88,
+   "H": 21.82,
+   "W": 44.26
+  },
+  {
+   "id": "pier-c-open-storage",
+   "cls": "real",
+   "L": 55.64,
+   "H": 6.8,
+   "W": 151.63
+  },
+  {
+   "id": "ropax-linkspan",
+   "cls": "real",
+   "L": 39.21,
+   "H": 13.2,
+   "W": 32.85
+  },
+  {
+   "id": "trees-all",
+   "cls": "real",
+   "L": 77.13,
+   "H": 12.21,
+   "W": 32.85
+  },
+  {
+   "id": "tree-broadleaf",
+   "cls": "real",
+   "L": 6.12,
+   "H": 8.29,
+   "W": 5.58
+  },
+  {
+   "id": "tree-birch",
+   "cls": "real",
+   "L": 4.64,
+   "H": 7.59,
+   "W": 3.38
+  },
+  {
+   "id": "tree-blossom",
+   "cls": "real",
+   "L": 4.58,
+   "H": 6.41,
+   "W": 4.21
+  },
+  {
+   "id": "tree-cypress",
+   "cls": "real",
+   "L": 2.9,
+   "H": 11.4,
+   "W": 2.71
+  },
+  {
+   "id": "tree-pine",
+   "cls": "real",
+   "L": 5.36,
+   "H": 10.85,
+   "W": 5.23
+  },
+  {
+   "id": "tree-umbrella",
+   "cls": "real",
+   "L": 7,
+   "H": 12.12,
+   "W": 6.55
+  },
+  {
+   "id": "tree-shrub",
+   "cls": "real",
+   "L": 2.91,
+   "H": 1.67,
+   "W": 2.77
+  },
+  {
+   "id": "asd-tug",
+   "cls": "real",
+   "L": 28.78,
+   "H": 18.17,
+   "W": 12.4
+  },
+  {
+   "id": "pilot-boat",
+   "cls": "real",
+   "L": 27.84,
+   "H": 10.72,
+   "W": 8.36
+  },
+  {
+   "id": "barge-tug",
+   "cls": "real",
+   "L": 27.34,
+   "H": 13.84,
+   "W": 9.48
+  },
+  {
+   "id": "ship-gearless",
+   "cls": "real",
+   "L": 214.34,
+   "H": 44.99,
+   "W": 32.8
+  },
+  {
+   "id": "feeder-1000",
+   "cls": "real",
+   "L": 140.28,
+   "H": 32.98,
+   "W": 23.48
+  },
+  {
+   "id": "general-cargo",
+   "cls": "real",
+   "L": 141.26,
+   "H": 39.45,
+   "W": 22.6
+  },
+  {
+   "id": "livestock-carrier",
+   "cls": "real",
+   "L": 120.24,
+   "H": 28.45,
+   "W": 20.43
+  },
+  {
+   "id": "coal-barge",
+   "cls": "real",
+   "L": 91.85,
+   "H": 11.22,
+   "W": 26.28
+  },
+  {
+   "id": "bulk-carrier",
+   "cls": "real",
+   "L": 192.51,
+   "H": 42.09,
+   "W": 32.93
+  },
+  {
+   "id": "cpo-barge",
+   "cls": "real",
+   "L": 75.31,
+   "H": 11,
+   "W": 21.56
+  },
+  {
+   "id": "small-tanker",
+   "cls": "real",
+   "L": 145.29,
+   "H": 38.93,
+   "W": 23.48
+  },
+  {
+   "id": "oil-tanker",
+   "cls": "real",
+   "L": 233.61,
+   "H": 47.89,
+   "W": 42.88
+  },
+  {
+   "id": "lng-carrier",
+   "cls": "real",
+   "L": 261.4,
+   "H": 55.94,
+   "W": 44.8
+  },
+  {
+   "id": "ropax-ferry",
+   "cls": "real",
+   "L": 133.68,
+   "H": 31.24,
+   "W": 23.93
+  },
+  {
+   "id": "cruise-ship",
+   "cls": "real",
+   "L": 230.33,
+   "H": 58.06,
+   "W": 34.39
+  },
+  {
+   "id": "roro-carrier",
+   "cls": "real",
+   "L": 219.33,
+   "H": 51.52,
+   "W": 47.21
+  }
+ ]
+}

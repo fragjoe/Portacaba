@@ -1,6 +1,8 @@
 # Panduan Material & Tipe Kapal — Jari A dan Jari C
 
-Ringkasan operasional mengenai **jenis material (wujud padat/cair)** serta **tipe dan ukuran kapal** yang dapat dilayani di **Jari A** dan **Jari C** berdasarkan [berths.js](../sims/port-shared/portmap/berths.js), [classes.js](../sims/port-shared/ships/classes.js), dan [index.js](../sims/port-shared/portmap/index.js).
+> **Posisi:** ringkasan operasional Jari A dan C, turunan *Aturan kapal, dermaga, dan alat*. Peta semua laporan: [docs/4-referensi](../docs/4-referensi/README.md).
+
+Ringkasan operasional mengenai **jenis material (wujud padat/cair)** serta **tipe dan ukuran kapal** yang dapat dilayani di **Jari A** dan **Jari C** berdasarkan [berths.js](../sims/port/world/portmap/berths.js), [classes.js](../sims/port/models/ships/classes.js), dan [index.js](../sims/port/world/portmap/index.js).
 
 ---
 

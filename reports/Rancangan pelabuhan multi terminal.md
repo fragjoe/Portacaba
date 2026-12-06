@@ -1,5 +1,7 @@
 # Menata satu pelabuhan lengkap untuk Portline
 
+> **Posisi:** laporan **induk** (denah v3). Dibaca pertama; dilanjutkan oleh *Aturan kapal, dermaga, dan alat* dan *Rencana v4*. Peta semua laporan: [docs/4-referensi](../docs/4-referensi/README.md).
+
 **Pembaruan (denah v3).** Bagian "Usulan denah" sekarang memakai denah v3:
 - teluk dengan **tanjung alami** di barat (zona energi di sisi luar, galangan dan kolam layanan di sisi dalam);
 - **tiga dermaga jari** untuk kargo (sekitar 11 berth);

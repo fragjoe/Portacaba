@@ -324,7 +324,7 @@ export async function buildRoadLayout({onStep, pad, roads, hwyMat, add}) {
   // the piers: in through the gate's west half, round the pier clockwise, out through the east half
   const pier = (xi, xo, xw, xe, zh, name) => road([[xi, RN - 7], [xi, 10], [xw, 10], [xw, zh], [xe, zh], [xe, 10], [xo, 10], [xo, RN - 7]], 18, 'one', {r: 16, name});
   pier(-469, -451, -509, -405, -511, 'pierA');
-  pier(447, 465, 362, 552, -545, 'pierC');
+  pier(447, 465, 362, 538, -545, 'pierC');
   // pier B. White: the roads the outside trucks use — the gate stubs, the two-way root aisle, the two-way cross aisles,
   // the RTG lanes in sections 0 and 1, the empty depot's middle aisle. Yellow: the terminal's own tractors only — the
   // one-way apron loop, the lanes of section 2 (the vessel stack), and per berth a connector off the apron loop into

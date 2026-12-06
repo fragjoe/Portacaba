@@ -6,6 +6,7 @@ import * as V from '../../../../models/vehicles.js';
 import * as PR from '../../../../models/props.js';
 import {TOY} from '../../../../core/style.js';
 import {animateSTS} from './helpers.js';
+import {animateGrabUnloader} from './gsu-cycle.js';
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 
@@ -129,6 +130,19 @@ const E_CRANES = [
       hmcCradle.bays.get('orangePeel').mount.children[0].position.y = 3.3;
       return hmcCradle;
     },
+  },
+  {
+    id: 'grab-ship-unloader',
+    cat: 'Quay & Gantry Cranes',
+    name: 'Grab Ship Unloader (Konecranes AGD class 1)',
+    scaleClass: 'real',
+    tags: ['grab', 'unloader', 'bulk', 'rope trolley', 'agd', 'gantry'],
+    cam: {y: 24, d: 125},
+    build: () => I.buildToyGrabShipUnloader(),
+    // 48 s full-range cycle (gsu-cycle.js): open over hopper, trolley -3.1 -> -39, head 19.2 -> -9.88, close,
+    // hoist, return, discharge, raise-park, boom 0 -> 85 deg, clamps off, travel +-6 m, clamps on, wind
+    // warning/shutdown, storm pins in/out, boom down. Every move goes through the I1-I7 interlocks.
+    animate: (gsu, t) => animateGrabUnloader(gsu, t),
   },
   {
     id: 'rtg-crane',

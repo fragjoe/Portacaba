@@ -11,6 +11,12 @@
     }
   },
   "entries": {
+    "grab-ship-unloader": {
+      "real": {"L": 18.8, "H": 40.0, "W": 60.6},
+      "group": "real",
+      "confidence": "low",
+      "source": "Konecranes AGD class 1: outreach 32 (30-33), rail span 14 (11-20), backreach 10 (0-20) from secondary brochure summaries; L = gantry bogie length, H = apex light pole, both estimated (no AGD GA drawing); W = boom tip -43.6 to backreach end +17.0"
+    },
     "forklift": {
       "real": {
         "L": 3.9,
@@ -39,6 +45,16 @@
       "group": "real",
       "confidence": "low",
       "source": "RTG 1-over-5, span for 6 rows + truck lane (reports/Aturan kapal 5.1: 23.6 m)"
+    },
+    "grain-tipper": {
+      "real": {
+        "L": 8.64,
+        "H": 3.51,
+        "W": 2.9
+      },
+      "group": "real",
+      "confidence": "low",
+      "source": "Scania P 410 B8x4HZ CP14: WB 4300 + frame overhang 2470 (Scania DE presales spec), front overhang 1570 and axle pattern from G440 XT 8x4 sheet; bed 5.63 x 2.43 x 1.60 inside (dealer listing); slideKAP 400 mm bows (Hyva); W incl. mirrors (body 2.55). Derived [T]; dealer listing 9.10 x 2.55 x 3.40 is within 15 %. Replace with Scania IC3D/ICD when available."
     },
     "ship-gearless": {
       "real": {

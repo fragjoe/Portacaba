@@ -111,25 +111,33 @@ export async function buildTerminalSite({add, root, onStep, RN, RS, roadMat, roa
   for (const z of [-176, -361]) for (const x of [-68, 0, 68]) masts.push([x, z]); // in the gaps between the blocks, by the aisles
   // piers A and C: masts just inside the loop lanes (pier A: between the east lane and the silos)
   for (const z of [-40, -260, -330]) masts.push([-392, z]);
-  for (const z of [-40, -200, -390, -560]) masts.push([373, z], [540, z]);
+  for (const z of [-40, -200, -390, -560]) masts.push([373, z], [526, z]);
   for (const [x, z] of masts) add(buildToyLightMast().group, x, z);
   // the quay edges of piers A and C: weathered yellow-black hazard edge, bollards every 15 m, fenders, safety line
   tpl('map-pierAC-quay', (Pp) => {
     const cope = toyMat('#c8922b', {rough: 0.85});
     const ink = toyMat('#25272b', {rough: 0.65});
+    const beam = toyMat('#908e88', {rough: 0.92});
+    const rail = toyMat(PORT_COLORS.rail, {rough: 0.38, metal: 0.45});
     const rubber = toyMat(PORT_COLORS.rubber, {rough: 0.88});
     const red = toyMat('#9c3b35', {rough: 0.7});
     const Z0 = -568;
     const Z1 = -2;
     for (const [xe, s] of [[-570, -1], [-342, 1], [342, -1], [570, 1]]) {
       const at = (d) => xe - s * d; // d metres in from the edge
-      Pp.ext(cope, at(6) - 0.15, at(6) + 0.15, 0, 0.02, Z0, Z1, 0.01);
+      const copeX = xe === 570 ? 550.5 : at(6); // Pier C East: keep yellow safety line 2 m landward of crane rails (552.5..566.5)
+      Pp.ext(cope, copeX - 0.15, copeX + 0.15, 0, 0.02, Z0, Z1, 0.01);
       for (let z = Z0 + 6; z < Z1; z += 15) {
         Pp.cyl(ink, 0.45, 0.55, 1.0, at(0.8), 0.5, z, 'y', 14);
         Pp.cyl(ink, 0.65, 0.65, 0.2, at(0.8), 1.05, z, 'y', 14);
         Pp.ext(rubber, at(-0.35) - 0.35, at(-0.35) + 0.35, WATER - 0.6, -0.6, z + 5, z + 10, 0.2);
         Pp.ext(red, at(-0.35) - 0.4, at(-0.35) + 0.4, -0.85, -0.6, z + 5.2, z + 9.8, 0.02); // box-ok: paint marks
       }
+    }
+    // Pier C East GSU crane rails (14 m gauge: landside x = 552.5, waterside x = 566.5)
+    for (const rx of [552.5, 566.5]) {
+      Pp.ext(beam, rx - 0.85, rx + 0.85, 0, 0.14, Z0, Z1, 0.02);
+      Pp.ext(rail, rx - 0.14, rx + 0.14, 0.14, 0.32, Z0, Z1, 0.03);
     }
     // north head quay edges (z = -570) for piers A and C: inner safety line, bollards & fenders
     for (const cx of [-456, 456]) {

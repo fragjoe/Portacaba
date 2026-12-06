@@ -16,3 +16,4 @@ export * from './vehicles/police.js';
 export * from './vehicles/bulk-vehicles.js';
 export * from './vehicles/gc-vehicles.js';
 export * from './vehicles/yard-vehicles.js';
+export * from './vehicles/grain-tipper/index.js';

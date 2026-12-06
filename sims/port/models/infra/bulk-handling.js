@@ -174,18 +174,32 @@ export function buildToyConveyor({length = 60, width = 1.6, height = 6.5, covere
   const group = new THREE.Group();
   tpl(`conv|${length}|${width}|${height}|${covered}|${angle}`, (P) => {
     const steel = paint(PAL.steel, 0.62);
+    const dark = toyMat('#252a34', {rough: 0.7});
+    const safety = paint(PORT.signal.work, 0.5);
     const belt = toyMat('#1f232b', {rough: 0.9});
     const hood = paint(PAL.hood, 0.52);
     const L = length / Math.cos(angle);
     const midY = height + Math.sin(angle) * L * 0.5;
-    // Inclined/flat truss & belt
+    // Steel gallery frame + belt + corrugated hood with stiffening bands + side maintenance walkway
     P.add(steel, rb(L, 0.45, width + 0.5, 0.06), length * 0.5, midY, 0, 0, 0, angle);
     P.add(belt, rb(L, 0.14, width, 0.02), length * 0.5, midY + 0.3, 0, 0, 0, angle);
-    if (covered) P.cyl(hood, width * 0.58, width * 0.58, L, length * 0.5, midY + 0.55, 0, 'x', 12, 0, 0, angle);
-    // Support bents every 15 m
+    if (covered) {
+      P.cyl(hood, width * 0.58, width * 0.58, L, length * 0.5, midY + 0.55, 0, 'x', 12, 0, 0, angle);
+      for (let rx = 4; rx < length - 2; rx += 6) {
+        const ry = height + rx * Math.tan(angle) + 0.55;
+        P.cyl(dark, width * 0.62, width * 0.62, 0.16, rx, ry, 0, 'x', 12, 0, 0, angle);
+      }
+    }
+    // Side maintenance catwalk + yellow handrail
+    const cwZ = width * 0.5 + 0.65;
+    P.add(steel, rb(L, 0.08, 0.8, 0.02), length * 0.5, midY + 0.05, cwZ, 0, 0, angle);
+    P.bar(safety, [0, height + 1.05, cwZ + 0.35], [length, height + Math.tan(angle) * length + 1.05, cwZ + 0.35], 0.035);
+    // Support trestle bents every 15 m with diagonal cross-bracing
     for (let x = 3; x <= length - 2; x += 15) {
       const yTop = height + x * Math.tan(angle) - 0.2;
       for (const sd of [-1, 1]) P.bar(steel, [x, 0, sd * (width * 0.6)], [x, yTop, sd * (width * 0.45)], 0.24);
+      P.bar(steel, [x, 0.5, -width * 0.55], [x, yTop - 0.4, width * 0.42], 0.12);
+      P.bar(steel, [x, 0.5, width * 0.55], [x, yTop - 0.4, -width * 0.42], 0.12);
       P.add(steel, rb(0.3, 0.25, width * 1.1, 0.04), x, yTop, 0);
     }
   }, group);
@@ -201,11 +215,38 @@ export function buildToyTransferTower({height = 18, width = 6.5} = {}) {
   const group = new THREE.Group();
   tpl(`tx-tower|${height}|${width}`, (P) => {
     const steel = paint(PAL.steel, 0.6);
+    const dark = toyMat('#252a34', {rough: 0.7});
+    const safety = paint(PORT.signal.work, 0.5);
     const clad = paint(PAL.house, 0.55);
     const h = width * 0.5 - 0.3;
-    for (const sx of [-h, h]) for (const sz of [-h, h]) P.bar(steel, [sx, 0, sz], [sx, height, sz], 0.36);
-    for (let y = 5; y < height - 3; y += 5) P.add(steel, rb(width, 0.28, width, 0.05), 0, y, 0);
-    P.add(clad, rb(width + 0.4, 5.2, width + 0.4, 0.2), 0, height - 2.6, 0);
+    for (const sx of [-h, h]) for (const sz of [-h, h]) P.bar(steel, [sx, 0, sz], [sx, height, sz], 0.34);
+    // Intermediate platforms + yellow handrails + diagonal X-bracing per bay
+    let prevY = 0;
+    for (let y = 5; y < height - 3; y += 5) {
+      P.add(steel, rb(width, 0.26, width, 0.04), 0, y, 0);
+      for (const s of [-1, 1]) {
+        P.bar(safety, [-h, y + 1.05, s * h], [h, y + 1.05, s * h], 0.035);
+        P.bar(safety, [s * h, y + 1.05, -h], [s * h, y + 1.05, h], 0.035);
+        P.bar(steel, [-h, prevY, s * h], [h, y, s * h], 0.14);
+        P.bar(steel, [s * h, prevY, -h], [s * h, y, h], 0.14);
+      }
+      prevY = y;
+    }
+    // Diverter headhouse + enclosed vertical transfer chute (y = 5.6..height) so incoming conveyors terminate cleanly
+    P.add(clad, rb(width + 0.4, 5.2, width + 0.4, 0.18), 0, height - 2.6, 0);
+    P.add(steel, rb(3.6, 5.6, 3.6, 0.08), 0, 8.4, 0);
+    P.add(dark, rb(width + 0.7, 0.32, width + 0.7, 0.06), 0, height + 0.12, 0);
+    P.add(dark, rb(0.1, 1.5, 2.6, 0.02), (width + 0.4) * 0.5 + 0.04, height - 2.2, 0);
+    // External caged vertical access ladder on +x face (0.30 m rung pitch + 3 vertical spine bars)
+    const lx = h + 0.45;
+    for (const dz of [-0.25, 0.25]) P.bar(dark, [lx, 0, dz], [lx, height - 4.8, dz], 0.04);
+    for (let ry = 0.3; ry <= height - 4.8; ry += 0.3) P.bar(safety, [lx, ry, -0.25], [lx, ry, 0.25], 0.03);
+    for (let cy = 2.6; cy <= height - 4.8; cy += 2.2) {
+      P.bar(dark, [lx, cy, -0.38], [lx + 0.7, cy, -0.38], 0.03);
+      P.bar(dark, [lx, cy, 0.38], [lx + 0.7, cy, 0.38], 0.03);
+      P.bar(dark, [lx + 0.7, cy, -0.38], [lx + 0.7, cy, 0.38], 0.03);
+    }
+    for (const oz of [-0.38, 0, 0.38]) P.bar(dark, [lx + 0.7, 2.6, oz], [lx + 0.7, height - 4.8, oz], 0.028);
   }, group);
   return {group, height, width};
 }

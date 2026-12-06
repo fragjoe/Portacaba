@@ -1,6 +1,6 @@
 # Panduan Utama Pembuatan Objek 3D Prosedural & Protokol QA Animasi (SOP Wajib LLM)
 
-> **Tahap:** 1 · Bangun (+ Tahap 4–5 di dalamnya = QA) · **Untuk:** pembuat model dan agen LLM · **Diperbarui:** 2026-12-05
+> **Tahap:** 1 · Bangun (+ Tahap 4–5 di dalamnya = QA) · **Untuk:** pembuat model dan agen LLM · **Diperbarui:** 2026-12-06
 > **Terkait:** [Bench](bench.md) · [Uji](../2-uji/uji.md) · [Referensi](../4-referensi/README.md) · kontrak: [AGENTS.md](../../AGENTS.md)
 > **Catatan penomoran:** "Tahap 1–5" di dokumen ini adalah langkah kerja satu objek, bukan tahap proyek bangun/uji/rilis.
 
@@ -44,12 +44,14 @@ Jalankan pencarian mengikuti urutan prioritas berikut:
 
 1. **Langkah 1A — Periksa Referensi Lokal di Repositori Terlebih Dahulu:**
    - Cek dokumen kajian & aturan teknis di folder `reports/` (`reports/*.md`, `reports/pdf/`, `reports/img/`) untuk memastikan kesesuaian kapasitas alat, tipe dermaga/kapal, dan tata letak zona pelabuhan.
+   - **`reports/` hanya untuk uji kecocokan, bukan dasar memilih OEM.** Data terminal tertentu di dalamnya (misalnya Kijing) tidak boleh menjadi acuan utama bentuk atau kelas alat. Pilih benchmark dari kelas alat nyata di industri (Langkah 1B), lalu pakai `reports/` untuk menguji apakah pilihan itu muat di dermaga, kapal, dan tata letak proyek.
    - Cek folder `3D/` (`3D/optimized/`, dll.) apabila tersedia model referensi lokal. Ingat aturan mutlak [AGENTS.md §7](../../AGENTS.md): file di `3D/` **hanya untuk diukur proporsinya dan digambar ulang secara prosedural**, dilarang di-*load* saat runtime.
    - Cek builder sejenis yang sudah ada di `sims/port/models/{ships,vehicles,infra,props}/` serta palet/konstanta di `sims/port/core/style.js` (`PORT`, `SCALE_CLASS`) dan `vehicles.js` (`BOX`) agar ukuran ban, kontainer (`16.0 × 3.6 × 3.4` untuk 40 ft), *twistlock*, kabin, dan nuansa material konsisten satu sama lain.
 
 2. **Langkah 1B — Kunci Satu Model Acuan Nyata (*Single Real-World OEM Benchmark*):**
    - Jika permintaan user masih bersifat kategori umum (misal: *"buat mobile harbor crane"*, *"buat reach stacker"*, *"buat ship unloader"*, *"buat kapal tunda"*), pilih dan tetapkan **1 seri pabrikan nyata yang spesifik** sebagai acuan tunggal (contoh: *Liebherr LHM 550*, *Konecranes Gottwald ESP.7*, *Kalmar DRG450*, *Bromma YSX45E*, *Damen ASD Tug 2813*).
    - **Jangan mencampur proporsi silang** dari beberapa seri mesin yang berbeda arsitektur tanpa alasan teknis yang jelas, karena posisi engsel silinder hidrolik dan *tail swing* tidak akan sinkron.
+   - **Dasar pemilihan harus netral dari terminal tertentu.** Jika user belum menyebut OEM, ajukan 2–3 kandidat dari katalog produsen (spesifikasi publik) beserta alasan teknisnya, lalu minta user memilih sebelum lanjut ke Tahap 2. Alasan tidak boleh bersandar pada data satu terminal di `reports/`; data itu baru dipakai sesudah OEM terkunci, sebagai uji muat.
 
 3. **Langkah 1C — Pencarian Spesifikasi Eksternal Bertarget (*Web Search / Spec Hunt*):**
    - Jika data ukuran/mekanisme belum lengkap dari file lokal, gunakan fitur pencarian web (`search_web`) atau baca dokumen referensi yang diberikan user dengan urutan kueri terarah hingga angkanya didapat:

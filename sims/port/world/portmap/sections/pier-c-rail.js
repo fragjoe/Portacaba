@@ -1,7 +1,7 @@
 // Portmap section: pier C (warehouses, mobile harbor cranes, open storage) and the rail depot.
 
-import {buildToyTransitShed, buildToyPierCOpenStorage, buildToyHMC, PORT_COLORS} from '../../../models/infra.js';
-import {buildToyMafiTrailer, buildToySPMT} from '../../../models/vehicles.js';
+import {buildToyTransitShed, buildToyPierCOpenStorage, buildToyHMC, buildToyGrabShipUnloader, buildToyPneumaticSilo, buildToyConveyor, buildToyTransferTower, PORT_COLORS} from '../../../models/infra.js';
+import {buildToyMafiTrailer, buildToySPMT, buildToyGrainTipper, buildToyWheelLoader, buildToyDumpTruck} from '../../../models/vehicles.js';
 import {tpl, rb} from '../../../core/parts.js';
 import {toyMat, TOY} from '../../../core/style.js';
 import {P} from '../geometry.js';
@@ -19,8 +19,64 @@ export async function buildPierCAndRail({onStep, ticks, add, root}) {
   ticks.push(shed1.tick, shed2.tick);
   markMovable('Transit Shed 1', add(shed1.group, 414, -120.6, (270 * PI) / 180));
   markMovable('Transit Shed 2', add(shed2.group, 414, -249.3, PI / 2));
+  // 2 Grab Ship Unloaders on Pier C East rails (x = 559.5, 14 m gauge 552.5..566.5), serving KESTREL BULK
+  for (const [idx, gz, zt, yh, op] of [[1, -290, -26.0, 12.0, 0.8], [2, -350, -30.0, 16.5, 0.2]]) {
+    const gsu = buildToyGrabShipUnloader({outreach: 32, backreach: 10});
+    gsu.setTrolley(zt);
+    gsu.setHoist(yh);
+    gsu.setGrab(op);
+    markMovable(`GSU 0${idx}`, add(gsu.group, 559.5, gz, -PI / 2, 0.32));
+  }
+  // Grain Tipper 8x4 parked directly under GSU 01 & GSU 02 hoppers (x = 562.6) + 2 queued tippers
+  for (const [idx, tx, tz] of [[1, 562.6, -290], [2, 562.6, -350], [3, 533.5, -220], [4, 516, -120]]) {
+    const tipper = buildToyGrainTipper({cargo: idx <= 2});
+    markMovable(`Grain Tipper 0${idx}`, add(tipper.group, tx, tz, PI / 2));
+  }
+  // Jari C Timur Clean Dry Bulk Complex (x = 468..518, z = -454..-110, clear of sheds & east road)
+  const silo1 = buildToyPneumaticSilo({silos: 4, radius: 6.5, height: 28});
+  const silo2 = buildToyPneumaticSilo({silos: 4, radius: 6.5, height: 28});
+  markMovable('Grain Silos South', add(silo1.group, 468, -340, PI));
+  markMovable('Grain Silos North', add(silo2.group, 468, -430, PI));
+  const bulkShed = buildToyTransitShed({length: 90, width: 24, height: 12});
+  ticks.push(bulkShed.tick);
+  markMovable('Bulk Storage Shed', add(bulkShed.group, 480, -220, PI / 2));
+  for (const [idx, tz] of [[1, -340], [2, -430], [3, -268]]) {
+    markMovable(`Transfer Tower ${idx}`, add(buildToyTransferTower({height: 16}).group, 514, tz, 0));
+  }
+  add(buildToyConveyor({length: 90, height: 9.0, covered: true}).group, 514, -340, PI / 2); // TT1 -> TT2
+  add(buildToyConveyor({length: 72, height: 7.5, covered: true}).group, 514, -268, PI / 2); // TT3 -> TT1
+  add(buildToyConveyor({length: 23, height: 6.5, covered: true}).group, 514, -340, PI); // TT1 -> Silo 1
+  add(buildToyConveyor({length: 23, height: 6.5, covered: true}).group, 514, -430, PI); // TT2 -> Silo 2
+  add(buildToyConveyor({length: 34, height: 6.5, covered: true}).group, 514, -268, PI); // TT3 -> Bulk Shed (north side)
+  // Weighbridge deck + guard booth + truck lane markings (east road -> weighbridge -> silo load-out bay -> east road)
+  tpl('pierC-weighbridge', (Pp) => {
+    const steel = paint(PORT_COLORS.steel, 0.55);
+    const yellow = paint(TOY.yellow, 0.5);
+    const white = paint('#e8e6de', 0.9);
+    const booth = paint('#dcdad2', 0.55);
+    const roof = paint('#2f486d', 0.55);
+    Pp.ext(steel, 513.8, 518.2, 0, 0.16, -129, -111, 0.04);
+    for (const wx of [513.8, 518.2]) Pp.ext(yellow, wx - 0.15, wx + 0.15, 0.16, 0.32, -129, -111, 0.02);
+    // Weighbridge guard booth
+    Pp.ext(booth, 509.5, 512.8, 0, 2.8, -122, -118, 0.12);
+    Pp.ext(roof, 509.3, 513.0, 2.8, 3.1, -122.2, -117.8, 0.06);
+    // Flush truck lane markings guiding trucks from east road (x = 529) -> weighbridge (516,-120) -> silo1 load-out bay (468,-373.9)
+    for (const [x0, x1, z0, z1] of [
+      [515.8, 529.0, -104.2, -103.8], [515.8, 516.2, -111, -104], // entry from east road to weighbridge
+      [515.8, 516.2, -374.0, -129], // northbound haul lane to load-out bay
+      [468.0, 516.0, -374.1, -373.7], // under Grain Silos South load-out bay
+      [452.0, 468.0, -374.1, -373.7], [451.8, 452.2, -374.0, -290.0], // exit loop around silos
+    ]) {
+      Pp.ext(white, x0, x1, 0, 0.02, z0, z1, 0.005);
+    }
+  }, root);
+  // Grain Tipper 8x4 driving through Grain Silos South Load-out Bay (x = 468, z = -373.9)
+  markMovable('Grain Tipper Load-out', add(buildToyGrainTipper({cargo: true}).group, 468, -373.9, 0));
+  markMovable('Wheel Loader C1', add(buildToyWheelLoader().group, 502, -195, PI));
+  markMovable('Wheel Loader C2', add(buildToyWheelLoader().group, 502, -245, -PI / 2));
+  markMovable('Dump Truck C1', add(buildToyDumpTruck().group, 502, -155, 0));
   // 4 parked HMCs lined up at Pier C south-east apron (facing north +90 deg)
-  for (const [n, x, z] of [['01', 494.8, -10.5], ['02', 507.5, -10.6], ['03', 520.8, -10.5], ['04', 534.6, -10.5]]) {
+  for (const [n, x, z] of [['01', 484.8, -10.5], ['02', 497.5, -10.6], ['03', 510.8, -10.5], ['04', 524.6, -10.5]]) {
     markMovable(`MHC ${n}`, add(buildToyHMC({number: n, outriggersDeployed: false, luff: 1.38, hoist: 5.5}).group, x, z, PI / 2));
   }
   markMovable('Mafi Trailer', add(buildToyMafiTrailer().group, 417.2, -47.1, PI / 2));

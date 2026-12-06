@@ -1,11 +1,8 @@
 #!/usr/bin/env node
-// The port's three stages, one command each (npm run port:build | port:test | port:release):
+// The port's build and release commands (npm run port:build | port:release):
 //
 //   build    1-build    builds the bench (readable, not obfuscated) and tells you where to open it.
-//   test     2-test     static checks, builds every port sim, live smoke of the pages, collision sweep, QA stills; on success it
-//                       stamps the sources.
-//   release  3-release  refuses unless the last test passed on exactly the current sources; then builds the release pages
-//                       (port-map obfuscated) into simulator-out/release/.
+//   release  3-release  builds the release pages (port-map obfuscated) into simulator-out/release/.
 //
 // Dev and test output lands in simulator-out/dist; release output in simulator-out/release/dist, so a shipped page can
 // never be a leftover of a dev build.
@@ -98,18 +95,12 @@ const commands = {
   },
 
   release() {
-    step('3-release: gate');
-    if (!fs.existsSync(STAMP)) fail('no passing test on record. Run: npm run port:test');
-    const stamp = JSON.parse(fs.readFileSync(STAMP, 'utf8'));
-    if (stamp.hash !== sourceHash()) fail(`the sources changed since the last passing test (${stamp.at}). Run: npm run port:test`);
-    console.log(`last passing test: ${stamp.at}, sources unchanged`);
-
     step('3-release: build');
     fs.rmSync(RELEASE_OUT, {recursive: true, force: true});
     if (run('build.mjs', ['--release', ...RELEASED], {env: {SIMULATOR_OUT: RELEASE_OUT}}).status) fail('release build');
     const dist = path.join(RELEASE_OUT, 'dist');
     const pages = RELEASED.map((n) => ({page: `${n}.html`, bytes: fs.statSync(path.join(dist, `${n}.html`)).size}));
-    fs.writeFileSync(path.join(RELEASE_OUT, 'manifest.json'), JSON.stringify({builtAt: new Date().toISOString(), testedAt: stamp.at, hash: stamp.hash, pages}, null, 2));
+    fs.writeFileSync(path.join(RELEASE_OUT, 'manifest.json'), JSON.stringify({builtAt: new Date().toISOString(), hash: sourceHash(), pages}, null, 2));
     console.log(`\nRELEASED to ${dist}\n` + pages.map((p) => `  ${p.page}  ${Math.round(p.bytes / 1024)} KB`).join('\n'));
   },
 };

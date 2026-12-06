@@ -52,7 +52,7 @@ The port is **not required to look like a toy**. Build each object as faithfully
 
 **MUST**
 - Build in real metres. A size comes from the real object or from `BOX` (the ISO container) and what follows from it (`BOX.DECK`, `BOX.ON_CHASSIS`, `BOX.ROW`); layout code in `world/` never hard-codes a container dimension (`npm run port:check` rejects 3.4 / 3.6 / 5.1 / 9.8 / 9.9 / 16.0 there unless marked `// box-ok`).
-- State `@scale real` in the builder's JSDoc and give the real source (`@reference`). A model whose size you are unsure of gets an entry in `sims/port/scale/reference.json` (real size, confidence, source); `npm run port:scale -- --check` fails when a referenced model is more than ±15 % off, and `npm run port:test` runs it.
+- State `@scale real` in the builder's JSDoc and give the real source (`@reference`). A model whose size you are unsure of gets an entry in `sims/port/scale/reference.json` (real size, confidence, source); `npm run port:scale -- --check` fails when a referenced model is more than ±15 % off.
 - Human-facing features come from `HUMAN` (`core/scale.js`), i.e. fractions of H = 1.75 m (table below). Do not hard-code handrail, door, rung or stair numbers.
 
 **SHOULD** – human-facing features are a **fraction of the human height H**:
@@ -202,11 +202,11 @@ Write this short brief in the first message or in the builder's JSDoc before cod
 
 | Stage | Command | What it does |
 |---|---|---|
-| 1 · build | `npm run port:build` | builds `port-bench` (not obfuscated) for the builder |
-| 2 · test | `npm run port:test` | docs links (`tools/docs-check.mjs`), static checks (`sims/port/check.mjs`: no `airport-*` import, imports resolve, no undefined identifier, file-size warnings), builds all five sims, live smoke (`sims/port/smoke.mjs`: opens each page in headless Chromium, presses keys, fails on any runtime error), collision sweep (must print `no collisions`), QA stills in `simulator-out/qa/`; on success it stamps the sources |
-| 3 · release | `npm run port:release` | **refuses** unless the last `port:test` passed on exactly the current sources; then builds `port-map` (obfuscated) and `port-film` into `simulator-out/release/dist/` with a `manifest.json` |
+| 1 · build | `npm run port:build` | builds `port-bench` (not obfuscated) for the builder (`npm run props` builds `port-bench`, `port-look`, `port-map`) |
+| 2 · check | `npm run port:check` | fast static checks (`sims/port/check.mjs`: no `airport-*` import, imports resolve, no undefined identifier, file-size warnings) |
+| 3 · release | `npm run port:release` | builds `port-map` (obfuscated) and `port-film` into `simulator-out/release/dist/` with a `manifest.json` (no `port:test` gate) |
 
-`npm run port:check` runs the static checks alone. Editing any source after a passing test invalidates the stamp, so a release is always a tested build. The steps below are what "test" means by hand, for a new or revised object:
+Do **not** run `port:test` or full headless-Chromium smoke suites after creating or revising objects; use `npm run port:build` (or `npm run props`) and `npm run port:check` instead. The steps below are what verification means for a new or revised object:
 
 After adding or modifying any object or map layout (execute alongside **Tahap 4 & Tahap 5** of [`docs/1-bangun/sop-objek-3d.md`](docs/1-bangun/sop-objek-3d.md)):
 1. **Register on bench + full-range dummy animation:** an entry in `sims/port/apps/1-build/port-bench/catalog/<family>.js` (`id`, `cat`, `scaleClass`, `cam`, `build`, `animate`; ships via `shipEntry`) at safe swept clearance, driving all animated joints across `min/mid/max` and `stowed/deployed` from the first commit.

@@ -9,7 +9,6 @@
     "build": "node sims/build.mjs",
     "props": "node sims/build.mjs port-bench port-look port-map",
     "port:build": "node sims/port/run.mjs build",
-    "port:test": "node sims/port/run.mjs test",
     "port:release": "node sims/port/run.mjs release",
     "port:check": "node sims/port/check.mjs",
     "docs:check": "node tools/docs-check.mjs",

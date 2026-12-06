@@ -66,7 +66,8 @@ runSim({duration: 60, fps: 60, theme: 'light', hud: {enabled: false, title: 'l2'
   let bench = null; // while a benchmark runs: {saved: {cam, goal}}
   let benchUiAt = 0;
   if (!capture) {
-    ui = {labels: false, outlines: false, pads: false, gtao: st.gtao.enabled, stats: true};
+    st.gtao.enabled = false;
+    ui = {labels: false, outlines: false, pads: false, gtao: false, stats: true};
     MAP.labels.visible = ui.labels;
     MAP.outlines.visible = ui.outlines;
     MAP.pads.visible = ui.pads;

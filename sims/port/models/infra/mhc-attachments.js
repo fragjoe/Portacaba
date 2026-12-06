@@ -145,7 +145,9 @@ export function buildClamshellAttachment({color = PAL.body} = {}) {
     s.quadraticCurveTo(sign * 0.58, -1.25, 0, -0.1);
     const g = new THREE.ExtrudeGeometry(s, {depth: 2.7, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 2});
     g.translate(0, 0, -1.35);
-    g.rotateY(PI / 2); // now profile lies in YZ, width along X in [-1.35, +1.35]
+    // -90 deg maps shape +x to world +z, so jaw `sign` really sits on the +sign*z side (its lip and arm pin do too);
+    // +90 mirrored the shell to the far side, so it scissored through its twin when opening and the arm pins hung in air.
+    g.rotateY(-PI / 2); // profile in YZ, width along X in [-1.35, +1.35]
     return g;
   };
 
@@ -159,15 +161,17 @@ export function buildClamshellAttachment({color = PAL.body} = {}) {
   // Sliding lower sheave beam (moves vertically as closing ropes pull)
   const lowerBeam = new THREE.Group();
   group.add(lowerBeam);
-  tpl('mhc-att-clamshell-lower-beam', (P) => {
+  tpl('mhc-att-clamshell-lower-beam-v2', (P) => {
     P.ext(darkMat, -0.58, 0.58, -0.22, 0.22, -0.45, 0.45, 0.06);
     P.cyl(steelMat, 0.16, 0.16, 1.35, 0, 0, 0, 'z', 12);
+    // telescoping guide rod sliding inside the head column (column y -1.65..-0.72, half 0.22): engaged at every opening
+    P.cyl(steelMat, 0.15, 0.15, 1.1, 0, 0.55, 0, 'y', 12);
   }, lowerBeam);
 
   const buildJaw = (sign) => {
     const j = new THREE.Group();
     group.add(j);
-    tpl(`mhc-att-clamshell-jaw-v2|${sign}|${color}`, (P) => {
+    tpl(`mhc-att-clamshell-jaw-v3|${sign}|${color}`, (P) => {
       P.add(accMat, makeShellGeo(sign), 0, 0, 0);
       // Hardened steel cutting lip at bottom inner edge
       P.ext(darkMat, -1.38, 1.38, -1.72, -1.56, sign * 0.02, sign * 0.26, 0.02);
@@ -191,12 +195,30 @@ export function buildClamshellAttachment({color = PAL.body} = {}) {
   const _pJaw = V3();
   const _dir = V3();
   const _up = V3(0, 1, 0);
+  const _eul = new THREE.Euler();
+
+  // Rigid 4-bar: arm pins on the headframe (TOP) and on each jaw (SHOULDER, jaw-local, inside the shell solid).
+  // The arm length is fixed at the closed pose; for every opening angle the hinge (lower beam) height is solved so
+  // |top - shoulder| stays equal to ARM_L, i.e. the hinge drops as the closing ropes pay out (real clamshell action).
+  const TOP_Y = -0.52, TOP_Z = 0.55, SH_X = 1.85, SH_Y = -0.78, SH_Z = 1.28;
+  const PIVOT_CLOSED = -1.35;
+  const MAX_ANG = (44 * PI) / 180;
+  const shoulder = (out, sx, s, ang, pivotY) => {
+    _eul.set(s > 0 ? -ang : ang, 0, 0);
+    return out.set(sx * SH_X, SH_Y, s * SH_Z).applyEuler(_eul).setY(out.y + pivotY);
+  };
+  const DX = 0.68 * (SH_X - 1); // constant x run of each arm
+  const ARM_L = shoulder(V3(), 0.68, 1, 0, PIVOT_CLOSED).distanceTo(V3(0.68, TOP_Y, TOP_Z));
+  const pivotFor = (ang) => {
+    const yz = shoulder(_pJaw, 0.68, 1, ang, 0); // pivot-relative shoulder
+    const dz = yz.z - TOP_Z;
+    return TOP_Y - yz.y - Math.sqrt(Math.max(0, ARM_L * ARM_L - DX * DX - dz * dz));
+  };
 
   const setOpen = (k = 0.25) => {
     const t = clamp(k, 0, 1);
-    const ang = t * ((44 * PI) / 180);
-    // Lower pivot beam drops slightly as jaws open
-    const pivotY = -1.35 - t * 0.35;
+    const ang = t * MAX_ANG;
+    const pivotY = pivotFor(ang);
     lowerBeam.position.y = pivotY;
     jawPosZ.position.y = pivotY;
     jawNegZ.position.y = pivotY;
@@ -205,10 +227,9 @@ export function buildClamshellAttachment({color = PAL.body} = {}) {
 
     // Update 4-bar linkage struts between upper headframe and rotating jaw outer corners
     for (const st of struts) {
-      _pTop.set(st.sx, -0.52, st.szSign * 0.55);
-      // Local shoulder on jaw: (st.sx * 1.8, -0.78, st.szSign * 1.28)
+      _pTop.set(st.sx, TOP_Y, st.szSign * TOP_Z);
       const jaw = st.szSign > 0 ? jawPosZ : jawNegZ;
-      _pJaw.set(st.sx * 1.85, -0.78, st.szSign * 1.28).applyEuler(jaw.rotation).add(jaw.position);
+      _pJaw.set(st.sx * SH_X, SH_Y, st.szSign * SH_Z).applyEuler(jaw.rotation).add(jaw.position);
       _dir.copy(_pJaw).sub(_pTop);
       const len = _dir.length();
       st.m.position.copy(_pTop).addScaledVector(_dir, 0.5);
@@ -218,7 +239,7 @@ export function buildClamshellAttachment({color = PAL.body} = {}) {
   };
   setOpen(0.25);
 
-  return {group, kind: 'clamshell', ropeMode: 4, height: 3.35, setOpen};
+  return {group, kind: 'clamshell', ropeMode: 4, height: 3.35, armLength: ARM_L, pivotFor, setOpen};
 }
 
 /** 4. Orange Peel (Polyp) Scrap Grab with 6 curved tapered steel claw blades */

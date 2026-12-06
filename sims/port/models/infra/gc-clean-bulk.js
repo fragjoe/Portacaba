@@ -2,6 +2,7 @@
 // @scale real (metres), origin at ground/quay level (y = 0).
 import * as THREE from 'three';
 import {TOY, PORT, toyMat} from '../../core/style.js';
+import {HUMAN} from '../../core/scale.js';
 import {tpl, mats, rb, cylG, canvasTex, decalMat, textTex} from '../../core/parts.js';
 
 const PI = Math.PI;
@@ -9,8 +10,13 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const paint = (c, r = 0.54) => toyMat(c, {paint: true, rough: r});
 
 const PAL = {
-  silo: '#eaedf5', // structure: closed alumina/cement silos
+  silo: '#d4d9e2', // structure: closed alumina/cement silos
+  siloDome: '#b8c2d0', // structure: silo roof dome
+  siloBand: '#2b5c8f', // livery: upper silo identification band
   steel: PORT.structure.steelMid, // structure: piping, trusses, outriggers
+  pipe: '#8fa3b8', // structure: pneumatic feed & riser pipes
+  blower: '#355c7d', // structure: booster blower house & surge bin
+  hopper: '#4a6b82', // structure: closed receiving hopper cone
   hmc: '#d6a22c', // signal: Mobile Harbour Crane yellow
   hmcBase: '#2d3b55', // structure: chassis/portal
   shedWall: '#dcdad2', // structure: transit shed walls
@@ -29,25 +35,114 @@ export function buildToyPneumaticSilo({silos = 3, radius = 9, height = 30} = {})
 
   tpl(`pneumatic-silo|${silos}|${radius}|${height}`, (P) => {
     const siloMat = paint(PAL.silo, 0.5);
+    const siloDomeMat = paint(PAL.siloDome, 0.52);
+    const siloBandMat = paint(PAL.siloBand, 0.48);
     const steel = paint(PAL.steel, 0.6);
-    const pipe = paint('#cfd6e3', 0.45);
-    const blower = paint('#4c6b8a', 0.52);
+    const dark = toyMat(PORT.structure.steelDark, {paint: true, rough: 0.65});
+    const safety = paint(PORT.signal.work, 0.5);
+    const pipe = paint(PAL.pipe, 0.45);
+    const blower = paint(PAL.blower, 0.52);
+    const hopper = paint(PAL.hopper, 0.52);
+    const concrete = toyMat(PORT.ground.concrete, {rough: 0.9});
 
     for (let i = 0; i < silos; i++) {
       const z = (i - (silos - 1) * 0.5) * spacing;
-      P.cyl(siloMat, radius, radius, height, 0, height * 0.5, z, 'y', 24);
-      P.add(siloMat, new THREE.SphereGeometry(radius, 20, 8, 0, PI * 2, 0, PI * 0.5), 0, height, z, 0, 0, 0, 1, 0.38, 1);
-      P.cyl(steel, radius + 0.25, radius + 0.25, 0.8, 0, height - 0.4, z, 'y', 24);
+      // Concrete foundation plinth + steel skirt
+      P.cyl(concrete, radius + 0.45, radius + 0.45, 1.0, 0, 0.5, z, 'y', 24);
+      P.cyl(siloMat, radius, radius, height - 0.8, 0, height * 0.5 + 0.4, z, 'y', 24);
+      // Horizontal wind-girder stiffener rings every 6.5 m
+      for (let ry = 6.5; ry < height - 1; ry += 6.5) {
+        P.cyl(steel, radius + 0.16, radius + 0.16, 0.28, 0, ry, z, 'y', 24);
+      }
+      // Roof dome + top collar + livery band + bin-vent dust collector + explosion vents on each silo
+      P.cyl(siloBandMat, radius + 0.04, radius + 0.04, 2.2, 0, height - 3.6, z, 'y', 24);
+      P.add(siloDomeMat, new THREE.SphereGeometry(radius, 20, 8, 0, PI * 2, 0, PI * 0.5), 0, height, z, 0, 0, 0, 1, 0.38, 1);
+      P.cyl(steel, radius + 0.25, radius + 0.25, 0.7, 0, height - 0.35, z, 'y', 24);
+      P.cyl(dark, 0.75, 0.75, 1.3, 2.6, height + 1.9, z, 'y', 12); // bin-vent dust collector clear of bridge
+      for (const ex of [-2.4, 2.4]) {
+        P.cyl(safety, 0.55, 0.55, 0.14, ex, height + 1.55, z + 1.8, 'y', 10); // explosion relief vent
+        P.cyl(dark, 0.45, 0.45, 0.18, ex, height + 1.58, z + 1.8, 'y', 10);
+      }
+      // Diverter valve housing under overhead bridge
+      P.add(dark, rb(1.4, 1.1, 1.4, 0.06), 0, height + 1.85, z);
+      // Base reclaim discharge gate housing
+      P.add(dark, rb(1.8, 0.9, 1.8, 0.04), 0, 0.45, z);
     }
-    // Overhead pneumatic bridge & vertical riser pipe
     const span = (silos - 1) * spacing + 4;
-    P.add(steel, rb(2.8, 1.4, span, 0.06), 0, height + 2.8, 0);
-    P.cyl(pipe, 0.45, 0.45, height + 3, -radius - 2.2, (height + 3) * 0.5, 0, 'y', 12);
-    // Booster blower & compressor house
-    P.add(blower, rb(11, 4.5, 9, 0.2), -radius - 8, 2.25, 0);
-    // Closed receiving hopper
-    P.cyl(steel, 2.8, 1.0, 3.2, -radius - 16, 3.8, 0, 'y', 4, PI / 4);
-    P.add(steel, rb(5.5, 0.35, 5.5, 0.05), -radius - 16, 2.2, 0);
+    const brY = height + 2.4;
+    // 1. Ground-level enclosed Reclaim Conveyor (seated flush on y = 0, larger capacity: r = 0.95 m, w = 2.1 m)
+    const recZ1 = span / 2 + 10;
+    const recLen = span + 10;
+    P.add(steel, rb(2.1, 0.65, recLen, 0.04), 0, 0.325, 5);
+    P.cyl(dark, 0.95, 0.95, recLen, 0, 1.0, 5, 'z', 12);
+    // 2. Drive-through Truck Load-out Bay (clear 5.2 m height x 5.4 m width; surge bin seated on 4 columns, vertical chute)
+    const loZ = recZ1 + 3.5;
+    for (const sx of [-3.0, 3.0]) {
+      for (const sz of [-2.2, 2.2]) P.bar(steel, [sx, 0, loZ + sz], [sx, 10.6, loZ + sz], 0.34);
+    }
+    P.add(steel, rb(6.4, 0.55, 4.8, 0.06), 0, 7.2, loZ); // structural support deck under surge bin
+    P.add(steel, rb(6.4, 0.5, 4.8, 0.06), 0, 10.6, loZ);
+    P.add(blower, rb(4.6, 3.2, 3.8, 0.12), 0, 9.0, loZ); // overhead surge bin centered directly over truck lane
+    P.add(dark, rb(1.8, 0.8, 1.8, 0.04), 0, 6.6, loZ); // vertical discharge gate
+    P.cyl(steel, 0.38, 0.38, 1.0, 0, 5.75, loZ, 'y', 12); // continuous inner chute sleeve
+    for (let k = 0; k < 3; k++) P.cyl(dark, 0.58 - k * 0.05, 0.62 - k * 0.05, 0.32, 0, 5.95 - k * 0.24, loZ, 'y', 12); // overlapping bellows rings (>= 5.2 m)
+    P.bar(steel, [0, 1.05, recZ1 - 2], [0, 9.6, loZ - 1.8], 0.85); // inclined reclaim feed into top of surge bin
+    // 3. Caged worker access ladder (0.30 m HUMAN.RUNG, 3 vertical spine bars, rest platforms every 8 m)
+    const ladX = -radius - 3.3, ladZ = 1.2;
+    for (const dz of [-0.24, 0.24]) P.bar(dark, [ladX, 0, ladZ + dz], [ladX, brY + HUMAN.RAIL, ladZ + dz], 0.04);
+    for (let ly = 0.3; ly <= brY; ly += HUMAN.RUNG) P.bar(safety, [ladX, ly, ladZ - 0.24], [ladX, ly, ladZ + 0.24], 0.03);
+    const cageStartY = 2.6;
+    for (let ly = cageStartY; ly <= brY; ly += 2.2) {
+      P.bar(dark, [ladX - 0.7, ly, ladZ - 0.38], [ladX, ly, ladZ - 0.38], 0.03);
+      P.bar(dark, [ladX - 0.7, ly, ladZ + 0.38], [ladX, ly, ladZ + 0.38], 0.03);
+      P.bar(dark, [ladX - 0.7, ly, ladZ - 0.38], [ladX - 0.7, ly, ladZ + 0.38], 0.03);
+    }
+    for (const oz of [-0.38, 0, 0.38]) P.bar(dark, [ladX - 0.7, cageStartY, ladZ + oz], [ladX - 0.7, brY, ladZ + oz], 0.028); // 3 vertical spine bars
+    for (const ry of [10.0, 18.0, 26.0]) {
+      if (ry < brY - 2) {
+        P.add(steel, rb(1.2, 0.16, 1.2, 0.02), ladX - 0.4, ry, ladZ);
+        P.bar(safety, [ladX - 1.0, ry + HUMAN.RAIL, ladZ - 0.6], [ladX - 1.0, ry + HUMAN.RAIL, ladZ + 0.6], 0.03);
+      }
+    }
+    P.add(steel, rb(Math.abs(ladX) + 0.4, 0.22, 1.2, 0.03), ladX * 0.5, brY, ladZ); // top bridge landing
+    // Overhead pneumatic bridge: truss catwalk + yellow handrails (top, mid-rail, toe-board) + twin feed pipes
+    P.add(steel, rb(2.4, 0.28, span, 0.04), 0, brY, 0);
+    for (const sx of [-1.15, 1.15]) {
+      P.bar(safety, [sx, brY + HUMAN.RAIL, -span / 2], [sx, brY + HUMAN.RAIL, span / 2], 0.04); // top rail
+      P.bar(safety, [sx, brY + HUMAN.RAIL * 0.52, -span / 2], [sx, brY + HUMAN.RAIL * 0.52, span / 2], 0.03); // mid-rail
+      P.add(safety, rb(0.05, 0.2, span, 0.01), sx, brY + 0.22, 0); // toe-board
+      for (let bz = -span / 2; bz <= span / 2; bz += 2.5) {
+        P.bar(safety, [sx, brY, bz], [sx, brY + HUMAN.RAIL, bz], 0.04);
+      }
+    }
+    for (const px of [-0.45, 0.45]) {
+      P.cyl(pipe, 0.24, 0.24, span - 1, px, brY + 0.45, 0, 'z', 10);
+      for (const sz of [-1, 1]) P.cyl(steel, 0.32, 0.32, 0.12, px, brY + 0.45, sz * (span * 0.5 - 0.5), 'z', 10); // flange end-caps
+    }
+    // Vertical riser pipe + flange rings + elbow routed UNDERNEATH bridge deck (clear of yellow handrail)
+    const rx = -radius - 2.2;
+    P.cyl(pipe, 0.42, 0.42, height + 1.5, rx, (height + 3.5) * 0.5, 0, 'y', 12);
+    for (let fy = 4; fy < height + 2; fy += 5.5) P.cyl(steel, 0.56, 0.56, 0.16, rx, fy, 0, 'y', 12);
+    P.bar(pipe, [rx, brY - 0.45, 0], [0, brY - 0.45, 0], 0.42, 0); // under-bridge elbow
+    P.add(dark, rb(1.4, 0.9, 1.2, 0.04), 0, brY + 0.35, 0); // manifold splitter box
+    P.bar(steel, [rx, height * 0.5, 0], [-radius, height * 0.5, 0], 0.22, 0); // mid pipe brace to silo
+    // Booster blower & compressor house (plinth, dark roof cap, exhaust silencers, louvers, man-door)
+    const bx = -radius - 8;
+    P.add(concrete, rb(11.4, 0.4, 9.4, 0.04), bx, 0.2, 0);
+    P.add(blower, rb(11, 4.4, 9, 0.16), bx, 2.5, 0);
+    P.add(dark, rb(11.4, 0.35, 9.4, 0.06), bx, 4.8, 0);
+    for (const sz of [-2.2, 2.2]) P.cyl(steel, 0.55, 0.55, 1.6, bx - 2.5, 5.6, sz, 'y', 12); // intake silencers
+    P.add(dark, rb(0.1, 1.6, 3.2, 0.02), bx, 2.8, 4.52); // louver grille
+    P.add(dark, rb(1.0, 2.1, 0.1, 0.02), bx + 3.2, 1.45, 4.52); // man-door
+    P.bar(pipe, [rx, 2.2, 0], [bx + 5.2, 2.2, 0], 0.42, 0); // pipe into blower house
+    // Closed receiving hopper (4 legs, top shroud above cone, rotary airlock, feed pipe to blower house)
+    const hx = -radius - 16;
+    P.add(concrete, rb(5.8, 0.3, 5.8, 0.04), hx, 0.15, 0);
+    for (const lx of [-2.2, 2.2]) for (const lz of [-2.2, 2.2]) P.bar(steel, [hx + lx, 0.3, lz], [hx + lx * 0.85, 3.8, lz * 0.85], 0.22, 0);
+    P.cyl(hopper, 2.6, 0.9, 3.0, hx, 3.6, 0, 'y', 4, PI / 4);
+    P.add(dark, rb(4.6, 1.0, 4.6, 0.04), hx, 5.6, 0); // top dust shroud cleanly above cone
+    P.cyl(dark, 0.65, 0.65, 1.1, hx, 1.85, 0, 'x', 12); // rotary airlock feeder
+    P.bar(pipe, [hx + 0.5, 1.85, 0], [bx - 5.2, 1.85, 0], 0.36, 0); // feed pipe to blower house
   }, group);
 
   return {group, silos, radius, height};
